@@ -8,6 +8,20 @@
 
 ## 2026-11-29（日本時間）
 
+### 参考・12時台の再照合
+
+- 直近保存0f58ed28346a8813f39ef292b698c1249ff3c61e（11/29 00:07日本時間）の24時間前まで重ね、開催中・直近締切・11月から12月の予告を再確認。公式noteトップ、POCO LAND、SKE48出演者公式、Rain Tree運営発表、LIVESTAR、321一覧、個人note、EMBER11月／12月を再読込。新しい公式開催期間の変更・中止の確定0件。同じ開催回は再登録せず既存公式行・候補表を参照する。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 本日の肉の日3アイテムは公式oEmbedで再取得し11/29 00:00〜23:59、既存告知と一致。ぽこチャレは12/2 23:59:59まで、SKE48アフタートーク12/1〜12/10の全10回開始予定とRain Tree各段階の日付も変更確認なし。各配信の終了時刻は追加確認できていない。https://x.com/pococha_jp/status/2125537483567878358 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/
+- 本日開始の第三者候補はもこもこ猫耳ヘアバンド（12:00〜23:59、D3〜S6）。本日終了の既存候補はLILY Modern（S3〜S6）、しらスタ審査編（D1〜S6）、ブロンズ・シルバー楽曲制作（D1〜C3）、SAB楽曲制作（B1〜S6）、新人戦決勝（D1〜S6）で、終了はいずれも23:59掲載。申込締切・獲得条件・公式IDは未確認。EMBER11/27 23:44版の11月94件・12月105件という一覧件数を今回の個別照合件数とは数えない。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- LIVESTARのPococha参加は11/29までにDランク以上到達、申込は12/15 23:59まで。対象期間12/1 00:00〜12/15 23:59・景品100点という既存条件に変更確認なし。今回本文に獲得枚数確認へのリンクが表示されるが、個別実績の照合は行わない。個人マイイベの正確な期間は本文記載なく、現在開催中とは断定しない。https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+### 未確認・保留（参考・誕生日ランキングの公式SNS部分取得）
+
+- 11/25付公式X投稿2125522382739898810を公式oEmbed APIで取得し、投稿者pococha_jp・投稿URL・日付を照合。12月編の予告と誕生月限定称号は本文確認できたが、取得本文の末尾は「※…」で省略されており、2026年12月で終了という全文はこの経路でも確認できていない。検索ミラーの終了記載を公式本文確認に昇格させない。https://x.com/pococha_jp/status/2125522382739898810 ・ https://publish.twitter.com/oembed?url=https%3A%2F%2Fx.com%2Fpococha_jp%2Fstatus%2F2125522382739898810&omit_script=true
+- 上記本文内短縮リンク2kBW4pwS82をたどり、実際の転送先がbirthday-ranking-01-202612であることを確認。LPの取得HTMLはタイトルのみで本文・画像なし。従来参考の02ページとは区別して正しいリンクを保持し、開催開始終了日時・ランク・受取締切・企画終了日を推測しない。https://t.co/2kBW4pwS82 ・ https://www.pococha.com/ja/lp/birthday-ranking-01-202612
+- X直接本文は403、Instagram・YouTubeは取得不可。肉の日は公式oEmbed全文、誕生日は同APIの部分本文という確認状態を区別。合同クリスマスCanvaも本文0行、動画説明欄・告知画像・アプリ内全件の未取得範囲を繰り越す。HAISHIN LAB不使用。https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://activation-cp202412.my.canva.site/christmas2026
+
+
 ### 公式本文で確認
 
 - SKE48 18周年振り返りアフタートーク：12/1〜12/10。全10回、各回メンバーがコンサートを振り返る。SKE48公式11/9記事本文で日付を確認。https://www.pococha.com/ja-jp/lp/ske48-18th-202611 ・ https://ske48.co.jp/news/detail/60709
