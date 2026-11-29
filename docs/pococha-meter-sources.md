@@ -1,5 +1,14 @@
 # Pocochaメーター出典・照合記録
 
+## 2026-11-30（日本時間）
+
+- 00:03開始回、前回保存037915b19153caf95035e6429eb989341080c668以降を再確認。個別本文から集計対象日11/28・22時と24時のD1〜S6×±0・+1・+2（各54値、計108値）の公開を確認。正本8e89324066eeb8db91a38f2ef135c861dcede185には両区分の行なし。公開済み・自動保存待ちであり数値不一致とはしない。22時締め日時11/28 22:00、24時締め日時11/29 00:00日本時間。数値・画像は転載せず出典リンクと状態のみ保存。https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
+- 13時個別本文は11/27分へ更新。D1〜S6×3指標のうちS1の±0欄が空欄、他53欄は掲載されている。既存parseArticleはBorder format changedで取得を中断。空欄を0・予測で補わず、13時区分の一括取得は取得不可、S1±0は対象日本文を読んだ上で掲載なしとして区別。集計日11/27、締め日時11/27 13:00日本時間。再現対象lib/border-source.mjsのparseArticle、確認条件は同URL本文の日付・S1行の空欄・例外。コードや自動処理は変更しない。https://one-carat.com/campus/archives/90414
+- 取得したActions直近一覧は最新schedule46209292746（11/29 10:02:36日本時間）以後のschedule実行なし。17時予定分を含む追加実行は今回の取得範囲では確認できず、108値は更新待ち。sync.last_attempt=last_success=11/29 10:02:46、status=okのまま。12:07のpush46218918541はイベント生成専用でメーター取得成功には数えない。https://github.com/Yoshi2026s/poco-meter/actions/runs/46209292746 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46218918541
+- 残る11/28・13時と11/29・13時／22時は対象日本文を取得できず保留。11/29・24時は集計日11/29、締め日時11/30 00:00で締め直後の公開待ち、12時回で再照合する。11/30各締めは締め前で欠損数から除外。E帯・ボイスの母数・値は今回も未確認。過去の確認済み162値を今回の新しい108値と混同しない。既存値・ワークフロー・画面・計算は保全。
+
+- 公開borders.jsonも再取得し全records・syncが正本と一致。11/28の新公開108値は公開版にも行なしで自動保存待ち。https://yoshi2026s.github.io/poco-meter/data/borders.json
+
 ## 2026-11-29（日本時間）
 
 - 12:02開始回：自動取得が復旧。schedule実行46166374550（11/29 01:40:09日本時間開始）と46209292746（同10:02:36開始）が成功。最新data/borders.jsonのsync.last_attemptとlast_successは共に11/29 10:02:46日本時間（2026-11-29T01:02:46.989Z）、status=ok。前回のnetwork停止を復旧状態へ更新するが、失敗履歴は保持。最新保存コミット0556b1ab17930c626550a286fbb2188e4d295566、後続Pages46209346005も成功。https://github.com/Yoshi2026s/poco-meter/actions/runs/46166374550 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46209292746 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46209346005 ・ https://github.com/Yoshi2026s/poco-meter/commit/0556b1ab17930c626550a286fbb2188e4d295566
