@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-11-28T15:07:23.293Z",
+ "updatedAt": "2026-11-29T16:46:32.874Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -1085,7 +1085,7 @@
    "sourceId": "pococha-official-note",
    "sourceKind": "official",
    "published": "2026-11-11T21:00:00.000+09:00",
-   "modified": "2026-11-11T21:00:51.000+09:00",
+   "modified": "2026-11-29T11:31:29.000+09:00",
    "type": "collab",
    "start": "2026-11-11",
    "end": "2027-02-22",
@@ -1095,7 +1095,7 @@
      "end": "2027-02-22",
      "startTime": null,
      "endTime": null,
-     "label": "タイトル未定 LIVE HOUSE TOUR 2026-2027 × Pococ",
+     "label": "タイトル未定 LIVE HOUSE TOUR 2026-2027 × Pococha",
      "labeled": true,
      "ranks": []
     }
@@ -1104,7 +1104,7 @@
    "confidence": "high",
    "audience": [],
    "excluded": 0,
-   "fetchedAt": "2026-11-12T08:14:15.343Z"
+   "fetchedAt": "2026-11-29T16:46:29.006Z"
   },
   {
    "id": "n9a17730b03fb",
