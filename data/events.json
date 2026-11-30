@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-11-30T15:04:12.349Z",
+ "updatedAt": "2026-11-30T20:55:34.115Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -584,6 +584,24 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-12-01"
+  },
+  {
+   "id": "n64534a505d23",
+   "title": "「ダービー」アイテム登場！🏇🏆",
+   "url": "https://report.pococha.com/n/n64534a505d23",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-11-30T17:00:00.000+09:00",
+   "modified": "2026-11-30T17:00:07.000+09:00",
+   "type": "item",
+   "start": null,
+   "end": null,
+   "periods": [],
+   "ranks": [],
+   "confidence": "none",
+   "audience": [],
+   "excluded": 2,
+   "fetchedAt": "2026-11-30T20:55:30.461Z"
   },
   {
    "id": "nbf2c1188a729#task-00b5dcdffd",
