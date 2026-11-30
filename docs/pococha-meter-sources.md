@@ -2,6 +2,12 @@
 
 ## 2026-11-30（日本時間）
 
+- 12:03開始回。前回保存c7a808875115a8b75d27de58963d3c8b69d33735以降、schedule46285858464（11/30 01:46:11日本時間開始）・46337073852（同10:48:39開始）はジョブ成功。最新正本37f19c12edf626c24079ff8d391789d997761bcdのsync.last_attempt=last_success=11/30 10:48:53日本時間、status=partial。最新ジョブログのoutcome=okと、13時URLのBorder format changedによる一部取得を区別する。https://github.com/Yoshi2026s/poco-meter/actions/runs/46285858464 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46337073852 ・ https://github.com/Yoshi2026s/poco-meter/commit/37f19c12edf626c24079ff8d391789d997761bcd
+- 前回公開確認の11/28・22時／24時はD1〜S6×3指標の各54値・計108値が正本に保存済み（checkedAt=11/30 10:48:53日本時間）。公開JSONの全records・syncも正本と一致し、108値の保存待ちは解消。今回の出典は次の集計日へ進んでいるため、今回本文との同日全数再一致を確認したとは扱わない。数値は既存data/borders.jsonを参照し転載しない。https://yoshi2026s.github.io/poco-meter/data/borders.json ・ https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
+- 今回取得本文は11/28・13時、11/29・22時／24時へ更新。各D1〜S6の18ランク×±0・+1・+2=54値、計162値の完全な本文を既存parseArticleで読み取り。上記正本・公開JSONには対象3区分とも行なしで新たな公開済み・自動保存待ち。13時締め日時11/28 13:00、22時は11/29 22:00、24時は集計日11/29・締め日時11/30 00:00日本時間。前回の公開待ち24時は公開確認へ更新。採用値・画像は資料へ複製しない。https://one-carat.com/campus/archives/90414 ・ https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
+- 11/27・13時のS1±0空欄は既存保存行なし。今回13時本文は11/28を示すため、過去空欄の訂正・復旧とは判定しない。11/29・13時は対象日本文を取得できず保留。11/30各締めは締め前で欠損数に含めない。E帯・ボイス区分は母数未確認。処理変更やボーダー手編集・手動実行はせず、次回自然なscheduleの新162値保存とpartial状態を追跡する。
+
+
 - 00:03開始回、前回保存037915b19153caf95035e6429eb989341080c668以降を再確認。個別本文から集計対象日11/28・22時と24時のD1〜S6×±0・+1・+2（各54値、計108値）の公開を確認。正本8e89324066eeb8db91a38f2ef135c861dcede185には両区分の行なし。公開済み・自動保存待ちであり数値不一致とはしない。22時締め日時11/28 22:00、24時締め日時11/29 00:00日本時間。数値・画像は転載せず出典リンクと状態のみ保存。https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
 - 13時個別本文は11/27分へ更新。D1〜S6×3指標のうちS1の±0欄が空欄、他53欄は掲載されている。既存parseArticleはBorder format changedで取得を中断。空欄を0・予測で補わず、13時区分の一括取得は取得不可、S1±0は対象日本文を読んだ上で掲載なしとして区別。集計日11/27、締め日時11/27 13:00日本時間。再現対象lib/border-source.mjsのparseArticle、確認条件は同URL本文の日付・S1行の空欄・例外。コードや自動処理は変更しない。https://one-carat.com/campus/archives/90414
 - 取得したActions直近一覧は最新schedule46209292746（11/29 10:02:36日本時間）以後のschedule実行なし。17時予定分を含む追加実行は今回の取得範囲では確認できず、108値は更新待ち。sync.last_attempt=last_success=11/29 10:02:46、status=okのまま。12:07のpush46218918541はイベント生成専用でメーター取得成功には数えない。https://github.com/Yoshi2026s/poco-meter/actions/runs/46209292746 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46218918541
