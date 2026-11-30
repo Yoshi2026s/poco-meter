@@ -8,6 +8,19 @@
 
 ## 2026-11-30（日本時間）
 
+### 参考・12時台の再照合
+
+- 12:03開始回。前回保存c7a808875115a8b75d27de58963d3c8b69d33735（11/30 00:07日本時間）の24時間前まで重ね、開催中・本日締切・12月と年越し予告を再確認。公式noteトップ・POCO LAND・タイトル未定・SKE48・Rain Tree、LIVESTAR、321一覧、ONECARATコスプレ、個人note2件、EMBER11月／12月を本文照合。新たな公式日程変更・中止の確定0件、同じ開催回は追加しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n00250f9f9546 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/
+- 本日12:00開始の既存第三者候補デビューぽこトレ（E1〜D3、23:59終了）を再確認。メッセージ花火制作権（フラッシュミントグリーン×ガーガー、A1〜S6）、LILY Classic（S3〜S6）、夜のバラ編（D1〜S6）も本日23:59終了の掲載。EMBERの11/27 23:44版、11月94件・12月105件に版の更新確認なし。掲載総数を全件個別確認済みと数えない。明日12/1の楽曲制作2部門・POCOTOMOプロフ・初心者ミッションなどは既存候補表参照、条件・申込・公式IDは追加確定なし。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- ぽこチャレ12/2 23:59:59終了・同時刻まで受付、公式開始12:00と第三者15:00の差は維持。タイトル未定は明日12/1からコアファン限定、SKE48は明日20:30青木莉樺・西井美桜から、Rain Treeは12/4〜12/21各段階のまま。LIVESTARは12/1 00:00〜12/15 23:59、エントリー同終了時刻まで、景品100点。ONECARATコスプレ企画の申請は本日23:59締切、達成前申請可・抽選7名。参加条件・注意事項は同日既存記録を参照。https://one-carat.com/campus/archives/90198 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n00250f9f9546
+- 個人noteのPOCO LAND解説（11/6公開）は公式と同開催を扱う二次解説、独立した開催の追加と数えない。田中デケのマイイベはミニポコナイト以上の本文を再確認、正確な期間の記載がなく現在開催中とは断定しない。https://note.com/taiseisan/n/n09c74c37ca82 ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+### 未確認・保留（参考・年越し配信と取得制約）
+
+- SPACE DISCO COUNTDOWN KAGOSHIMA 2026 → 2027 supported by Pocochaは主催Afro&Co.の11/26公開リリース本文を確認。現地開催12/31 21:00〜2027/1/1 01:00、PocochaのMBC南日本放送アカウントで現地配信予定。配信そのものの開始終了時刻は別に明記なく、現地開催時間をアプリ配信時間と確定しない。会場入場無料・事前登録案内は現地参加の条件。アプリ内ランキング・ランク・プライズは記載なく、Pocochaドメインの対応告知も今回特定していないため正式入力行へ追加せず参照保持。https://prtimes.jp/main/html/rd/p/000000125.000112819.html
+- 誕生日ランキングLPは本文取得不可、X直接403、Instagram取得失敗、YouTube取得不可、合同クリスマスCanva本文0行。検索抜粋・ミラーを公式確認に昇格しない。動画説明欄・告知画像だけの条件・アプリ内のみの開催を取得漏れとして繰越。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://activation-cp202412.my.canva.site/christmas2026
+
+
 ### 参考・既存公式企画の参加条件再照合
 
 - タイトル未定 LIVE HOUSE TOUR 2026-2027 × Pococha ツアー応援企画：11/11〜2/22。2026年開始・2027年終了。メンバー5人の月末コアファン人数で翌月の差し入れが変わる。11月はオープンファミリー、12/1からコアファン限定へ切替。コアファンになりプロフィールから参加申請後に承認。月1回程度の限定配信予定。11月分は12/1発表予定。ファミリー内情報の保存・スクリーンショット・転載は禁止。https://report.pococha.com/n/n00250f9f9546
