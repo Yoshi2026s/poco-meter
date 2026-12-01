@@ -489,5 +489,28 @@
    }
   ],
   "addedAt": "2026-11-24T19:24:07.537Z"
+ },
+ {
+  "date": "2026-11-27",
+  "close": "13",
+  "channel": "onecarat-table-image",
+  "status": "added",
+  "ranks": 17,
+  "sourceURL": "https://one-carat.com/campus/archives/90414",
+  "images": [
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/c1f97afefd53dea8307e585cad6e142c-75.png",
+    "sha256": "d7d3c5107a58bd850862a640be91fa97064eef5e92b5de897cfa002291c54051"
+   },
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/b357748cdd3ad860424e39007354c616-75.png",
+    "sha256": "32b80eaa2223138dae7c46b8a682baecc0810fee1cffb72a1912ebfefc99e861"
+   },
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/ad58771651fdbc5bfb7115ba2710a15c-49.png",
+    "sha256": "d579e76016fed149f5daf79d5e50f2c558c93a8265ec48eaeb3d6e30e473a152"
+   }
+  ],
+  "addedAt": "2026-12-01T09:16:19.185Z"
  }
 ]
