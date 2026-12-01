@@ -8,6 +8,18 @@
 
 ## 2026-12-01（日本時間）
 
+### 参考・11時台からの再照合
+
+- 11:56開始回。前回保存7873741ef64f926865b8582cf64b7b21d729bf67（12/1 00:03日本時間）の24時間前まで重ね、11月から継続する開催・12月予告・直近締切を再確認。公式noteトップ、ダービー個別記事、POCO LAND、SKE48、タイトル未定、Rain Tree、LIVESTAR、321一覧、個人note、EMBER12月の本文を確認。新しい開催期間・変更・中止の公式確定0件。既存開催回は追記登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/n64534a505d23 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://report.pococha.com/n/n00250f9f9546 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- ダービー記事は今回ウェブ閲覧経路でも可読本文を取得。前回の直接GET・画像確認と区別し、アイテム提供12/1 00:00〜12/31 23:59、ミッション集計12/26 12:00〜12/28 23:59、ランク判定12/25 20:00、称号受取2027/1/4 23:59の条件に変更確認なし。記事本文・画像転載なし。https://report.pococha.com/n/n64534a505d23
+- 今日12/1はLIVESTAR企画開催中（〜12/15 23:59、同時刻まで申込）、タイトル未定ファミリーのコア限定切替日、SKE48初回20:30青木莉樺・西井美桜（終了時刻保留）。ぽこチャレは明日12/2 23:59:59まで受付・開催。Rain Treeは12/4〜12/21各段階のまま。タイトル未定の11月集計は本日発表予定の記載を確認したが、今回取得本文に結果数の追記は確認せず、予定と発表済みを混同しない。
+- EMBER12月一覧の版が11/30 22:24へ進み、一覧総数105件は同じ。本日12:00開始の既存候補は楽曲制作B1〜S6（12/3 23:59終了）、D1〜C3（12/4 23:59終了）、POCOTOMOプロフD2〜C3（12/5 23:59終了）。初心者ミッションは15:00開始・1/15 23:59終了掲載で同名2行を独立開催と増やさない。明日12/2はウトのがま口ポーチ（12:00〜23:59、D3〜S6）とProfile Collection（12:00〜12/6 23:59、D3〜S6）の既存候補。公式ID・申込条件・プライズ詳細は追加確定なし、105件全件を個別確認済みとはしない。https://yotei.ember-w.com/events/2026-12/
+
+### 未確認・保留（参考・本文と検索の区別）
+
+- 誕生日ランキング12月編の開始案内が検索ミラーに出るが、対応LP本文は取得不可。X直接403、Instagram・YouTube取得失敗につき公式確認に昇格しない。個人マイイベは期間記載なしで現在開催中とは断定しない。アプリ内限定条件・未取得の告知画像・動画説明欄は繰越。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+
 ### 公式本文で確認
 
 - ダービーアイテム：12/1 00:00〜12/31 23:59。復刻3種と新作ランダムアイテムの提供期間。ミッションのポイント集計期間とは別。https://report.pococha.com/n/n64534a505d23

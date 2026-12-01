@@ -2,6 +2,12 @@
 
 ## 2026-12-01（日本時間）
 
+- 11:56開始回。前回保存7873741ef64f926865b8582cf64b7b21d729bf67以降のschedule46510905100（12/1 05:53:36日本時間開始）は成功、後続Pages46511322935も成功。正本8fea1e60bc9edab3fe1e7b77332988b69109176aのsync.last_attempt=last_success=12/1 05:53:47日本時間、status=ok。一部取得から正常へ復旧したが、11/27・13時空欄の訂正とは別に扱う。https://github.com/Yoshi2026s/poco-meter/actions/runs/46510905100 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46511322935 ・ https://github.com/Yoshi2026s/poco-meter/commit/8fea1e60bc9edab3fe1e7b77332988b69109176a
+- 前回保存待ちの11/28・13時と11/29・22時／24時は各D1〜S6×±0・+1・+2の54値、計162値が正本保存済み。公開JSONの全records・syncも一致し保存待ち解消。今回出典は次の日へ進んだため、旧日付本文と今回全数再一致したとは記さない。数値は既存data/borders.jsonを参照。https://yoshi2026s.github.io/poco-meter/data/borders.json
+- 今回個別本文を直接取得し11/29・13時、11/30・22時／24時の各54値、計162値を既存parseArticleで読み取り。対象3区分は正本・公開に保存行なしで、新たな公開済み・自動保存待ち。締め日時は11/29 13:00、11/30 22:00、集計対象日11/30・24時は12/1 00:00日本時間。前回公開待ちの11/30・24時は公開確認へ更新。数値・画像は複製しない。https://one-carat.com/campus/archives/90414 ・ https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
+- 11/27・13時S1±0の訂正根拠は今回もなし。11/30・13時は対象日本文未取得で保留。12/1・13時／22時／24時は確認時点で締め前として欠損数から除外。E帯・ボイス母数・値は未確認。データ手編集・手動実行・ワークフロー変更は行わず、次回自然な更新で新162値の保存を追う。
+
+
 - 確認開始11/30 23:59、日付変更後に記録。正本45279ef49efada62d681d6256bd6b5a0f9474a7bと前回保存を再照合。取得したActions直近一覧には最新schedule46337073852（11/30 10:48:39日本時間開始）以後の追加scheduleなし。sync.last_attempt=last_success=11/30 10:48:53、status=partialのまま。17時予定分の追加実行は今回確認範囲では未確認。push46345009487はイベント生成専用で取得成功には流用しない。https://github.com/Yoshi2026s/poco-meter/actions/runs/46337073852 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46345009487
 - 個別本文を直接再取得。11/28・13時、11/29・22時／24時は各D1〜S6×±0・+1・+2の54値、計162値を既存parseArticleで読み取り、正本には3区分とも保存行なし。前回と同じ公開済み・自動保存待ち。締め日時は11/28 13:00、11/29 22:00、11/30 00:00日本時間として集計日と分離。数値・画像は転載しない。https://one-carat.com/campus/archives/90414 ・ https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
 - 公開JSONの全records・syncは正本と一致し、新162値の公開版への保存待ちも継続。既存11/28・22時／24時の108値は保存維持。https://yoshi2026s.github.io/poco-meter/data/borders.json
