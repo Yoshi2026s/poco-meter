@@ -6,7 +6,39 @@
 > 第三者掲載のイベント（半日・1日・複数日）は、表「| 名前 | 開催期間（日本時間） | 掲載ランク |」の行（例 `| ポコリンミニ シャイニー | 11/25 12:00〜23:59 | D3〜S6 |`、`| WINGプロフィール | 11/24 12:00〜11/26 23:59 | D1〜S6 |`）か、箇条書き「11/24の第三者掲載はA（12:00〜23:59、D3〜S6）、B（12:00〜11/26 23:59、D1〜S6）。」の形で書くと、「公式未確認」の印つきでメイン画面（開催中・本日のイベラス・明日開始）とイベントカレンダーに出ます（見出しに「参考」があっても読みます。→ data/calendar-event-candidates.json）。掲載元URLは表の直前の行に書きます。公式の行と同じ名前で期間が重なれば公式の方だけを出します。
 > 公式で確認できた行は「### 公式本文で確認」、一部が未確認・中止・延期のものは「### 未確認・保留」、第三者のサイトで見つけたものは「### 第三者カレンダーで確認した候補」の下に書きます。
 
+## 2026-12-03（日本時間）
+
+### 第三者カレンダーで確認した候補
+
+出典本文： https://yotei.ember-w.com/events/2026-12/ （12/2 10:15版）。過去の文章記録は存在するが、生成候補40件と公開event-daysに12/3開始6件がないことを今回確認したため、既存開催と照合して表形式へ補足。公式確認済みではない。
+
+| 名前 | 開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| POCOTOMOコレクション みんなでメリークリスマス エー着ぐるみキャップ | 12/3 12:00〜23:59 | D3〜S6 |
+| デビューぽこトレ | 12/3 12:00〜23:59 | E1〜D3 |
+| ほっと一息 POCOTOMOおでんプロフィール | 12/3 12:00〜12/5 23:59 | D1〜S6 |
+| Music Pococha! オリジナル曲 for vocals | 12/3 12:00〜12/9 23:59 | B1〜S6 |
+| bis誌面出演権 | 12/3 12:00〜12/9 23:59 | C1〜S6 |
+| 浜松駅広告 | 12/3 12:00〜12/9 23:59 | C1〜S6 |
+
+### 参考・日付変更後の状態
+
+- 12/2 23:57開始回の確認中に日付変更。ぽこチャレの公式終了日時12/2 23:59:59を経過。申込締切後として扱う。上記候補は本日12:00開始、参加方法・締切・プライズ詳細は追加確定なし。公式本文・画像は転載しない。https://report.pococha.com/n/nbf2c1188a729
+
 ## 2026-12-02（日本時間）
+
+### 参考・23時台の再確認と保存経路照合
+
+- 12/2 23:57開始回。直近保存PR210・87eeed10bfcabefeaf5d76492a12ad70cf965253（12/2 12:09頃日本時間）の24時間前まで重ね、公式noteトップ・POCO LAND・SKE48・SML・LIVESTAR・321・個人note・EMBERを検索と本文で照合。新規Pococha公式開催期間・日程変更・中止確定は0件、既存開催は重複登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/info/event/9479 ・ https://note.com/taiseisan/n/n09c74c37ca82
+- SML告知のPocochaランキング欄が準備中から公式URLへ変更。公式IDは01M8TKJA4H88PRGBA6VKKDMNDS。リンク先本文は取得不可のため、公式本文確認へ昇格せず既存事務所イベントの補足として保存。事務所本文の12/4 00:00〜12/5 23:59、所属D2以上、上位3名のHP2か月掲載という条件は同じ。申込方法・締切は追加記載なし。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://www.pococha.com/ja-jp/organizer-event/01M8TKJA4H88PRGBA6VKKDMNDS/ranking
+- POCO LANDぽこチャレの開催・申込終了は12/2 23:59:59のまま。12/3 16:00〜12/10 01:59:59にC1〜C3・D1〜D3・VoiceC・VoiceDの20Stars受付、開催は12/11 12:00〜12/15 23:59:59。D1〜D3とVoiceはCelebration Party出場対象外という公式注意を再確認。個人解説noteは11/29更新表示で、ぽこチャレ開始12:00は公式と一致するが独立した公式根拠とは数えない。https://report.pococha.com/n/nbf2c1188a729 ・ https://note.com/taiseisan/n/n09c74c37ca82
+- EMBERは12/2 10:15版・105件のまま。12/3 12:00から過去に文章で記録した候補6件（エー着ぐるみキャップD3〜S6・デビューぽこトレE1〜D3は同日23:59まで、おでんプロフィールD1〜S6は12/5 23:59まで、Music Pococha B1〜S6・bis C1〜S6・浜松駅広告C1〜S6は12/9 23:59まで）を再確認。申込・プライズ詳細は公式追加確定なし。105件全部を個別検証済みとは扱わない。https://yotei.ember-w.com/events/2026-12/
+- 前回公開data/events.json・calendar-event-candidates.jsonの404を公開障害とする根拠はない。scripts/build-pages.mjsは元入力からdata/meter-forecast.json・data/event-days.jsonを生成して配信する設計で、今回この2URLは取得成功。コード変更不要、元入力JSONをそのまま配信する仕様と誤認しない。https://yoshi2026s.github.io/poco-meter/data/meter-forecast.json ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+
+### 未確認・保留（参考・取得範囲）
+
+- 誕生日ランキング公式LP・SML公式ランキング本文は取得不可。321誕生日企画ページは見出しのみで日程条件の本文なし。X・Instagram・YouTube直接本文、アプリ内限定・未取得画像・動画説明欄は繰越。検索ミラーの終了案内だけで確定しない。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://321.inc/info/event/9479
+
 
 ### 参考・12時台の追加確認
 
