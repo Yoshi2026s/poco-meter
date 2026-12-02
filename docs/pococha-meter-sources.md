@@ -2,6 +2,11 @@
 
 ## 2026-12-02（日本時間）
 
+- 12/2 12:04開始回。既定ブランチfde820ed9b3624f82a4bb8d7a60003e4467049e2を再取得。Actions最新8件に12/2 05:00予定分のschedule実行は確認できず、最後のscheduleは46614763410（12/1 18:16:07日本時間開始・成功）のまま。sync.last_success=12/1 18:16:19日本時間、status=okは過去成功の状態であり今朝の成功とは扱わない。最新push由来46674159227はイベント生成のみ、メーター取得と区別する。次回自然実行を追跡し、設定変更・手動実行なし。https://github.com/Yoshi2026s/poco-meter/actions ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46614763410 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46674159227
+- 直接取得本文は13時記事が11/30へ更新。11/30・13時のD1〜S6×±0・+1・+2=54値を本文で確認したが正本に保存行なし。集計対象日11/30、締め日時11/30 13:00日本時間。公開済み・自動更新待ちとして記録し、数値は転載しない。22時／24時記事は11/30のまま、各54値・計108値は正本と全一致、不一致0。11/30・24時の締め日時は12/1 00:00。https://one-carat.com/campus/archives/90414 ・ https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412
+- 公開JSONの全records・syncは正本と一致。12/1・13時／22時／24時の対象日本文は今回取得できず、掲載なしとはしない。12/1・24時は集計対象日12/1・締め日時12/2 00:00日本時間、公開待ち継続で後続回へ繰越。11/27・13時S1±0の訂正根拠も保留。12/2・13時／22時／24時は12:04時点で締め前、欠損に数えない。E帯・ボイス区分の母数不明で取得率は算出しない。既存数値はdata/borders.json参照、0補完・上書きなし。https://yoshi2026s.github.io/poco-meter/data/borders.json
+
+
 - 12/1 23:58開始回。直近保存e96bdeb11478b3e00d3bd9946c59c23cec324496以降のschedule46614763410（12/1 18:16:07日本時間開始）成功、Pages46615166346も成功。正本4531cb1cc7567ed7ec123450a326188515d59f73のsync.last_attempt=last_success=12/1 18:16:19日本時間、status=ok。https://github.com/Yoshi2026s/poco-meter/actions/runs/46614763410 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/46615166346 ・ https://github.com/Yoshi2026s/poco-meter/commit/4531cb1cc7567ed7ec123450a326188515d59f73
 - 前回保存待ち11/29・13時、11/30・22時／24時の各D1〜S6×±0・+1・+2=54値、計162値は正本保存済み。今回の直接取得本文も同じ集計対象日・締めを示し、162値全一致、不一致0。公開JSONの全records・syncも正本と一致し保存待ちは解消。数値・画像は転載せず既存data/borders.jsonを参照。締め日時は11/29 13:00、11/30 22:00、集計日11/30・24時は12/1 00:00日本時間。https://one-carat.com/campus/archives/90414 ・ https://one-carat.com/campus/archives/90413 ・ https://one-carat.com/campus/archives/90412 ・ https://yoshi2026s.github.io/poco-meter/data/borders.json
 - 11/27・13時S1±0の訂正根拠は得られず保留。11/30・13時、12/1・13時／22時は対象日本文を取得できず保留。12/1・24時は集計日12/1・締め日時12/2 00:00の直後につき公開待ち、12時回で再照合。12/2各締めは締め前、欠損数に含めない。E帯・ボイス母数は未確認。0補完・手編集・手動実行・ワークフロー変更なし。
