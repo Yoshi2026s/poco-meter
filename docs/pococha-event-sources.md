@@ -8,6 +8,19 @@
 
 ## 2026-12-02（日本時間）
 
+### 参考・12時台の追加確認
+
+- 12/2 12:04開始回。直近保存PR209（12/2 00:01日本時間）の24時間前から重ねて検索。公式noteトップ、POCO LAND本文・FAQ、SKE48、LIVESTAR、Rain Tree、個人note、第三者12月カレンダーを再読。新しいPococha公式開催回・日程変更・中止の確定は0件。既存開催は再登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n1b6f3ddadd91 ・ https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://dena.com/jp/news/5484/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 今日終了のPOCO LAND 2026ぽこチャレは11/26 12:00〜12/2 23:59（秒までの終了値23:59:59）、申込も同時刻まで。クリアで20Stars参加ステージに応じたボーナス、20Stars参加自体にぽこチャレ参加は必須ではない。明日12/3 16:00からC1〜C3・D1〜D3・VoiceC・VoiceDの20Stars申込開始、締切12/10 01:59:59、開催12/11 12:00〜12/15 23:59:59。今日20:30のSKE48川村昇子・田村真悠は予定を再確認、終了時刻は保留。
+- EMBERの更新表示は12/2 10:15へ進み、一覧は105件。今日12:00からのウトのがま口ポーチ（〜23:59、D3〜S6）とProfile Collection（〜12/6 23:59、D3〜S6）は既存候補のまま。申込締切・プライズ条件・公式IDは追加確定なし。105件を全件個別確認したという意味ではない。https://yotei.ember-w.com/events/2026-12/
+- TGCしずおか2027は申込締切12/2 01:59を経過、開催12/4〜12/8という第三者本文を再確認。受付中とは表示しない。https://livetimes.jp/article/67555/
+
+### 未確認・保留（参考・事務所本文の新規確認）
+
+- SML 12月公式HPイベント：事務所公式本文で12/4 00:00〜12/5 23:59、全締め共通、SML所属のPococha D2以上を確認。上位3名は公式HPへ2か月プロフィール掲載。参加者欄はノエル・まり子先生。PocochaランキングURLは準備中、参加方法・申込締切・公式イベントIDは本文に記載なし。ColorSing部門とPococha部門を混同しない。Pococha公式URLによる開催裏付けはなく公式本文欄に登録しない。投稿日表示は取得本文で確認できない。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/
+- WASABI×Activation特設サイトは再取得も本文0行で、検索抜粋を開催確定に使用しない。X・Instagram・YouTubeの直接本文、アプリ内限定詳細、未取得画像・動画説明欄は確認範囲外として繰越。HAISHIN LAB不使用。https://activation-cp202412.my.canva.site/christmas2026 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+
 ### 参考・新しい本文追記と直近締切
 
 - タイトル未定ツアー応援企画の公式公開noteに11月のコアファン合計208人が掲載されたことを確認。前回の発表予定から結果掲載へ状態を更新。期間11/11〜2027/2/22・12月のコアファン限定ファミリー条件は同じ。ファミリー内部にはアクセスせず公開本文のみを確認、画像・本文転載なし。https://report.pococha.com/n/n00250f9f9546
