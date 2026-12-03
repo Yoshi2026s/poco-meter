@@ -1,5 +1,7 @@
 # 変更履歴
 
+- 2026/12/03 v2026.12.03.1 E帯の画像読取：言語データ（jpn・eng）の端末保存キーを既定の "./jpn.traineddata"（版なし・同じ origin の他ページと共有）からツール専用の版つき "poco-meter-ocr/tessdata-4.0.0_best/…" に変更（e-border-ui.mjs の OCR_CACHE_PATH）。初回だけ言語データを取り直す。検証：npm run check・E帯/OCR関連テスト19本・アプリ内ブラウザー（Chromium）で jpn・eng の読取と保存キーを確認。
+
 - 2026/12/03 テストのみ：古い期待値で失敗していた標準外テスト11本（fixed-panel-focus・save-menu・saved-record-months・pococha-clock-ui・border-client-precision・border-reliability-regressions・history-debug-ten-rounds・offline-ui-50・offline-ui-5000・offline-sw-5000・offline-reliability-1000）を現行仕様に合わせて修正。security-hardening の braces 検査は pnpm の依存が無ければ理由つきで飛ばす。検証：npm run check・修正11本を12/03の最新で再実行し全合格（history-debug-ten-rounds 10周1,780件）。
 
 - 2026/12/03 整理：旧GitHub版の書き出し（prepare-github-meter・github-sync・security-tools・dev/build/github:export）と pococha2026 宛てCORS許可を削除、SW書き換えを scripts/pages-worker.mjs へ移設（公開物は同一）。削除済み機能・旧Sites専用の失敗テスト11本を削除。検証：npm run check・test:extra。

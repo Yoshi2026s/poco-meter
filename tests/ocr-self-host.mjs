@@ -40,6 +40,9 @@ test('O02 画面は同じサイトの ./ocr だけを使い、外部の配信元
   const ui = await readFile(new URL('calculator/e-border-ui.mjs', root), 'utf8');
   assert.match(ui, /script\.src='\.\/ocr\/tesseract\.min\.js'/);
   assert.match(ui, /workerPath:ocrURL\('\.\/ocr\/worker\.min\.js'\),workerBlobURL:false,corePath:ocrURL\('\.\/ocr'\),langPath:ocrURL\('\.\/ocr'\)/);
+  // 言語データの端末保存キーはツール専用・版つき（同じ origin の他ページや旧版のデータを使わない）
+  assert.match(ui, /const OCR_CACHE_PATH='poco-meter-ocr\/tessdata-4\.0\.0_best'/);
+  assert.match(ui, /langPath:ocrURL\('\.\/ocr'\),cachePath:OCR_CACHE_PATH,cacheMethod:'write'/);
   assert.match(ui, /function ocrURL\(path\)\{const base=globalThis\.location\?\.href;return base\?new URL\(path,base\)\.href:path;\}/);
 });
 
