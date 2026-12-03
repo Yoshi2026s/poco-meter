@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {eventCalendarMonth, eventCalendarName, eventCalendarURL, eventSoonOrder, eventSpan, validEventDays} from '../calculator/event-calendar.mjs';
+import {eventCalendarMonth, eventCalendarName, eventCalendarURL, eventSoonOrder, eventSpan, eventHours, validEventDays} from '../calculator/event-calendar.mjs';
 import {calendarEventDays, forecastBundle, EVENTS_PER_DAY} from '../automation/build-meter-factors.mjs';
+import {historyHalfDayDates} from '../calculator/history-core.mjs';
 
 const events = {events: [
   {title: '【大型】冬祭り開催', url: 'https://report.pococha.com/n/a', type: 'big', confidence: 'high', ranks: ['S1', 'S2'], periods: [{start: '2026-01-02', end: '2026-01-04', label: '冬祭り', ranks: ['S1', 'S2'], startTime: '12:00', endTime: '23:59'}]},
@@ -127,4 +128,61 @@ test('期間の表示は月日に0を付けず、年が違う日付だけ年を�
   assert.equal(eventSpan({start: '2026-11-11', end: '2027-02-22'}, '2026-11-17'), '11/11〜2027/2/22');
   assert.equal(eventSpan({start: '2026-11-13', end: '2026-11-17', endTime: '23:59'}, '2026-11-17'), '11/13〜11/17 23:59');
   assert.equal(eventSpan({start: '2026-11-17', end: '2026-11-17', startTime: '12:00', endTime: '23:59'}, '2026-11-17'), '11/17 12:00〜23:59');
+});
+
+// 同じ日の時刻つき開催の長さの印（メイン画面の aoTimeSpan と同じ区切り）。詳細の一覧に「半日」「公式未確認」の印が出る。
+test('イベントカレンダーの半日・公式未確認の印', () => {
+  assert.equal(eventHours({start: '2026-01-03', end: '2026-01-03', startTime: '12:00', endTime: '23:59'}), '半日');
+  assert.equal(eventHours({start: '2026-01-03', startTime: '00:00', endTime: '23:59'}), '1日');
+  assert.equal(eventHours({start: '2026-01-03', startTime: '20:00', endTime: '23:00'}), '3時間');
+  assert.equal(eventHours({start: '2026-01-03', startTime: '21:00', endTime: '22:30'}), '1時間30分');
+  assert.equal(eventHours({start: '2026-01-03', end: '2026-01-05', startTime: '12:00', endTime: '23:59'}), '', '複数日の開催には付けない');
+  assert.equal(eventHours({start: '2026-01-03', end: '2026-01-03'}), '', '時刻が無ければ付けない');
+  assert.equal(eventHours({start: '2026-01-03', startTime: '06:00', endTime: '23:00'}), '', '13〜23時間は付けない');
+  const src = fs.readFileSync(new URL('../calculator/event-calendar.mjs', import.meta.url), 'utf8');
+  assert.match(src, /eventHours\(x\), 'evc-tag hours'/);
+  assert.match(src, /'公式未確認', 'evc-tag candidate'/);
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  assert.match(html, /\.evc-tag\.hours\{/, 'index.html に印の色');
+  assert.match(html, /e\.candidate\?'・公式未確認（第三者カレンダー掲載'/, 'メイン画面のイベント欄にも公式未確認と出す');
+});
+
+// 日付マスの「半日」の印：その日に半日イベント（同じ日の時刻つき、6〜13時間）があれば件数を数える
+test('イベントカレンダーの日付マスに半日の印', () => {
+  const half = {events: [
+    {title: '半日A', url: 'https://www.pococha.com/ja/news/h1', type: 'item', confidence: 'high', ranks: [], periods: [{start: '2026-01-10', end: '2026-01-10', startTime: '12:00', endTime: '23:59', ranks: []}]},
+    {title: '3時間B', url: 'https://www.pococha.com/ja/news/h2', type: 'event', confidence: 'high', ranks: [], periods: [{start: '2026-01-10', end: '2026-01-10', startTime: '20:00', endTime: '23:00', ranks: []}]},
+    {title: '複数日C', url: 'https://www.pococha.com/ja/news/h3', type: 'event', confidence: 'high', ranks: [], periods: [{start: '2026-01-10', end: '2026-01-12', startTime: '12:00', endTime: '23:59', ranks: []}]}]};
+  const cand = [{name: '半日候補D', date: '2026-01-10', startTime: '12:00', endTime: '23:59', url: 'https://yotei.ember-w.com/events/2026-01/'}];
+  const month = eventCalendarMonth(calendarEventDays(half, '2026-01-01', '2026-01-31', cand), '2026-01');
+  const day = d => month.cells.find(c => c && c.date === d);
+  assert.equal(day('2026-01-10').half, 2, '公式の半日と公式未確認の半日を数え、3時間・複数日は数えない');
+  assert.equal(day('2026-01-11').half, 0);
+  const src = fs.readFileSync(new URL('../calculator/event-calendar.mjs', import.meta.url), 'utf8');
+  assert.match(src, /if \(cell\.half\) b\.appendChild\(el\('span', '半日'/);
+  assert.match(src, /legend\.appendChild\(el\('span', '半日', 'evc-tag hours'\)\)/);
+});
+test('対象ランクの無い候補でもカレンダーのデータを作れる', () => {
+  const r = calendarEventDays({events: []}, '2026-01-01', '2026-01-31', [{name: 'ランク不明', date: '2026-01-05', end: '2026-01-06', url: 'https://yotei.ember-w.com/events/2026-01/'}]);
+  assert.equal(r.list[r.days['2026-01-06'].c[0]].title, 'ランク不明');
+  assert.deepEqual(r.list[r.days['2026-01-06'].c[0]].ranks, []);
+});
+test('メイン画面のイベント欄にも半日の印', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  assert.match(html, /if\(\/（半日）\$\/\.test\(aoTimeSpan\(e\)\)\)\{var h=document\.createElement\('span'\);h\.className='ao-badge half';h\.textContent='半日';badges\.push\(h\);\}/, '半日の開催に「半日」の印');
+  assert.match(html, /\.main-card \.ao-badge\.half\{background:#0e7490!important\}/, '印の色はイベントカレンダーの半日と同じ');
+});
+test('過去のボーダー表のカレンダーにも半日の印（区切りはイベントカレンダーと同じ）', () => {
+  const r = calendarEventDays({events: []}, '2026-01-01', '2026-01-31', [
+    {name: '昼の半日', date: '2026-01-05', startTime: '12:00', endTime: '23:59', url: 'https://yotei.ember-w.com/events/2026-01/'},
+    {name: '夜の半日', date: '2026-01-05', startTime: '18:00', endTime: '23:59', url: 'https://yotei.ember-w.com/events/2026-01/'},
+    {name: '1日', date: '2026-01-06', startTime: '00:00', endTime: '23:59', url: 'https://yotei.ember-w.com/events/2026-01/'},
+    {name: '2日間', date: '2026-01-07', end: '2026-01-08', startTime: '12:00', endTime: '23:59', url: 'https://yotei.ember-w.com/events/2026-01/'},
+  ]);
+  const half = historyHalfDayDates(r);
+  assert.deepEqual([...half], [['2026-01-05', 1]], '12:00〜23:59 は半日、6時間未満・1日・複数日は入れない');
+  assert.equal(r.list.filter(x => eventHours(x) === '半日').length, 1, 'eventHours と同じ判定');
+  for (const bad of [null, {}, {schema: 'x', list: [], days: {}}, {schema: 'poco-meter-event-days-v1', list: 'x', days: {}}]) assert.equal(historyHalfDayDates(bad).size, 0);
+  const page = fs.readFileSync(new URL('../calculator/border-history.html', import.meta.url), 'utf8');
+  assert.ok(page.includes("fetch('./data/event-days.json'") && page.includes("'cal-half'") && page.includes('.cal-half{'), '生成したページにも入っている');
 });
