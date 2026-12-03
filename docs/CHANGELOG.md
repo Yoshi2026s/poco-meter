@@ -1,5 +1,6 @@
 # 変更履歴
 
+- 2026/12/03 整理：旧GitHub版の書き出し（prepare-github-meter・github-sync・security-tools・dev/build/github:export）と pococha2026 宛てCORS許可を削除、SW書き換えを scripts/pages-worker.mjs へ移設（公開物は同一）。削除済み機能・旧Sites専用の失敗テスト11本を削除。検証：npm run check・test:extra。
 - 2026/11/27 v2026.11.27.5 過去のボーダー表のカレンダー（ボーダーカレンダー・日付選び）で、半日イベントのある日に「半日」の印（公開中の data/event-days.json を読む。区切りはイベントカレンダーと同じ）。検証：npm run check、npm run test:extra、Chromium 320px表示。
 - 2026/11/27 v2026.11.27.4 メイン画面のイベント欄（開催中・本日のイベラス・明日開始）で、半日の開催に「半日」の印（カレンダーと同じ色）。検証：npm run check、npm run test:extra、Chromium 320・375px表示。
 
