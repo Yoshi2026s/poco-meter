@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {contactApi} from '../lib/contact-store.mjs';
 import {recordVisit} from '../lib/visitor-stats.mjs';
@@ -67,6 +67,8 @@ test('F16 one signed write can only claim its atomic replay record once',async()
 test('quota claims stay bounded under concurrent requests',async()=>{
  const s=setup(),req=new Request(origin,{headers:{'CF-Connecting-IP':'203.0.113.42'}});const results=await Promise.allSettled(Array.from({length:30},()=>enforceRequestQuota(req,s.env,'contactNew',Date.parse('2026-10-13T03:00:10Z'))));assert.equal(results.filter(r=>r.status==='fulfilled').length,10);assert.equal(results.filter(r=>r.status==='rejected').length,20);s.sql.close();
 });
-test('braces project patch bounds nested strings before recursive compilation',()=>{
- const braces=createRequire(new URL('../node_modules/.pnpm/node_modules/micromatch/package.json',import.meta.url))('braces');assert.deepEqual(braces('a/{b,c}',{expand:true}),['a/b','a/c']);assert.throws(()=>braces.compile('{'.repeat(65)+'x'+'}'.repeat(65)),/project nesting limit/);assert.throws(()=>braces.parse('x'.repeat(16385)),/project size limit/);
+const micromatchPackage=new URL('../node_modules/.pnpm/node_modules/micromatch/package.json',import.meta.url);
+// 旧Sites版の依存（pnpm install）にあてたパッチの検査。標準手順では pnpm install をしないため、依存が無ければ理由つきで飛ばす。
+test('braces project patch bounds nested strings before recursive compilation',{skip:existsSync(micromatchPackage)?false:'pnpm の依存（micromatch/braces）が未インストール'},()=>{
+ const braces=createRequire(micromatchPackage)('braces');assert.deepEqual(braces('a/{b,c}',{expand:true}),['a/b','a/c']);assert.throws(()=>braces.compile('{'.repeat(65)+'x'+'}'.repeat(65)),/project nesting limit/);assert.throws(()=>braces.parse('x'.repeat(16385)),/project size limit/);
 });
