@@ -3,7 +3,331 @@
 > この記録は「ボーダー自動更新」（毎日05:00・17:00と、このファイルの更新時）で読み取られ、イベント情報・イベントカレンダーに自動で反映されます（automation/extract-task-events.mjs → data/task-events.txt）。
 > 反映されるのは、日付の節（`## YYYY-MM-DD`）の箇条書きのうち、期間が「名前：11/26 12:00〜12/2 23:59」「名前は11/17 10:00〜23:59」「名前：11/13〜11/17」の形で書かれた行です。公式未確認（第三者カレンダーの候補・未確認・保留）の行も正式イベントとして反映します。1行に1つのイベントを書き、期間は名前のすぐ後に置いてください。リンクはPococha公式のURLを優先し、無ければ行内の掲載元URL、URLが無い行はこの記録へのリンクになります。対象ランクは「対象はB1〜S6」「B1〜S6の掲載」の形で読みます。
 > 「参考」を見出しに含む小見出し（結果・補足）の下の行と、本文に「中止」「延期」「取りやめ」「予定未定」を含む行は反映されません。HAISHIN LAB のURLは使いません。他の取得元に同じ開催日・同じ名前のイベントがある行も重ねて出しません。
+> 第三者掲載のイベント（半日・1日・複数日）は、表「| 名前 | 開催期間（日本時間） | 掲載ランク |」の行（例 `| ポコリンミニ シャイニー | 11/25 12:00〜23:59 | D3〜S6 |`、`| WINGプロフィール | 11/24 12:00〜11/26 23:59 | D1〜S6 |`）か、箇条書き「11/24の第三者掲載はA（12:00〜23:59、D3〜S6）、B（12:00〜11/26 23:59、D1〜S6）。」の形で書くと、「公式未確認」の印つきでメイン画面（開催中・本日のイベラス・明日開始）とイベントカレンダーに出ます（見出しに「参考」があっても読みます。→ data/calendar-event-candidates.json）。掲載元URLは表の直前の行に書きます。公式の行と同じ名前で期間が重なれば公式の方だけを出します。
 > 公式で確認できた行は「### 公式本文で確認」、一部が未確認・中止・延期のものは「### 未確認・保留」、第三者のサイトで見つけたものは「### 第三者カレンダーで確認した候補」の下に書きます。
+
+## 2026-12-03（日本時間）
+
+### 参考・12時台の本文照合と重要補足
+
+- 12/3 12:02開始回。直近保存PR211・fd7891ea51c0311543dde5b362211b5e61e27128（12/3 00:01日本時間）の24時間前まで重ね、前月からの継続・本日開始と締切・翌日予告を再確認。公式noteトップ、POCO LAND、SKE48、SML、Rain Tree、LIVESTAR、321一覧とリンク先、個人note、EMBERを本文照合。新しいPococha公式開催期間・変更・中止の確定は0件。公式入力への重複追記なし。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/taiseisan/n/n09c74c37ca82
+- 本日16:00開始予定の20Stars受付はC1〜C3・D1〜D3・VoiceC・VoiceD、締切12/10 01:59:59。開催12/11 12:00〜12/15 23:59:59とは別。明日12/4 16:00はA1〜A3・B1〜B3・VoiceB1〜S6の受付開始予定。SKE48本日20:30荒野姫楓・篠原京香、明日20:30北川愛乃・佐藤佳穂、終了時刻は保留。アーカイブは残らない旨を公式本文で確認。https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709
+- EMBERは12/2 10:15版・105件のまま。本日12:00開始の候補6件は前回追加済み、公開event-daysにも6件存在。本日23:59終了のエー着ぐるみキャップ・デビューぽこトレ、12/5終了のおでんプロフィール、12/9終了のMusic Pococha・bis・浜松駅広告という既存候補を維持。明日12/4候補はクリスマス菓子詰め合わせ（12:00〜23:59、D3〜S6）、TEAM CUP（12:00〜12/6 23:59、D1〜S6）、TGCしずおか2027（12:00〜12/8 23:59、C1〜S6）。第三者条件であり公式確定へ昇格しない。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+- SMLは12/4 00:00〜12/5 23:59・所属D2以上・上位3名HP2か月掲載の本文条件に変化なし。公式ランキングID01M8TKJA4H88PRGBA6VKKDMNDSの本文は今回も取得不可で、事務所告知を根拠とする。Rain Treeは12/4〜18配信・12/19〜21投稿の既存日程、LIVESTARは12/15 23:59まで開催・受付という本文のまま。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://www.pococha.com/ja-jp/organizer-event/01M8TKJA4H88PRGBA6VKKDMNDS/ranking ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/
+
+### 未確認・保留（参考・事務所リンク先を新規本文確認）
+
+- 321 BIRTHDAY EVENT 2026 December：321一覧の12月告知から専用サイトへ移動して本文確認。開催12/1 00:00〜12/31 23:59、321所属・12月生まれPococha／TikTokLIVEライバー限定。Pocochaは誕生日アイテム獲得とアイテム別マンスリー順位に応じ、カード・ステッカー・マスコット・ぬいぐるみ・321ジャンボくじ等。1個以上・100位以内・30位以内の段階。公式LINEからのフォーム申込。申込締切は同一本文内で11/30 05:59（帯・末尾）と11/30 14:59（参加説明・注意事項）が矛盾し、採用時刻は保留。いずれも現在は経過、受付中とはしない。最終結果は2027/1/1予定。Pococha公式本文での開催裏付けとは区別し、本文画像は転載しない。https://321.inc/event ・ https://321-event.vercel.app/e/birthday-event-2026-december
+- 321クリスマス大抽選会2026：321公式一覧から専用ページへ移動して本文確認。Pocochaの応援期間は12/1〜12/20（日付のみ）、ライバー登録12/19 23:59、実績画像撮影12/21 01:00、提出12/21 12:00まで。ライバーとリスナーのペアで10K=1口、20K=2口、25K=3口、30K=5口（最大5口）。応募はライバー、リスナー登録不要。抽選発表12/23 18:00からYouTube予定、終了時刻は保留。全部賞はPococha確定口数上位10位等が対象。画面の画像部分は未検証でプライズ全品を確定しない。https://321.inc/event ・ https://321christmas2026.studio.site/
+- Instagram・YouTubeの直接本文は取得不可、X本文・アプリ内詳細・未取得画像や動画説明欄は繰越。個人noteは11/29更新の公式情報解説で独立した公式根拠には数えない。HAISHIN LAB不使用。https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://note.com/taiseisan/n/n09c74c37ca82
+
+
+### 第三者カレンダーで確認した候補
+
+出典本文： https://yotei.ember-w.com/events/2026-12/ （12/2 10:15版）。過去の文章記録は存在するが、生成候補40件と公開event-daysに12/3開始6件がないことを今回確認したため、既存開催と照合して表形式へ補足。公式確認済みではない。
+
+| 名前 | 開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| POCOTOMOコレクション みんなでメリークリスマス エー着ぐるみキャップ | 12/3 12:00〜23:59 | D3〜S6 |
+| デビューぽこトレ | 12/3 12:00〜23:59 | E1〜D3 |
+| ほっと一息 POCOTOMOおでんプロフィール | 12/3 12:00〜12/5 23:59 | D1〜S6 |
+| Music Pococha! オリジナル曲 for vocals | 12/3 12:00〜12/9 23:59 | B1〜S6 |
+| bis誌面出演権 | 12/3 12:00〜12/9 23:59 | C1〜S6 |
+| 浜松駅広告 | 12/3 12:00〜12/9 23:59 | C1〜S6 |
+
+### 参考・日付変更後の状態
+
+- 12/2 23:57開始回の確認中に日付変更。ぽこチャレの公式終了日時12/2 23:59:59を経過。申込締切後として扱う。上記候補は本日12:00開始、参加方法・締切・プライズ詳細は追加確定なし。公式本文・画像は転載しない。https://report.pococha.com/n/nbf2c1188a729
+
+## 2026-12-02（日本時間）
+
+### 参考・23時台の再確認と保存経路照合
+
+- 12/2 23:57開始回。直近保存PR210・87eeed10bfcabefeaf5d76492a12ad70cf965253（12/2 12:09頃日本時間）の24時間前まで重ね、公式noteトップ・POCO LAND・SKE48・SML・LIVESTAR・321・個人note・EMBERを検索と本文で照合。新規Pococha公式開催期間・日程変更・中止確定は0件、既存開催は重複登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/info/event/9479 ・ https://note.com/taiseisan/n/n09c74c37ca82
+- SML告知のPocochaランキング欄が準備中から公式URLへ変更。公式IDは01M8TKJA4H88PRGBA6VKKDMNDS。リンク先本文は取得不可のため、公式本文確認へ昇格せず既存事務所イベントの補足として保存。事務所本文の12/4 00:00〜12/5 23:59、所属D2以上、上位3名のHP2か月掲載という条件は同じ。申込方法・締切は追加記載なし。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://www.pococha.com/ja-jp/organizer-event/01M8TKJA4H88PRGBA6VKKDMNDS/ranking
+- POCO LANDぽこチャレの開催・申込終了は12/2 23:59:59のまま。12/3 16:00〜12/10 01:59:59にC1〜C3・D1〜D3・VoiceC・VoiceDの20Stars受付、開催は12/11 12:00〜12/15 23:59:59。D1〜D3とVoiceはCelebration Party出場対象外という公式注意を再確認。個人解説noteは11/29更新表示で、ぽこチャレ開始12:00は公式と一致するが独立した公式根拠とは数えない。https://report.pococha.com/n/nbf2c1188a729 ・ https://note.com/taiseisan/n/n09c74c37ca82
+- EMBERは12/2 10:15版・105件のまま。12/3 12:00から過去に文章で記録した候補6件（エー着ぐるみキャップD3〜S6・デビューぽこトレE1〜D3は同日23:59まで、おでんプロフィールD1〜S6は12/5 23:59まで、Music Pococha B1〜S6・bis C1〜S6・浜松駅広告C1〜S6は12/9 23:59まで）を再確認。申込・プライズ詳細は公式追加確定なし。105件全部を個別検証済みとは扱わない。https://yotei.ember-w.com/events/2026-12/
+- 前回公開data/events.json・calendar-event-candidates.jsonの404を公開障害とする根拠はない。scripts/build-pages.mjsは元入力からdata/meter-forecast.json・data/event-days.jsonを生成して配信する設計で、今回この2URLは取得成功。コード変更不要、元入力JSONをそのまま配信する仕様と誤認しない。https://yoshi2026s.github.io/poco-meter/data/meter-forecast.json ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+
+### 未確認・保留（参考・取得範囲）
+
+- 誕生日ランキング公式LP・SML公式ランキング本文は取得不可。321誕生日企画ページは見出しのみで日程条件の本文なし。X・Instagram・YouTube直接本文、アプリ内限定・未取得画像・動画説明欄は繰越。検索ミラーの終了案内だけで確定しない。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://321.inc/info/event/9479
+
+
+### 参考・12時台の追加確認
+
+- 12/2 12:04開始回。直近保存PR209（12/2 00:01日本時間）の24時間前から重ねて検索。公式noteトップ、POCO LAND本文・FAQ、SKE48、LIVESTAR、Rain Tree、個人note、第三者12月カレンダーを再読。新しいPococha公式開催回・日程変更・中止の確定は0件。既存開催は再登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n1b6f3ddadd91 ・ https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://dena.com/jp/news/5484/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 今日終了のPOCO LAND 2026ぽこチャレは11/26 12:00〜12/2 23:59（秒までの終了値23:59:59）、申込も同時刻まで。クリアで20Stars参加ステージに応じたボーナス、20Stars参加自体にぽこチャレ参加は必須ではない。明日12/3 16:00からC1〜C3・D1〜D3・VoiceC・VoiceDの20Stars申込開始、締切12/10 01:59:59、開催12/11 12:00〜12/15 23:59:59。今日20:30のSKE48川村昇子・田村真悠は予定を再確認、終了時刻は保留。
+- EMBERの更新表示は12/2 10:15へ進み、一覧は105件。今日12:00からのウトのがま口ポーチ（〜23:59、D3〜S6）とProfile Collection（〜12/6 23:59、D3〜S6）は既存候補のまま。申込締切・プライズ条件・公式IDは追加確定なし。105件を全件個別確認したという意味ではない。https://yotei.ember-w.com/events/2026-12/
+- TGCしずおか2027は申込締切12/2 01:59を経過、開催12/4〜12/8という第三者本文を再確認。受付中とは表示しない。https://livetimes.jp/article/67555/
+
+### 未確認・保留（参考・事務所本文の新規確認）
+
+- SML 12月公式HPイベント：事務所公式本文で12/4 00:00〜12/5 23:59、全締め共通、SML所属のPococha D2以上を確認。上位3名は公式HPへ2か月プロフィール掲載。参加者欄はノエル・まり子先生。PocochaランキングURLは準備中、参加方法・申込締切・公式イベントIDは本文に記載なし。ColorSing部門とPococha部門を混同しない。Pococha公式URLによる開催裏付けはなく公式本文欄に登録しない。投稿日表示は取得本文で確認できない。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/
+- WASABI×Activation特設サイトは再取得も本文0行で、検索抜粋を開催確定に使用しない。X・Instagram・YouTubeの直接本文、アプリ内限定詳細、未取得画像・動画説明欄は確認範囲外として繰越。HAISHIN LAB不使用。https://activation-cp202412.my.canva.site/christmas2026 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+
+### 参考・新しい本文追記と直近締切
+
+- タイトル未定ツアー応援企画の公式公開noteに11月のコアファン合計208人が掲載されたことを確認。前回の発表予定から結果掲載へ状態を更新。期間11/11〜2027/2/22・12月のコアファン限定ファミリー条件は同じ。ファミリー内部にはアクセスせず公開本文のみを確認、画像・本文転載なし。https://report.pococha.com/n/n00250f9f9546
+- POCO LANDぽこチャレは本日12/2 23:59:59に開催・エントリー終了。対象・同時参加可・金のぽこボックス等は既存公式記録を参照、第三者15:00表記を公式12:00開始へ上書きしない。https://report.pococha.com/n/nbf2c1188a729
+- TGCしずおか2027出演権の申込締切はライブタイムズ本文で12/2 01:59、開催12/4〜12/8を再確認。1st S1〜S6の上位2名、2nd C1〜A3の1名、事前審査必要という既存候補条件。Pococha公式個別ページ・IDと終了時刻の裏付けは追加取得できず、第三者の期限案内として保持。開催期間と申込期限を混同しない。https://livetimes.jp/article/67555/
+
+### 参考・再照合と確認範囲
+
+- 12/1 23:58開始、日付変更後の12/2記録。直近保存e96bdeb11478b3e00d3bd9946c59c23cec324496（12/1 11:59日本時間）の24時間前まで重ね、前月継続・今月予告・直近締切を再検索。公式noteトップ、ダービー、POCO LAND、SKE48、Rain Tree、LIVESTAR、321一覧、個人note、EMBER12月を本文照合。新しい開催期間・日程変更・中止の確定0件。同開催は重複入力しない。https://report.pococha.com/ ・ https://report.pococha.com/n/n64534a505d23 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 本日のSKE48アフタートークは20:30川村昇子・田村真悠、終了時刻は保留。12/1の開始予定を実施済みと断定しない。LIVESTARは12/15 23:59まで開催・受付、ダービーアイテムは12/31 23:59まで提供、ミッションは12/26〜12/28の別期間という既存条件のまま。
+- EMBER12月は11/30 22:24版・105件。今日12/2開始の既存候補はウトのがま口ポーチ（12:00〜23:59、D3〜S6）とPococha Profile Collection 2026 December（12:00〜12/6 23:59、D3〜S6）。12/3候補はエー着ぐるみキャップとデビューぽこトレ（各12:00〜23:59、前者D3〜S6・後者E1〜D3）、おでんプロフィール（12:00〜12/5 23:59、D1〜S6）、Music Pocochaオリジナル曲（12:00〜12/9 23:59、B1〜S6）、bis誌面と浜松駅広告（各12:00〜12/9 23:59、C1〜S6）。既存候補表を参照しID・申込・プライズ条件は推測しない。掲載105件を個別全件確認済みとはしない。https://yotei.ember-w.com/events/2026-12/
+
+### 未確認・保留（参考）
+
+- 誕生日ランキングLP本文・Instagram・YouTubeは取得不可。SNS検索ミラー・検索抜粋は公式本文の代替にしない。個人マイイベは期間本文なし。アプリ内限定開催・画像条件・動画説明欄の取得漏れは次回繰越、HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+## 2026-12-01（日本時間）
+
+### 参考・11時台からの再照合
+
+- 11:56開始回。前回保存7873741ef64f926865b8582cf64b7b21d729bf67（12/1 00:03日本時間）の24時間前まで重ね、11月から継続する開催・12月予告・直近締切を再確認。公式noteトップ、ダービー個別記事、POCO LAND、SKE48、タイトル未定、Rain Tree、LIVESTAR、321一覧、個人note、EMBER12月の本文を確認。新しい開催期間・変更・中止の公式確定0件。既存開催回は追記登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/n64534a505d23 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://report.pococha.com/n/n00250f9f9546 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- ダービー記事は今回ウェブ閲覧経路でも可読本文を取得。前回の直接GET・画像確認と区別し、アイテム提供12/1 00:00〜12/31 23:59、ミッション集計12/26 12:00〜12/28 23:59、ランク判定12/25 20:00、称号受取2027/1/4 23:59の条件に変更確認なし。記事本文・画像転載なし。https://report.pococha.com/n/n64534a505d23
+- 今日12/1はLIVESTAR企画開催中（〜12/15 23:59、同時刻まで申込）、タイトル未定ファミリーのコア限定切替日、SKE48初回20:30青木莉樺・西井美桜（終了時刻保留）。ぽこチャレは明日12/2 23:59:59まで受付・開催。Rain Treeは12/4〜12/21各段階のまま。タイトル未定の11月集計は本日発表予定の記載を確認したが、今回取得本文に結果数の追記は確認せず、予定と発表済みを混同しない。
+- EMBER12月一覧の版が11/30 22:24へ進み、一覧総数105件は同じ。本日12:00開始の既存候補は楽曲制作B1〜S6（12/3 23:59終了）、D1〜C3（12/4 23:59終了）、POCOTOMOプロフD2〜C3（12/5 23:59終了）。初心者ミッションは15:00開始・1/15 23:59終了掲載で同名2行を独立開催と増やさない。明日12/2はウトのがま口ポーチ（12:00〜23:59、D3〜S6）とProfile Collection（12:00〜12/6 23:59、D3〜S6）の既存候補。公式ID・申込条件・プライズ詳細は追加確定なし、105件全件を個別確認済みとはしない。https://yotei.ember-w.com/events/2026-12/
+
+### 未確認・保留（参考・本文と検索の区別）
+
+- 誕生日ランキング12月編の開始案内が検索ミラーに出るが、対応LP本文は取得不可。X直接403、Instagram・YouTube取得失敗につき公式確認に昇格しない。個人マイイベは期間記載なしで現在開催中とは断定しない。アプリ内限定条件・未取得の告知画像・動画説明欄は繰越。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+
+### 公式本文で確認
+
+- ダービーアイテム：12/1 00:00〜12/31 23:59。復刻3種と新作ランダムアイテムの提供期間。ミッションのポイント集計期間とは別。https://report.pococha.com/n/n64534a505d23
+### 参考・既存ミッションの詳細確定（重複登録なし）
+
+- 今年最後の大一番 開幕 ポコダービーミッション：12/26 12:00〜12/28 23:59。エントリ不要、期間中に配信した全ライバーと対象アイテム使用リスナーが自動対象。ランクブロックは12/25 20:00時点。ライバー達成特典は自動付与、リスナーは称号受取操作とSMS認証が必要。称号受取期限2027/1/4 23:59。https://report.pococha.com/n/n64534a505d23
+
+### 参考・新着本文と画像の確認
+
+- ダービー記事は11/30 17:00公開。ウェブ閲覧経路は取得不可だったが、公式HTMLを直接GETして可読本文を確認。記事内のミッション画像も閲覧し、開催時刻が本文のポイント獲得対象期間と一致することを照合。指定アイテムのコイン数に応じたポイント、ブロック別の達成条件、ライバー・リスナーの称号説明は元画像を参照。画像・記事本文は転載しない。https://report.pococha.com/n/n64534a505d23 ・ https://assets.st-note.com/img/1795064959-Se2ivhctkL03Xnla6qd7Zr9U.png
+
+### 参考・月境界の再照合
+
+- 確認開始11/30 23:59、日付変更後に12/1記録として保存。前回保存45279ef49efada62d681d6256bd6b5a0f9474a7b（11/30 12:06日本時間）の24時間前まで重ね、公式note・POCO LAND・タイトル未定・SKE48・Rain Tree、LIVESTAR、321一覧、個人note、EMBER12月を本文再読込。新着は上記同一記事の2期間、既存日程の変更・中止の新確定0件。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n00250f9f9546 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 12/1はLIVESTAR抽選券企画開始（00:00〜12/15 23:59、同時刻まで申込）、タイトル未定ファミリーのコアファン限定切替、SKE48アフタートーク初回20:30（終了時刻保留）。ぽこチャレは12/2 23:59:59まで。11/30期限のコスプレ申請・候補デビューぽこトレ等は日付変更により期限経過として扱い、告知消失から中止とはしない。既存開催回は重複登録しない。
+- EMBER12月一覧は11/27 23:44版・105件のまま。12/1開始の既存候補は楽曲制作B1〜S6（12/3終了）、D1〜C3（12/4終了）、POCOTOMOプロフD2〜C3（12/5終了）、各12:00開始・終了日23:59掲載。初心者ミッションは12/1〜1/15・15:00〜23:59掲載で同名重複あり、公式ID未特定につき独立開催と増やさない。既存候補表を参照し公式確認に昇格しない。https://yotei.ember-w.com/events/2026-12/
+
+### 未確認・保留（参考）
+
+- 誕生日ランキングLP本文・Instagram・YouTubeは取得不可。個人マイイベの正確な期間は本文なし。公式SNS検索ミラーを本文確認扱いしない。アプリ内限定の開催・告知画像・動画説明欄の未取得範囲を繰越、HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+## 2026-11-30（日本時間）
+
+### 参考・12時台の再照合
+
+- 12:03開始回。前回保存c7a808875115a8b75d27de58963d3c8b69d33735（11/30 00:07日本時間）の24時間前まで重ね、開催中・本日締切・12月と年越し予告を再確認。公式noteトップ・POCO LAND・タイトル未定・SKE48・Rain Tree、LIVESTAR、321一覧、ONECARATコスプレ、個人note2件、EMBER11月／12月を本文照合。新たな公式日程変更・中止の確定0件、同じ開催回は追加しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n00250f9f9546 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/
+- 本日12:00開始の既存第三者候補デビューぽこトレ（E1〜D3、23:59終了）を再確認。メッセージ花火制作権（フラッシュミントグリーン×ガーガー、A1〜S6）、LILY Classic（S3〜S6）、夜のバラ編（D1〜S6）も本日23:59終了の掲載。EMBERの11/27 23:44版、11月94件・12月105件に版の更新確認なし。掲載総数を全件個別確認済みと数えない。明日12/1の楽曲制作2部門・POCOTOMOプロフ・初心者ミッションなどは既存候補表参照、条件・申込・公式IDは追加確定なし。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- ぽこチャレ12/2 23:59:59終了・同時刻まで受付、公式開始12:00と第三者15:00の差は維持。タイトル未定は明日12/1からコアファン限定、SKE48は明日20:30青木莉樺・西井美桜から、Rain Treeは12/4〜12/21各段階のまま。LIVESTARは12/1 00:00〜12/15 23:59、エントリー同終了時刻まで、景品100点。ONECARATコスプレ企画の申請は本日23:59締切、達成前申請可・抽選7名。参加条件・注意事項は同日既存記録を参照。https://one-carat.com/campus/archives/90198 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n00250f9f9546
+- 個人noteのPOCO LAND解説（11/6公開）は公式と同開催を扱う二次解説、独立した開催の追加と数えない。田中デケのマイイベはミニポコナイト以上の本文を再確認、正確な期間の記載がなく現在開催中とは断定しない。https://note.com/taiseisan/n/n09c74c37ca82 ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+### 未確認・保留（参考・年越し配信と取得制約）
+
+- SPACE DISCO COUNTDOWN KAGOSHIMA 2026 → 2027 supported by Pocochaは主催Afro&Co.の11/26公開リリース本文を確認。現地開催12/31 21:00〜2027/1/1 01:00、PocochaのMBC南日本放送アカウントで現地配信予定。配信そのものの開始終了時刻は別に明記なく、現地開催時間をアプリ配信時間と確定しない。会場入場無料・事前登録案内は現地参加の条件。アプリ内ランキング・ランク・プライズは記載なく、Pocochaドメインの対応告知も今回特定していないため正式入力行へ追加せず参照保持。https://prtimes.jp/main/html/rd/p/000000125.000112819.html
+- 誕生日ランキングLPは本文取得不可、X直接403、Instagram取得失敗、YouTube取得不可、合同クリスマスCanva本文0行。検索抜粋・ミラーを公式確認に昇格しない。動画説明欄・告知画像だけの条件・アプリ内のみの開催を取得漏れとして繰越。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://activation-cp202412.my.canva.site/christmas2026
+
+
+### 参考・既存公式企画の参加条件再照合
+
+- タイトル未定 LIVE HOUSE TOUR 2026-2027 × Pococha ツアー応援企画：11/11〜2/22。2026年開始・2027年終了。メンバー5人の月末コアファン人数で翌月の差し入れが変わる。11月はオープンファミリー、12/1からコアファン限定へ切替。コアファンになりプロフィールから参加申請後に承認。月1回程度の限定配信予定。11月分は12/1発表予定。ファミリー内情報の保存・スクリーンショット・転載は禁止。https://report.pococha.com/n/n00250f9f9546
+
+### 参考・再照合と確認範囲
+
+- 00:03開始回。前回保存037915b19153caf95035e6429eb989341080c668（11/29 12:07日本時間）の24時間前まで重ね、月末と翌月予告を再確認。公式noteトップ・POCO LAND・SKE48全10回・Rain Tree各段階、LIVESTAR、321一覧、個人note、EMBER11月／12月の本文を確認。新しい日程変更・中止の確定0件。既存開催回は重複登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- POCO LANDぽこチャレは12/2 23:59:59まで、エントリーも同時刻。EMBERは部門別に15:00開始・E1〜S6と掲載するが、公式全体告知は12:00開始。項目単位の差として保持し、第三者の時刻・ランクを公式値に採用しない。11/29の肉の日、もこもこ猫耳ヘアバンド、LILY Modern、しらスタ、楽曲制作、新人戦決勝は既存記録の終了日を経過。消失から中止と判断したものではない。https://report.pococha.com/n/nbf2c1188a729 ・ https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- 11/30は既存候補デビューぽこトレが12:00開始、23:59終了・E1〜D3掲載。同日23:59終了の既存候補はメッセージ花火制作権（フラッシュミントグリーン×ガーガー、A1〜S6）、LILY Classic（S3〜S6）、夜のバラ編（D1〜S6）。申込・プライズ獲得条件・公式IDは保留。EMBER版は11/27 23:44、11月94件・12月105件の一覧件数を個別確認件数としない。候補表の追加・重複はなし。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- 今後はSKE48アフタートーク12/1〜12/10（初回20:30青木莉樺・西井美桜）、LIVESTAR抽選券企画12/1〜12/15、Rain Tree12/4〜12/21各段階。既存条件を再確認。LIVESTARの11/29までのD以上到達条件日は経過、参加申請は12/15 23:59まで。個人マイイベは期間の本文記載なく現開催とは断定しない。各詳細は既存記録と上記出典を参照。
+
+### 未確認・保留（参考・事務所企画と取得制約）
+
+- ONECARATのクリスマスコスプレ企画は既存開催回（11/1〜11/30）を再照合。申請フォーム経由の締切は11/30 23:59、達成前申請可、条件達成者から抽選7名。告知の対象条件画像を閲覧し、11月の配信8時間以上と期間内C1到達、11/1時点E1〜D3対象、同日時点C1以上は対象外という記載を確認。画像・本文は転載せず参照のみ。事務所固有企画をPococha全員対象に扱わない。https://one-carat.com/campus/archives/90198?salary=true ・ https://one-carat.com/campus/wp-content/uploads/40.jpg
+- 12月誕生日ランキングLPは今回も本文取得不可。公式X直接403、Instagram取得失敗、YouTube取得不可。SNS検索抜粋・ミラーを公式本文として採用しない。アプリ内限定条件・未取得告知画像・動画説明欄を次回へ繰越。タイトル未定企画のファミリー内部にはアクセスせず公開noteのみ確認。HAISHIN LAB不使用。https://www.pococha.com/ja/lp/birthday-ranking-01-202612 ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+## 2026-11-29（日本時間）
+
+### 参考・12時台の再照合
+
+- 直近保存0f58ed28346a8813f39ef292b698c1249ff3c61e（11/29 00:07日本時間）の24時間前まで重ね、開催中・直近締切・11月から12月の予告を再確認。公式noteトップ、POCO LAND、SKE48出演者公式、Rain Tree運営発表、LIVESTAR、321一覧、個人note、EMBER11月／12月を再読込。新しい公式開催期間の変更・中止の確定0件。同じ開催回は再登録せず既存公式行・候補表を参照する。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 本日の肉の日3アイテムは公式oEmbedで再取得し11/29 00:00〜23:59、既存告知と一致。ぽこチャレは12/2 23:59:59まで、SKE48アフタートーク12/1〜12/10の全10回開始予定とRain Tree各段階の日付も変更確認なし。各配信の終了時刻は追加確認できていない。https://x.com/pococha_jp/status/2125537483567878358 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/
+- 本日開始の第三者候補はもこもこ猫耳ヘアバンド（12:00〜23:59、D3〜S6）。本日終了の既存候補はLILY Modern（S3〜S6）、しらスタ審査編（D1〜S6）、ブロンズ・シルバー楽曲制作（D1〜C3）、SAB楽曲制作（B1〜S6）、新人戦決勝（D1〜S6）で、終了はいずれも23:59掲載。申込締切・獲得条件・公式IDは未確認。EMBER11/27 23:44版の11月94件・12月105件という一覧件数を今回の個別照合件数とは数えない。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- LIVESTARのPococha参加は11/29までにDランク以上到達、申込は12/15 23:59まで。対象期間12/1 00:00〜12/15 23:59・景品100点という既存条件に変更確認なし。今回本文に獲得枚数確認へのリンクが表示されるが、個別実績の照合は行わない。個人マイイベの正確な期間は本文記載なく、現在開催中とは断定しない。https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+### 未確認・保留（参考・誕生日ランキングの公式SNS部分取得）
+
+- 11/25付公式X投稿2125522382739898810を公式oEmbed APIで取得し、投稿者pococha_jp・投稿URL・日付を照合。12月編の予告と誕生月限定称号は本文確認できたが、取得本文の末尾は「※…」で省略されており、2026年12月で終了という全文はこの経路でも確認できていない。検索ミラーの終了記載を公式本文確認に昇格させない。https://x.com/pococha_jp/status/2125522382739898810 ・ https://publish.twitter.com/oembed?url=https%3A%2F%2Fx.com%2Fpococha_jp%2Fstatus%2F2125522382739898810&omit_script=true
+- 上記本文内短縮リンク2kBW4pwS82をたどり、実際の転送先がbirthday-ranking-01-202612であることを確認。LPの取得HTMLはタイトルのみで本文・画像なし。従来参考の02ページとは区別して正しいリンクを保持し、開催開始終了日時・ランク・受取締切・企画終了日を推測しない。https://t.co/2kBW4pwS82 ・ https://www.pococha.com/ja/lp/birthday-ranking-01-202612
+- X直接本文は403、Instagram・YouTubeは取得不可。肉の日は公式oEmbed全文、誕生日は同APIの部分本文という確認状態を区別。合同クリスマスCanvaも本文0行、動画説明欄・告知画像・アプリ内全件の未取得範囲を繰り越す。HAISHIN LAB不使用。https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://activation-cp202412.my.canva.site/christmas2026
+
+
+### 公式本文で確認
+
+- SKE48 18周年振り返りアフタートーク：12/1〜12/10。全10回、各回メンバーがコンサートを振り返る。SKE48公式11/9記事本文で日付を確認。https://www.pococha.com/ja-jp/lp/ske48-18th-202611 ・ https://ske48.co.jp/news/detail/60709
+
+### 未確認・保留（参考・公式SNSと配信の補足）
+
+- いい肉の日アイテムは公式X投稿2125537483567878358を公式oEmbed APIで本文取得し、投稿者pococha_jp・投稿URLを照合。11/29 00:00〜23:59に肉の日ばんざい、焼肉（肉の日）、厚切りステーキ（肉の日）が登場する告知。API内の日付リンクは11/25。ランキングやミッションの条件・対象ランク・プライズ・申込は本文に記載なく、価格も推測しない。Pocochaドメインの対応告知URLを特定できていないため公式入力行へは追加しない。検索ミラーを根拠とした確認ではなく、公式埋め込み本文の確認として区別。告知画像は未取得。https://x.com/pococha_jp/status/2125537483567878358 ・ https://publish.twitter.com/oembed?url=https%3A%2F%2Fx.com%2Fpococha_jp%2Fstatus%2F2125537483567878358&omit_script=true
+- SKE48各回は下表の開始予定のみ本文確認、終了時刻・個別申込締切・配信IDは未特定。全体企画11/9〜12/10、1K到達でファミリー申請可能、11/20までの5K到達者向け舞台裏特別配信と推しチーム称号の既存条件は過去期限のため現在の新規参加条件と混同しない。特設LPと別SKE48サイトは取得不可／本文0行。https://ske48.co.jp/news/detail/60709 ・ https://www.pococha.com/ja-jp/lp/ske48-18th-202611 ・ https://ske48theater.pococha.com/
+
+| 配信日 | 開始（日本時間） | 出演者 |
+| --- | --- | --- |
+| 12/1 | 20:30 | 青木莉樺・西井美桜 |
+| 12/2 | 20:30 | 川村昇子・田村真悠 |
+| 12/3 | 20:30 | 荒野姫楓・篠原京香 |
+| 12/4 | 20:30 | 北川愛乃・佐藤佳穂 |
+| 12/5 | 19:00 | 石黒友月・倉島杏実・坂本真凛 |
+| 12/6 | 19:00 | 竹下茉莉花・中尾楓華・矢島凪 |
+| 12/7 | 20:30 | 杉本りいな・山村さくら |
+| 12/8 | 20:30 | 伊藤実希・奥野心羽 |
+| 12/9 | 20:30 | 松川みゆ・南澤恋々 |
+| 12/10 | 20:30 | 赤堀君江・太田彩夏・太田愛恵 |
+
+### 参考・再照合と確認範囲
+
+- 検索は直近保存2870ba54dd303a695eab0733788cba951629a327（11/28 12時台）の24時間前まで重ね、月末・12月予告も対象。公式noteトップ、POCO LAND、おいも、Rain Tree運営発表、SKE48出演者公式、LIVESTAR、321一覧、個人note、EMBER11月／12月を本文再確認。おいもは公式11/28 23:59終了を経過、称号受取12/5 23:59まで。ぽこチャレは12/2 23:59:59までで受付同時刻。既存開催回の重複行は追加しない。https://report.pococha.com/ ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- LIVESTARのDランク以上到達条件は11/29まで、申込は12/15 23:59までのまま。本日の第三者候補は既存表のもこもこ猫耳ヘアバンド（11/29 12:00〜23:59、D3〜S6）、明日11/30はデビューぽこトレ（12:00〜23:59、E1〜D3）。LILY Modern、しらスタ、楽曲制作、新人戦決勝など本日終了の既存候補もカレンダー本文で再確認。公式ID・獲得条件・締切は未確認。EMBER11/27 23:44版から変更確定なし。https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- X直接本文は取得拒否、Instagram・YouTubeも取得不可。肉の日1投稿だけは別経路の公式oEmbedで本文確認。公式お知らせ一覧・合同Canvaは本文0行、321詳細サイトは今回取得不可。動画説明欄・画像だけの条件・アプリ内全件は未確認で取得漏れ範囲を繰越し。HAISHIN LAB不使用。https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://www.pococha.com/ja/news ・ https://activation-cp202412.my.canva.site/christmas2026 ・ https://321christmas2026.studio.site/
+
+## 2026-11-28（日本時間）
+
+### 参考・12時台の再照合と確認範囲
+
+- 直近保存a9b44267427717c86d2e5b0b5bdaf1656f96e052（11/28 00:02日本時間）の24時間前まで重ね、11月末・12月予告も再検索。公式noteトップ、おいも大収穫祭、POCO LAND、Rain TreeのDeNA公式本文、LIVESTAR事務所公式、321告知ページ、個人noteを再読込。新しい公式開催日程の変更・中止の確定0件。同じ開催回の公式行は再登録しない。おいもは11/28 23:59終了、ぽこチャレは12/2 23:59:59終了・同時刻までエントリ可のまま。各対象・特典・注意点は既存公式行を参照。https://report.pococha.com/ ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321.inc/info/event/9485 ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 本日11/28開始の第三者掲載は既存表の激辛麺セット（12:00〜23:59、D3〜S6）と夜のバラ編（12:00〜11/30 23:59、D1〜S6）。11/29はもこもこ猫耳ヘアバンド（12:00〜23:59、D3〜S6）、11/30はデビューぽこトレ（12:00〜23:59、E1〜D3）を本文再確認。EMBER11月94件・12月105件の一覧の版は11/27 23:44へ更新されたが、件数は今回個別照合した件数ではない。公式個別ID・エントリ・獲得条件は未確認で、既存候補に重複追加しない。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- 12月のTEAM CUPは12/4 12:00〜12/6 23:59・D1〜S6で掲載。旧候補にあったボイス限定の表記が今回一覧にないため条件相違を保留、制限撤廃とは断定しない。TGCしずおか2027は12/4 12:00〜12/8 23:59・C1〜S6掲載で、既存ライブタイムズ記事の予選別条件と一括の掲載ランクを混同しない。https://yotei.ember-w.com/events/2026-12/ ・ https://livetimes.jp/article/67555/
+- LIVESTARはPococha参加に11/29までのDランク以上到達が必要、申込は12/15 23:59までという既存条件のまま。321詳細サイトは今回取得不可、個人マイイベは本文に正確な期間がなく現在開催中と断定しない。https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://321christmas2026.studio.site/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+
+### 未確認・保留（参考・SNSとアプリ内限定範囲）
+
+- 誕生日アイテムランキング12月編の終了告知という検索抜粋は継続保留。公式X投稿2125522382739898810本文と短縮リンク、12月LPは今回取得不可で、ミラーの表示だけから2026年12月終了を公式確認済みにしない。Instagram・YouTubeも取得不可。公式お知らせ一覧・合同クリスマスCanvaは本文0行。アプリ内条件、告知画像だけの条件、動画説明欄は追加確認なし。HAISHIN LAB不使用。未取得範囲は次回へ繰り越す。https://x.com/pococha_jp/status/2125522382739898810 ・ https://t.co/IQAfT6Ovsn ・ https://www.pococha.com/ja/lp/birthday-ranking-02-202612 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://www.pococha.com/ja/news ・ https://activation-cp202412.my.canva.site/christmas2026
+
+### 第三者カレンダーで確認した候補（参考・終了済み事務所対抗戦の追加照合）
+
+- ギルドカップ2026はPococha for Businessの4/8告知本文で9/10開始〜11/14最終総力戦終了、全6団体戦と確認。TOP10はエントリ時S1〜S6を10名、DRAFT10はB1〜B3を2名・A1〜A3を4名・S1〜S6を4名。両ステージ参加可・同一ライバー重複不可、団体戦期間中は他アプリ内イベント参加不可。事務所ポイント同点時は団体戦イベントpt合算で判定。各団体戦の開始終了時刻・エントリ締切・画像内プライズ条件は未確認。副将戦の公式ID guildcup2026_top10_fukusho_1_001_224920はページ本文0行で今回の細日程を確定せず、参考記録に置く。https://note.com/pocochaforbiz/n/nd46e3309ce13 ・ https://event.pococha.com/en-us/festivals/guildcup2026_top10_fukusho_1_001_224920
+- Randiantの11/15事務所公式本文はTOP10総合3位と同期間を掲載し運営側ルール記事へリンクしている。個人minnminnの9/15公開noteは代表選出を記載するが日程・最終順位の独立裏付けには使わない。いずれも現在開催中・新規開催として扱わず、事務所対抗という種別を除外しないための終了済み照合。https://www.randiant.com/news/guild-cup-2026/ ・ https://note.com/minnminn0221/n/n7a3f036cf78c
+
+### 公式本文で確認
+
+- Rain Tree 韓国公演特別企画 リレー配信：12/4〜12/18。メンバー16名が2人1組で全8回のトーク配信。11/26のDeNA公式発表で期間を確認。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://dena.com/jp/news/5484/
+- Rain Tree 韓国公演特別企画 オフショット投稿と現地配信：12/19〜12/21。ファミリー限定チャンネルに毎日投稿、現地からの限定配信も予定。参加申請は12/18 23:59時点でRain Tree公式アカウントの5Kエール級コアファンに到達した方。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://dena.com/jp/news/5484/
+
+### 未確認・保留（参考・公式発表の補足）
+
+- Rain Tree全体企画は12/4〜2027年2月末という公式表記。ウォッチパーティーは2027年2月上旬頃から全8回のファミリー限定配信予定で、各回の日時・出演者・終了日は未特定。特設LPは本文0行で個別アカウント・画像条件を取得できず。申請操作方法・各回の申込期限・ランク条件・プライズの記載は今回確認できていない。日時は変更の可能性あり。DeNA公式サイト本文と同社配信リリースを照合したが同じ発表なので独立した裏付け2件とは数えない。https://dena.com/jp/news/5484/ ・ https://prtimes.jp/main/html/rd/p/000000268.000013971.html ・ https://www.pococha.com/ja-jp/lp/raintree-seoul-202612
+- SPACE DISCO COUNTDOWN KAGOSHIMA 2026→2027 supported by Pocochaは主催Afro&Co.発表で12/31 21:00〜2027/1/1 01:00の会場開催、MBC南日本放送アカウントでPococha配信予定。これは会場日時で、アプリ配信の開始終了とは断定しない。出演マーク・パンサー、afromance、GO、Satoshi Miya、k;tea、U-hey。会場入場無料・LINE事前登録は近日受付予定、アプリ視聴のランク条件・エントリ・プライズは未確認。Pococha公式個別ページの裏付けは未取得なので公式入力行へ入れない。https://prtimes.jp/main/html/rd/p/000000125.000112819.html ・ https://spacedisco.jp/
+
+### 未確認・保留（参考・Rain Tree全体と各回詳細）
+
+- Rain Tree企画全体はDeNA本文に12/4〜2027年2月末、ウォッチパーティーは2027年2月上旬頃から全8回とある。各回の日時・出演者、終了時刻、プライズ有無は特定できていない。公式LPはタイトルだけで本文抽出0行、公式X・配信アカウントの詳細は未取得。開催日が確認できた上記2段階だけを公式行に分け、全体の終了日を日付へ推測変換しない。同じDeNA発表のPR TIMES・ORICON掲載は独立した裏付けと数えない。告知日は11/26（PR TIMESは18:00、ORICON転載は19:16表示）。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://dena.com/jp/news/5484/ ・ https://prtimes.jp/main/html/rd/p/000000268.000013971.html ・ https://www.oricon.co.jp/pressrelease/3105755/
+
+### 第三者カレンダーで確認した候補（参考・事務所主催と追加開催回）
+
+- LIVESTARクリスマス抽選券獲得イベント2026。事務所公式11/26本文を確認。集計12/1 00:00〜12/15 23:59、フォーム申込も12/15 23:59までで期間初日へ遡及。Pocochaは11/29までにDランク以上へ到達が条件、1人1アプリ1アカウント。イベントptでノーマル抽選券15000ptごと1枚、4枚分でプレミア1枚へ自動換算（同じptの二重付与なし）、上限プレミア15枚・ノーマル50枚。景品100点（プレミア20・ノーマル80）、景品一覧は12/9、抽選12/23（時刻・配信先は後日）。当選上限は1人プレミア1点・ノーマル5点、抽選対象はライバーのみで受取先を本人が選べる。所属条件の具体的範囲は本文で特定できず。Pococha運営公式イベントとは分離。https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/
+
+EMBER12月本文（11/26 22:36版）に掲載。既存#3予選とは別段階として保存。各回の参加方法・締切・プライズ条件・公式IDは未確認。https://yotei.ember-w.com/events/2026-12/
+
+| 名前 | 開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| Kimono MUSE 創刊号 専属モデル出演権 #3 準決勝 | 12/5 18:00〜12/11 20:59 | E1〜S6 |
+| Kimono MUSE 創刊号 専属モデル出演権 #3 決勝 | 12/16 18:00〜12/20 20:59 | E1〜S6 |
+
+### 参考・23:57開始の確認範囲
+
+- 直近保存9e3aab6618b8d902dc1fece35697502a241ec691（11/27 12時台）の24時間前まで重ねて再検索。公式noteトップ・おいも大収穫祭・POCO LAND、321一覧、個人note、EMBER11月／12月本文を再確認。おいも11/28 23:59、ぽこチャレ12/2 23:59:59終了は変更なし。同じ開催回は再登録せず既存行参照。明日11/28開始の第三者候補は既存表の激辛麺セットと夜のバラ編で公式化しない。公式開始12:00と第三者ぽこチャレ15:00の相違を保留継続。https://report.pococha.com/ ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67 ・ https://yotei.ember-w.com/events/2026-11/
+- 公式Xは403、Instagram・YouTubeは取得不可。公式お知らせ一覧、Rain Tree特設LP、合同クリスマスCanvaページは本文0行で画像・動画説明欄も確認できず。検索抜粋やミラーを公式本文確認に数えない。HAISHIN LABは利用しない。全アプリ内イベントの網羅確認には至らず、未取得範囲は次回へ繰り越す。https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://www.pococha.com/ja/news ・ https://activation-cp202412.my.canva.site/christmas2026
+## 2026-11-27（日本時間）
+
+### 参考・11:55開始の再照合
+
+- 公式noteトップ、POCO LAND、おいも大収穫祭、20Starsリスナーミッションの本文を再確認。新しい公式開催日程・変更・中止の確定は0件。おいもは11/28 23:59まで、ぽこチャレは12/2 23:59:59まででエントリ期限も同時刻。同じ開催回の公式行は追加しない。対象部門・獲得ポイント等のアプリ内条件は追加確認なし。https://report.pococha.com/ ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n6bfccb14eefa
+- 前回の保存成功a703201b5ea000d442ed096337c220d61213e720の11/27 00時台から24時間重ね、開催中・11月末・12月予告も対象に再検索。321一覧、個人note本文の既存情報に確定した変更なし。公式X本文・Instagram・YouTubeは取得不可、動画説明欄・画像のみ条件・アプリ内全件は確認できていない。検索だけの情報を本文確認に数えず、HAISHIN LAB不使用。https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67 ・ https://x.com/pococha_jp/status/2124412575731294210 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+### 第三者カレンダーで確認した候補（参考・12月予告の追加）
+
+掲載元本文は11/26 22:36更新表示。下表5開催は公式ID・参加方法・締切・プライズ条件を照合できていない第三者掲載。開催日順に保存し、公式確認済み入力へ重複登録しない。https://yotei.ember-w.com/events/2026-12/
+
+| 名前 | 開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| Music Pococha Live!! in NAGOYA | 12/19 12:00〜12/23 23:59 | C1〜S6 |
+| 大変身！レトロ着物撮影 | 12/19 12:00〜12/23 23:59 | C1〜S6 |
+| 熊本駅広告 | 12/24 12:00〜12/30 23:59 | C1〜S6 |
+| 年末年始ぽこチャレ | 12/28 15:00〜2027/1/3 23:59 | E1〜S6 |
+| キックオフセレモニー出演権 | 12/29 12:00〜12/31 23:59 | C1〜S6 |
+
+- 上表は5開催。カレンダー掲載の既存11月ぽこチャレ15:00開始と公式12:00開始の相違は継続し、公式時刻を優先。11/27開始候補のSAB楽曲制作・新人戦決勝は既存記録を参照して重複を避ける。https://yotei.ember-w.com/events/2026-11/
+- Activation Group・WASABI合同クリスマス企画という検索結果を発見。検索抜粋に12/1開始・11/27 10:00エントリ締切との表示があるが、リンク先本文は0行で確認できず、名称・主催・開催期間・締切の確定情報にしない。公式アプリ内企画としての裏付けも保留。次回本文取得を繰り越す。https://activation-cp202412.my.canva.site/christmas2026
+
+### 参考・再照合と確認範囲
+
+- 00時台に公式noteトップ、POCO LAND、おいも大収穫祭、20Starsリスナーミッションの本文を再確認。新しい公式日程変更・中止の確定なし。おいも11/25 12:00〜11/28 23:59、ぽこチャレ11/26 12:00〜12/2 23:59:59はいずれも公式開催期間内。ぽこチャレのエントリ期限も12/2 23:59:59、全クリアで20Stars加点・同時エントリ可。対象部門のアプリ内詳細は未確認、第三者15:00開始とは混同しない。既存公式行は重複追記しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/n6bfccb14eefa
+- 321一覧、ONECARATの月間75時間企画とコスプレ企画、個人note本文を再照合。既存の期間・締切から新しい変更の確定なし。個人マイイベは正確な期間が記載なく開催中とは断定しない。公式X個別本文・Instagram・YouTubeは取得不可。画像だけの条件、アプリ内詳細、動画説明欄は追加確認なし。検索対象は既定ブランチ保存成功11/25 12時台の24時間前まで重ね、未統合11/26記録も本PRで保全して12月予告を含め再確認。HAISHIN LAB不使用。https://321.inc/event ・ https://one-carat.com/campus/archives/89629 ・ https://one-carat.com/campus/archives/90198 ・ https://note.com/tanaka_deke813/n/nb300b83e0f67 ・ https://x.com/pococha_jp/status/2124412575731294210 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+- 端末環境が復旧したため、検証待ちPR #193に今回の差分をまとめて再検証。旧11/26記録中のnpm run check未実施は当時の履歴として保持する。計算・画面・既存ボーダー・生成データは編集しない。
+
+### 第三者カレンダーで確認した候補（参考・開催回の追加）
+
+- Kimono MUSE 創刊号 専属モデル出演権 #3 予選はEMBER本文に11/26 18:00〜12/2 20:59、E1〜S6で掲載。旧#1/#2とは別開催回として参考保持。公式個別ページ・対象条件・締切・プライズ獲得条件は未確認で公式入力には混ぜない。旧版本文の追加表示を確認したがページ版の日付は再特定していない。https://yotei.ember-w.com/events/2026-11/
+- 本日11/27開始の既存候補はSABはじめてのオリジナル楽曲制作（12:00〜11/29 23:59、B1〜S6）と新人戦決勝戦（同期間、D1〜S6）。公式詳細・参加締切・報酬条件は未確認。既存表を参照し重複登録しない。https://yotei.ember-w.com/events/2026-11/
+- オーディションプラスのKimono MUSE主催掲載を本文確認。募集締切11/22、Pococha予選・準決勝・決勝を含む選抜、本選1stの期間に2027/1/6〜2025/1/10という年の矛盾あり。今回の#3の期間・条件への裏付けには使わず、誤記を推測訂正しない。https://audition.nerim.info/audition-202611/audition-2026090828.html
+
+## 2026-11-26（日本時間）
+
+### 参考・再照合と確認範囲
+
+- 00時台に公式noteトップ、おいも大収穫祭、POCO LAND本文、321一覧、個人note、EMBER11/23 13:32版を再確認。新しい開催日時変更・中止の確定なし。本日11/26 12:00開始予定のぽこチャレは12/2 23:59:59終了、エントリ期限も同時刻。他イベント同時エントリ可。おいもは11/28 23:59までの公式開催期間内。アプリ内稼働は未確認。既存開催回を重複登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67 ・ https://yotei.ember-w.com/events/2026-11/
+- 本日開始の第三者候補は既存表のデビューぽこトレ（12:00〜23:59、E1〜D3）、ブロンズ・シルバー楽曲制作（12:00〜11/29 23:59、D1〜C3）、LILY Classic（12:00〜11/30 23:59、S3〜S6）。公式ID・締切・プライズ条件は未確認。ぽこチャレの第三者15:00開始表記と公式12:00の相違は継続保留し、公式時刻を維持する。https://yotei.ember-w.com/events/2026-11/ ・ https://report.pococha.com/n/nbf2c1188a729
+- 誕生日アイテムランキングの12月終了という検索抜粋を見つけたが、公式個別本文は取得不可。11月公式LPも本文0行で画像未確認のため終了を確定しない。別企画のアニバーサリープロジェクト公式1/13本文を確認し、タイムライン募集D1以上、誕生月アイテム111コイン相当3個、SMS認証、イベントポイントには反映されないことを参考記録。対象回の終了日時は未特定で公式反映欄には追加しない。https://www.pococha.com/ja/lp/birthday-ranking-02-202611 ・ https://report.pococha.com/n/ne913c1c0c275
+- X個別本文・公式Instagram・YouTubeは今回取得不可。検索抜粋やミラーを公式本文確認と数えず、アプリ内詳細・画像のみ条件・動画説明欄は未確認。検索は前回保存11/25 12時台の24時間前まで重ね、月跨ぎと開催中も対象。HAISHIN LAB不使用。端末実行環境が利用できずnpm run checkは今回未実施。確認済み差分は参考資料に限定し、冒頭説明・既存行・生成データ・画面・計算は変更しない。https://x.com/pococha_jp/status/2124412575731294210 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+## 2026-11-25（日本時間）
+
+### 参考・12時台の再照合
+
+- 11/25 12時台に公式noteトップ・おいも大収穫祭・POCO LAND・20Starsリスナーミッションの本文を再読込。新しい日時変更・中止の確定なし。おいもは公式開催期間11/25 12:00〜11/28 23:59に入ったが、アプリ内の稼働状態は未確認。明日開始のぽこチャレは公式11/26 12:00、エントリ期限12/2 23:59:59のまま。既存の同開催回を再登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n6bfccb14eefa
+- EMBER12月版は11/23 13:32表示へ更新され、CDE/SAB両部門がE1〜S6掲載となった。旧12月版の部門別ランクと異なるため履歴を保全し、アプリ内条件が確認できるまで採用しない。開始15:00掲載と公式12:00の不一致も継続。11月版の本日開始候補3件（シャイニー、LILY Modern、しらスタ審査編）は先の表から変更確認なし。各申込締切・獲得条件・公式IDは未確認。https://yotei.ember-w.com/events/2026-12/ ・ https://yotei.ember-w.com/events/2026-11/
+- 321一覧、個人note本文も再読込。事務所抽選会の詳細サイトは今回取得不可、前回の確認済み条件は履歴参照にとどめ新規変更とは扱わない。個人マイイベの期間は依然記載なし。公式X個別本文・Instagramトップ・YouTubeは再取得不可、アプリ内詳細・画像条件は確認できず。検索抜粋・ミラーを本文確認に数えず、HAISHIN LAB不使用。検索期間は直近保存11/25 00時台の24時間前まで重ね、12月予告と開催中も対象。https://321.inc/event ・ https://321christmas2026.studio.site/ ・ https://note.com/tanaka_deke813/n/nb300b83e0f67 ・ https://x.com/pococha_jp/status/2124412575731294210 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
+### 第三者カレンダーで確認した候補（参考・事務所企画の本文補足）
+
+- ONECARAT 11月マンスリーキャンペーン。10/30告知、対象期間11/1〜11/30（開始終了時刻は記載なし）。ONECARAT所属の全ランクが対象で月間時間ダイヤ75時間を取り切った方から抽選10名、選べるプライズ。達成後にフォーム申請、締切12/4 23:59。達成前の申請は無効、未申請・期限後は受付不可。マグカップ・文字クッションは12月頃渡し予定。全景品とイラスト条件の画像は今回未確認。Pococha運営公式のアプリ内イベントとは分離する。https://one-carat.com/campus/archives/89629
+- ONECARAT クリスマスコスプレ企画の既存参照先を本文で補足。10/30告知、11/1〜11/30（開催時刻記載なし）。条件達成者から抽選7名にクリスマスコスプレ。参加申込締切11/30 23:59、達成前の申請可。対象者・達成条件は画像で本文から読めず未確認、マンスリー企画の全ランク・75時間条件を流用しない。アプリ内イベントとしての公式裏付けは未確認。https://one-carat.com/campus/archives/90198
+
+### 参考・再照合と確認範囲
+
+- 00時台に公式noteトップ、おいも大収穫祭、POCO LAND、20Starsリスナーミッションの本文を再読込。新しい公式日程変更・中止の確定なし。おいもは本日12:00開始、11/24 20:00のランク判定時点は経過。既存の公式行は同じ開催回のため追加しない。https://report.pococha.com/ ・ https://report.pococha.com/n/n642997ac8aa1 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n6bfccb14eefa
+- ぽこチャレは公式本文11/26 12:00〜12/2 23:59:59、第三者のCDE/SAB掲載は15:00開始で相違継続。11月版の両部門E1〜S6表示と12月版のCDE E1〜C3／SAB B1〜S6表示も異なり、部門条件はアプリ内未照合。公式の開始時刻を維持し、第三者のランクは確定値として取り込まない。https://yotei.ember-w.com/events/2026-11/ ・ https://yotei.ember-w.com/events/2026-12/
+- 321事務所一覧と個人note本文を再確認。既存のクリスマス大抽選会・12月誕生日回・Music Pococha Live大阪マイイベとの新しい条件差分なし。個人マイイベの正確な開催期間は記載なし。https://321.inc/event ・ https://note.com/tanaka_deke813/n/nb300b83e0f67
+- 公式Xの個別投稿は取得拒否、公式Instagramトップは取得失敗、YouTube候補URLも取得拒否。対象投稿本文・告知画像・動画説明欄は今回確認できず、検索抜粋やミラーを公式本文確認に数えない。アプリ内詳細と画像だけの達成ポイントも未確認。https://x.com/pococha_jp/status/2124412575731294210 ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+- 検索対象は直近保存11/24 12時台の24時間前まで重ね、開催中・月末から12月の予告も確認。下表は本文で新たに拾った候補の事実要約。全アプリ内イベントの網羅を保証する件数ではない。HAISHIN LAB不使用。
+
+### 参考・Code向けの取り込み仕様照合
+
+- 対象automation/extract-task-events.mjs、既定ブランチ(root)・44ff7c2491b400e100988a5978d3ba4d70ab0e67。最新版の依頼は第三者候補を公式入力に混ぜない条件だが、現行extractTaskEventsは候補見出しの非公式URL付き期間行もpococha-official-taskとして出力する。メモリ内のダミーMarkdownを関数に渡す読取専用再現で1行出力、同じ見出しに参考を付けると0行を確認。今回の候補は全て参考欄に隔離して回避し、コード・生成データ・既存履歴は変更しない。Code向け完了条件は公式本文で確認欄と許可公式ドメインだけを取り込み、候補・保留を取り込まないこと、および既存公式行の日時・重複排除を保つ検証。追加の作業依頼・タスクは作成していない。https://github.com/Yoshi2026s/poco-meter/blob/44ff7c2491b400e100988a5978d3ba4d70ab0e67/automation/extract-task-events.mjs
+
+### 第三者カレンダーで確認した候補（参考・公式未照合）
+
+出典はEMBERの11/23 13:32版。以下12開催回の名称・期間・ランクは第三者掲載のみ。エントリ方法・締切・個別プライズ獲得条件・公式IDはいずれも未確認。既存の開催中候補は過去節を参照し重複登録しない。https://yotei.ember-w.com/events/2026-11/
+
+| 候補 | 掲載開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| ポコリンミニ シャイニー | 11/25 12:00〜23:59 | D3〜S6 |
+| Black Profile LILY Modern Rule | 11/25 12:00〜11/29 23:59 | S3〜S6 |
+| 歌うまオリジナル楽曲 〜しらスタ審査編〜 | 11/25 12:00〜11/29 23:59 | D1〜S6 |
+| デビューぽこトレ（11/26回） | 11/26 12:00〜23:59 | E1〜D3 |
+| はじめてのオリジナル楽曲制作 ブロンズ・シルバー | 11/26 12:00〜11/29 23:59 | D1〜C3 |
+| Black Profile LILY Classic Rule | 11/26 12:00〜11/30 23:59 | S3〜S6 |
+| はじめてのオリジナル楽曲制作 SAB | 11/27 12:00〜11/29 23:59 | B1〜S6 |
+| 新人戦 決勝戦 | 11/27 12:00〜11/29 23:59 | D1〜S6 |
+| 配信で激辛チャレンジ！激辛麺セット | 11/28 12:00〜23:59 | D3〜S6 |
+| 復刻版 Blooming Flowersプロフィール 夜のバラ編 | 11/28 12:00〜11/30 23:59 | D1〜S6 |
+| もこもこ猫耳ヘアバンド | 11/29 12:00〜23:59 | D3〜S6 |
+| デビューぽこトレ（11/30回） | 11/30 12:00〜23:59 | E1〜D3 |
+
+- TGCしずおか2027ステージ出演権はライブタイムズ11/12本文で12/4〜12/8、エントリ11/26〜12/2 01:59を確認。1st S1〜S6の1・2位、2nd C1〜A3の1位に出演権、事前審査合格が必要との掲載。開催時刻・公式イベントID・その他条件は未確認、Pococha公式裏付けには数えない。https://livetimes.jp/article/67555/
 
 ## 2026-11-24（日本時間）
 

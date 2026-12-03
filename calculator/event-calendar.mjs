@@ -78,7 +78,8 @@ export function eventCalendarMonth(data, month, rank = '') {
     const items = [...ids('l').map(i => pick(i, true)), ...ids('e').map(i => pick(i, false)), ...ids('c').map(i => { const x = pick(i, false, true); if (x) x.last = (x.end || x.start) === date; return x; })] // 候補もその日が最終日ならイベラス
       .filter(x => x && !seen.has(x.name + '|' + x.start) && seen.add(x.name + '|' + x.start)).sort(order(date));
     count += items.length;
-    return {date, items, big: items.some(x => x.type === 'big'), lasts: items.filter(x => x.last).length};
+    // half：その日に開催される半日イベント（同じ日の時刻つき、6〜13時間）の件数。日付マスに「半日」の印を出す
+    return {date, items, big: items.some(x => x.type === 'big'), lasts: items.filter(x => x.last).length, half: items.filter(x => eventHours(x) === '半日').length};
   });
   const from = validDate(data.from) ? data.from : '', to = validDate(data.to) ? data.to : '';
   return {...calendar, rank, cells, count, from, to, covered: !!from && !!to && calendar.end >= from && calendar.start <= to};
@@ -88,6 +89,15 @@ export function eventSpan(x, ref = '') {
   const md = d => (d.slice(0, 4) !== String(ref).slice(0, 4) ? d.slice(0, 4) + '/' : '') + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
   const s = x.start ? md(x.start) : '', e = x.end && x.end !== x.start ? md(x.end) : '';
   return s + (x.startTime ? ' ' + x.startTime : '') + (e || x.endTime ? '〜' + (e ? e + (x.endTime ? ' ' : '') : '') + (x.endTime || '') : '');
+}
+
+// 同じ日の時刻つき開催の長さの印（メイン画面の aoTimeSpan と同じ区切り）：6時間以下は「3時間」など、6〜13時間は「半日」、23時間以上は「1日」。それ以外は空。
+export function eventHours(x) {
+  const min = v => { const m = typeof v === 'string' && v.match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
+  if (!x || !x.start || (x.end && x.end !== x.start)) return '';
+  const d = min(x.endTime) - min(x.startTime);
+  if (!(d > 0)) return '';
+  return d <= 360 ? Math.floor(d / 60) + '時間' + (d % 60 ? d % 60 + '分' : '') : d <= 780 ? '半日' : d >= 1380 ? '1日' : '';
 }
 
 // 画面：box（中身を描き直す要素）に月の表を出す。load は data/event-days.json を返す Promise。開いたときに open() を呼ぶ。
@@ -128,7 +138,7 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
     rankSelect.value = rank;
     rankSelect.addEventListener('change', () => { rank = rankSelect.value; render(); find('evcRank')?.focus?.({preventScroll: true}); });
     rankRow.appendChild(rankLabel); rankRow.appendChild(rankSelect); box.appendChild(rankRow);
-    const legend = el('p', undefined, 'evc-legend'); legend.appendChild(el('span', '件数＝その日のイベント')); legend.appendChild(el('span', '大型', 'evc-tag big')); legend.appendChild(el('span', 'ラス＝最終日', 'evc-tag last')); box.appendChild(legend);
+    const legend = el('p', undefined, 'evc-legend'); legend.appendChild(el('span', '件数＝その日のイベント')); legend.appendChild(el('span', '大型', 'evc-tag big')); legend.appendChild(el('span', 'ラス＝最終日', 'evc-tag last')); legend.appendChild(el('span', '半日', 'evc-tag hours')); box.appendChild(legend);
     const week = el('div', undefined, 'evc-week'); week.setAttribute('aria-hidden', 'true');
     for (const w of ['日', '月', '火', '水', '木', '金', '土']) week.appendChild(el('span', w));
     box.appendChild(week);
@@ -142,8 +152,9 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
       if (cell.items.length) b.appendChild(el('span', cell.items.length + '件', 'evc-count'));
       if (cell.big) b.appendChild(el('span', '大型', 'evc-tag big'));
       if (cell.lasts) b.appendChild(el('span', 'ラス' + (cell.lasts > 1 ? cell.lasts : ''), 'evc-tag last'));
+      if (cell.half) b.appendChild(el('span', '半日' + (cell.half > 1 ? cell.half : ''), 'evc-tag hours'));
       b.disabled = !cell.items.length; b.setAttribute('aria-pressed', String(cell.date === selected));
-      b.setAttribute('aria-label', cell.date + ' ' + (cell.items.length ? cell.items.map(x => (x.last ? '最終日 ' : '') + x.name).join('、') : 'イベント情報なし'));
+      b.setAttribute('aria-label', cell.date + ' ' + (cell.items.length ? cell.items.map(x => (x.last ? '最終日 ' : '') + (eventHours(x) === '半日' ? '半日 ' : '') + x.name).join('、') : 'イベント情報なし'));
       b.addEventListener('click', () => { selected = cell.date; render(); find('evcDetail')?.scrollIntoView?.({block: 'nearest', behavior: 'auto'}); box.querySelector?.('[data-event-day="' + cell.date + '"]')?.focus?.({preventScroll: true}); });
       grid.appendChild(b);
     }
@@ -157,6 +168,8 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
         const li = el('li', undefined, 'evc-item' + (x.last ? ' last' : '') + (x.type === 'big' ? ' big' : '')), head = el('div', undefined, 'evc-head');
         if (x.last) head.appendChild(el('span', '最終日', 'evc-tag last'));
         if (x.type === 'big') head.appendChild(el('span', '大型', 'evc-tag big'));
+        if (eventHours(x)) head.appendChild(el('span', eventHours(x), 'evc-tag hours'));
+        if (x.candidate) head.appendChild(el('span', '公式未確認', 'evc-tag candidate'));
         head.appendChild(el('strong', x.name)); li.appendChild(head);
         // 対象ランクは下位→上位（D1〜S6）で出す（掲載ランクの書き方とそろえる）
         const ranks = x.rankRange ? '掲載ランク ' + x.rankRange : x.ranks.length ? '対象 ' + (x.ranks.length > 6 ? x.ranks[x.ranks.length - 1] + '〜' + x.ranks[0] : x.ranks.slice().reverse().join('・')) : '対象ランクの記載なし';
@@ -171,7 +184,7 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
         : 'この月はイベント情報の範囲外です（' + model.from.replaceAll('-', '/') + '〜' + model.to.replaceAll('-', '/') + '）。', 'evc-note'));
     }
     box.appendChild(detail);
-    box.appendChild(el('p', '公式の告知や第三者のイベントカレンダーなどで期間を確認できたイベントを表示します（1日につき開催中は最大12件＋最終日のもの）。内容・条件はアプリ内の告知で確認してください。', 'evc-note'));
+    box.appendChild(el('p', '公式の告知や第三者のイベントカレンダーなどで期間を確認できたイベントを表示します（1日につき開催中は最大12件＋最終日のもの）。「公式未確認」は第三者のイベントカレンダーにだけ載っているイベントです。内容・条件はアプリ内の告知で確認してください。', 'evc-note'));
   }
   return {open, render};
 }

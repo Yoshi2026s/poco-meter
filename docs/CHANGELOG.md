@@ -1,6 +1,16 @@
 # 変更履歴
 
-- 2026/11/24 整理：旧GitHub版の書き出し（prepare-github-meter・github-sync・security-tools・dev/build/github:export）と pococha2026 宛てCORS許可を削除、SW書き換えを scripts/pages-worker.mjs へ移設（公開物は同一）。削除済み機能・旧Sites専用の失敗テスト11本を削除。検証：npm run check・test:extra。
+- 2026/12/03 整理：旧GitHub版の書き出し（prepare-github-meter・github-sync・security-tools・dev/build/github:export）と pococha2026 宛てCORS許可を削除、SW書き換えを scripts/pages-worker.mjs へ移設（公開物は同一）。削除済み機能・旧Sites専用の失敗テスト11本を削除。検証：npm run check・test:extra。
+- 2026/11/27 v2026.11.27.5 過去のボーダー表のカレンダー（ボーダーカレンダー・日付選び）で、半日イベントのある日に「半日」の印（公開中の data/event-days.json を読む。区切りはイベントカレンダーと同じ）。検証：npm run check、npm run test:extra、Chromium 320px表示。
+- 2026/11/27 v2026.11.27.4 メイン画面のイベント欄（開催中・本日のイベラス・明日開始）で、半日の開催に「半日」の印（カレンダーと同じ色）。検証：npm run check、npm run test:extra、Chromium 320・375px表示。
+
+- 2026/11/27 v2026.11.27.3 イベントカレンダーの日付マスに「半日」の印（件数つき、凡例にも追加。読み上げにも半日）。対象ランクの無い候補でカレンダーのデータ作成が止まる不具合を修正。検証：npm run check、npm run test:extra、Chromium 320・375px表示。
+
+- 2026/11/27 v2026.11.27.2 第三者掲載の複数日イベントも「公式未確認」付きで表示（照合記録の表・箇条書きから。開催中・最終日・明日開始・カレンダーの各日）。公式と同じ名前で期間が重なれば公式だけ。掲載元URLが同じ候補が1日1件に減っていた不具合と、候補で公式が件数上限から押し出される恐れを修正（公式・候補を別々に最大12件）。候補33件。検証：npm run check、npm run test:extra、Chromium 375px表示。
+
+- 2026/11/27 v2026.11.27.1 半日イベ：照合記録（docs/pococha-event-sources.md）の表と「○/○の第三者掲載は…」の箇条書きから、同じ日に終わる開催（半日・1日）を自動で「公式未確認」の候補にし（data/calendar-event-candidates.json、毎回作り直し・公式の行には混ぜない）、メーター画面の本日のイベラス・明日開始とイベントカレンダーに「公式未確認（第三者カレンダー掲載・ランク）」付きで表示。カレンダーに「半日」「N時間」「1日」「公式未確認」の印。11/20〜11/30の11件を反映。検証：npm run check、npm run test:extra、Chromium 375px表示。
+
+- 2026/11/26 v2026.11.26.1 E帯：旧ランク（E1〜E3）の記録がCSV取り込み直し・下書き再復元でEとして二重登録される不具合と、編集保存でEに書き換わり元記録がごみ箱へ移る不具合を修正（11/10の未統合修正を移植）。検証：npm run check、tests/e-rank-dedupe.mjs ほかE帯テスト、ローカル公開物で編集保存を確認。
 
 - 2026/11/24 資料のみ：取得元の新162値公開・保存待ちと04:54取得成功、おいも開催前条件を再照合。検証：npm run check。
 
