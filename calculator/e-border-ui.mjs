@@ -181,6 +181,8 @@ function networkStatus(){$('networkState').textContent=navigator.onLine===false?
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 function terminateWorker(w){try{Promise.resolve(w.terminate()).catch(()=>{});}catch{}}
 // 読取用のファイルは同じサイトの ./ocr/ に同梱（calculator/ocr/NOTICE.md）。worker 内で使う corePath・langPath は絶対URLにする。
+// 読取用データ（jpn・eng）の端末保存（IndexedDB）のキー。既定の "./jpn.traineddata" は版を含まず、同じ origin の他ページとも重なるため、ツール専用で版つきにする。ocr/ の言語データを差し替えたらこの版も上げる。
+const OCR_CACHE_PATH='poco-meter-ocr/tessdata-4.0.0_best';
 function ocrURL(path){const base=globalThis.location?.href;return base?new URL(path,base).href:path;}
 async function loadOCR(signal){
  if(window.Tesseract)return;
@@ -216,7 +218,7 @@ $('images').onchange=async e=>{
  try{
   status('読取の準備中です。初回は読取用データ（約30MB）を取得するため、通信によっては数分かかります。中止して手入力へ切り替えることもできます。');
   await loadOCR(signal);check();
-  const creating=Tesseract.createWorker('jpn',1,{workerPath:ocrURL('./ocr/worker.min.js'),workerBlobURL:false,corePath:ocrURL('./ocr'),langPath:ocrURL('./ocr'),cacheMethod:'write'});
+  const creating=Tesseract.createWorker('jpn',1,{workerPath:ocrURL('./ocr/worker.min.js'),workerBlobURL:false,corePath:ocrURL('./ocr'),langPath:ocrURL('./ocr'),cachePath:OCR_CACHE_PATH,cacheMethod:'write'});
   creating.then(w=>{if(signal.aborted||id!==runId)terminateWorker(w);},()=>{});
   localWorker=await eTimed(creating,300000,signal,'読取の準備が長いため中止しました。通信を確認するか手入力を利用してください。');worker=localWorker;check();
   for(let i=0;i<files.length;i++){
