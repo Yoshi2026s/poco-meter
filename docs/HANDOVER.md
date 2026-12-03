@@ -12,7 +12,7 @@
 
 ## 構成
 - 公開：GitHub Pages https://yoshi2026s.github.io/poco-meter/ （既定ブランチ `(root)` への push で自動公開）
-- ボーダー：`data/borders.json`。GitHub Actions が毎日 05:00・17:00 JST に ONE CARAT から取得（記事本文＋月別表画像の2系統）。同じジョブでPococha公式noteのイベント新着も収集する。
+- ボーダー：`data/borders.json`。GitHub Actions が毎日 05:00・17:00 JST に ONE CARAT から取得（記事本文＋月別表画像の2系統）。同じジョブでPococha公式noteのイベント新着も収集する。 12月記事は91066（13時）・91064（22時）・91065（24時）。旧11月記事だけで掲載待ちを判断せず、記事一覧から月別URLを照合する。出典・確認範囲は `docs/pococha-meter-sources.md`。
 - 旧Sites・署名キー・旧ChatGPTタスクは使わない。旧Sitesには新URLへの移転案内を掲示済み。ただし2026/11/19時点で旧Sitesは稼働中で、書き込みAPI（/api/borders/refresh）と管理ページが応答する。止める・キーを無効にするのはSites側の操作（ユーザー作業）。GitHub Secrets は2026/11/20に登録なし（`gh secret list` が空）を確認済み。
 - ツール版：`scripts/build-pages.mjs` の `PAGES_VERSION`（v2026.12.03.1）。
 - 第三者掲載のイベント（半日・1日・複数日）：照合記録 `docs/pococha-event-sources.md` の表（| 名前 | 開催期間 | ランク |）と「○/○の第三者掲載はA（12:00〜23:59、D3〜S6）…」の箇条書きから、期間を読める開催を `automation/extract-task-events.mjs` が `data/calendar-event-candidates.json`（公式未確認の候補、毎回作り直し）にする。公式の行（task-events）には混ぜず、画面では「公式未確認」と表示。公式に同じ名前で期間が重なる開催があれば公式だけを出す。メイン画面の開催中は公式・候補を別々に最大12件。イベントカレンダーの日付マス・メイン画面のイベント欄・過去のボーダー表のカレンダー（data/event-days.json を読む）には半日イベントに「半日」の印を出す（v2026.11.27.5）。
