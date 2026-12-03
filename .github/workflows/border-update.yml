@@ -92,6 +92,8 @@ jobs:
         if: always()
         run: |
           if [ -f update-report.json ]; then
+            # 急変（直前14回の中央値の3倍以上・1/3以下）は保存を止めず、警告として目立たせる。値は取得元と見比べて確認する。
+            node -e 'const r=JSON.parse(require("fs").readFileSync("update-report.json","utf8"));const s=r.suddenChanges||[];if(!s.length)process.exit(0);console.log("::warning title=ボーダー急変の確認::"+s.length+"件。取得元の値と見比べてください（"+s.slice(0,5).map(x=>x.date+" "+x.close+"時 "+x.rank+x.tier+" "+x.value+"（中央値"+x.median+"の"+x.ratio+"倍）").join("、")+"）");const fs=require("fs");fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"### ⚠ ボーダー急変の確認（"+s.length+"件、保存は継続）\n"+s.map(x=>"- "+x.date+" "+x.close+"時 "+x.rank+" "+x.tier+"："+x.value+"（直前の中央値 "+x.median+" の "+x.ratio+" 倍）").join("\n")+"\n\n");' || true
             { echo '### ボーダー自動更新の結果'; echo '```json'; cat update-report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ -f task-events-report.json ]; then

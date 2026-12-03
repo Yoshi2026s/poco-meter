@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {SOURCE_INDEX} from '../lib/border-source.mjs';
 import {scriptSources} from '../lib/browser-security.mjs';
-import {collectFromSource, mergeBorders, validateData, updateBordersFile, MESSAGES} from '../automation/update-borders-json.mjs';
+import {collectFromSource, mergeBorders, validateData, updateBordersFile, MESSAGES, detectSuddenChanges} from '../automation/update-borders-json.mjs';
 import {buildPages, notFoundPage, PAGES_VERSION, PUBLIC_URL} from '../scripts/build-pages.mjs';
 
 const fixture = Object.fromEntries(await Promise.all(['13', '22', '24', 'category'].map(async n => [n, await readFile(new URL('./fixtures/' + n + '.html', import.meta.url), 'utf8')])));
@@ -177,4 +177,26 @@ test('the history page no longer writes to status elements that its template lac
   const direct = [...ui.matchAll(/\$\('([A-Za-z0-9_-]+)'\)/g)].map(m => m[1]);
   const missing = [...new Set(direct)].filter(id => !template.includes(`id="${id}"`) && !ui.includes(`id="${id}"`) && !ui.includes(`.id='${id}'`));
   assert.deepEqual(missing, []);
+});
+
+test('sudden changes against the recent median are reported, not blocked', () => {
+  const url = 'https://one-carat.com/campus/archives/89496';
+  const day = i => '2026-11-' + String(i + 1).padStart(2, '0');
+  const records = Array.from({length: 10}, (_, i) => ({date: day(i), close: '22', ranks: {S2: [300000 + i * 1000, 600000, 900000], A1: [100000, 200000, 300000]}, sourceURL: url}));
+  const base = validateData({records, sync: {last_attempt: '', last_success: '', status: 'ok', message: ''}, serverDate: '2026-11-10'});
+  // 桁の読み違い（S2の3段とも10倍、A1の±0が1/3以下）
+  const rows = [
+    {date: '2026-11-11', close: '22', ranks: {S2: [3100000, 6100000, 9050000], A1: [101000, 199000, 301000]}, sourceURL: url},
+    {date: '2026-11-12', close: '22', ranks: {S2: [320000, 650000, 950000], A1: [30000, 200000, 300000]}, sourceURL: url},
+  ];
+  const merged = mergeBorders(base, {rows, partial: false}, NOW);
+  assert.deepEqual(merged.touched, ['2026-11-11|22', '2026-11-12|22']);
+  const found = detectSuddenChanges(merged.data, merged.touched);
+  assert.deepEqual(found.map(f => [f.date, f.rank, f.tier]), [['2026-11-11', 'S2', '±0'], ['2026-11-11', 'S2', '+1'], ['2026-11-11', 'S2', '+2'], ['2026-11-12', 'A1', '±0']]);
+  assert.ok(found[0].ratio >= 3 && found[3].ratio <= 1 / 3 + 0.01);
+  // 既存の記録（今回触っていない日）は対象外。データは保存される（記録数が増えている）。
+  assert.deepEqual(detectSuddenChanges(merged.data, []), []);
+  assert.equal(merged.data.records.length, 12);
+  // 再確認で同じ値なら touched に入らない
+  assert.deepEqual(mergeBorders(merged.data, {rows, partial: false}, NOW).touched, []);
 });

@@ -215,14 +215,15 @@ export function mergeBorders(data, collected, now = new Date()) {
   const records = data.records.map(r => ({...r}));
   const index = new Map(records.map((r, i) => [r.date + '|' + r.close, i]));
   let added = 0, changed = 0, confirmed = 0;
+  const touched = [];
   for (const row of collected.rows) {
     const key = row.date + '|' + row.close;
     const next = {date: row.date, close: row.close, ranks: row.ranks, sourceURL: row.sourceURL, checkedAt: stamp};
-    if (!index.has(key)) { index.set(key, records.push(next) - 1); added++; continue; }
+    if (!index.has(key)) { index.set(key, records.push(next) - 1); added++; touched.push(key); continue; }
     const old = records[index.get(key)];
     const same = JSON.stringify(old.ranks) === JSON.stringify(row.ranks) && old.sourceURL === row.sourceURL;
     records[index.get(key)] = next;
-    if (same) confirmed++; else changed++;
+    if (same) confirmed++; else { changed++; touched.push(key); }
   }
   records.sort((a, b) => a.date.localeCompare(b.date) || a.close.localeCompare(b.close));
   const ok = collected.rows.length > 0;
@@ -233,7 +234,32 @@ export function mergeBorders(data, collected, now = new Date()) {
     status,
     message: MESSAGES[status],
   };
-  return {data: validateData({records, sync, serverDate: jstDate(now)}), added, changed, confirmed};
+  return {data: validateData({records, sync, serverDate: jstDate(now)}), added, changed, confirmed, touched};
+}
+
+// 急変の検知（警告だけで、保存は止めない）。今回追加・変更した記録の各値を、同じ締め時間・同じランク・同じ段の
+// 直前14回（5回以上あるとき）の中央値と比べ、3倍以上か1/3以下なら知らせる。桁の読み違い（10倍・1/10）を拾う目安。
+// 2025-01〜2026-12 の実データでは、正しい値でこれに当たったのは 2025-04-26 24時締めの1回だけ。
+export const SUDDEN_CHANGE_RATIO = 3;
+const TIERS = ["±0", "+1", "+2"];
+export function detectSuddenChanges(data, keys, {ratio = SUDDEN_CHANGE_RATIO, window = 14, minSamples = 5} = {}) {
+  const want = new Set(keys), found = [];
+  const byClose = new Map();
+  for (const r of data.records) { if (!byClose.has(r.close)) byClose.set(r.close, []); byClose.get(r.close).push(r); }
+  for (const list of byClose.values()) {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    list.forEach((r, i) => {
+      if (!want.has(r.date + "|" + r.close)) return;
+      const prev = list.slice(Math.max(0, i - window), i);
+      for (const [rank, values] of Object.entries(r.ranks)) values.forEach((value, tier) => {
+        const xs = prev.map(p => p.ranks[rank]?.[tier]).filter(Number.isFinite).sort((a, b) => a - b);
+        if (xs.length < minSamples) return;
+        const median = xs[xs.length >> 1], q = value / median;
+        if (q >= ratio || q <= 1 / ratio) found.push({date: r.date, close: r.close, rank, tier: TIERS[tier], value, median, ratio: Math.round(q * 100) / 100});
+      });
+    });
+  }
+  return found;
 }
 
 export function markUnavailable(data, now = new Date()) {
@@ -256,6 +282,7 @@ export async function updateBordersFile({file, fetch, now = new Date(), tables =
     const collected = await collectFromSource({fetch, now, htmlCache});
     const merged = mergeBorders(data, collected, now);
     let result = merged.data;
+    const touched = merged.touched.slice();
     Object.assign(report, {outcome: 'ok', status: result.sync.status, added: merged.added, changed: merged.changed, confirmed: merged.confirmed, articles: collected.articles, log: collected.log});
     // Second channel (table images). Its failure never undoes the text result.
     if (tables) {
@@ -264,6 +291,7 @@ export async function updateBordersFile({file, fetch, now = new Date(), tables =
         const t = await collectFromTables({fetch, now, data: result, indexHTML: collected.indexHTML, htmlCache, skip});
         const filled = addMissingRows(result, t.rows, now);
         result = filled.data;
+        touched.push(...filled.added.map(r => r.date + "|" + r.close));
         report.table = {status: t.status, missingBefore: t.missing ?? 0, added: filled.added.map(r => r.date + '|' + r.close + ' (' + Object.keys(r.ranks).length + ' ranks)'), blankInSource: (t.blanks ?? []).map(b => b.date + '|' + b.close), images: t.images, rejected: t.rejected, skipped: t.skipped, log: t.log};
         await appendProvenance(provenanceFile, [
           ...filled.added.map(r => ({date: r.date, close: r.close, channel: 'onecarat-table-image', status: 'added', ranks: Object.keys(r.ranks).length, sourceURL: r.sourceURL, images: r.images, addedAt: now.toISOString()})),
@@ -273,6 +301,8 @@ export async function updateBordersFile({file, fetch, now = new Date(), tables =
         report.table = {status: 'stopped', stop: error instanceof StopError ? {code: error.code, ...error.detail} : {code: 'unexpected', message: String(error?.message ?? '').slice(0, 160)}};
       }
     }
+    const sudden = detectSuddenChanges(result, touched);
+    if (sudden.length) report.suddenChanges = sudden.slice(0, 50);
     await writeFile(file, JSON.stringify(result) + '\n');
   } catch (error) {
     await writeFile(file, JSON.stringify(markUnavailable(data, now)) + '\n');
