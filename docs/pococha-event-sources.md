@@ -8,6 +8,20 @@
 
 ## 2026-12-03（日本時間）
 
+### 参考・12時台の本文照合と重要補足
+
+- 12/3 12:02開始回。直近保存PR211・fd7891ea51c0311543dde5b362211b5e61e27128（12/3 00:01日本時間）の24時間前まで重ね、前月からの継続・本日開始と締切・翌日予告を再確認。公式noteトップ、POCO LAND、SKE48、SML、Rain Tree、LIVESTAR、321一覧とリンク先、個人note、EMBERを本文照合。新しいPococha公式開催期間・変更・中止の確定は0件。公式入力への重複追記なし。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/taiseisan/n/n09c74c37ca82
+- 本日16:00開始予定の20Stars受付はC1〜C3・D1〜D3・VoiceC・VoiceD、締切12/10 01:59:59。開催12/11 12:00〜12/15 23:59:59とは別。明日12/4 16:00はA1〜A3・B1〜B3・VoiceB1〜S6の受付開始予定。SKE48本日20:30荒野姫楓・篠原京香、明日20:30北川愛乃・佐藤佳穂、終了時刻は保留。アーカイブは残らない旨を公式本文で確認。https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709
+- EMBERは12/2 10:15版・105件のまま。本日12:00開始の候補6件は前回追加済み、公開event-daysにも6件存在。本日23:59終了のエー着ぐるみキャップ・デビューぽこトレ、12/5終了のおでんプロフィール、12/9終了のMusic Pococha・bis・浜松駅広告という既存候補を維持。明日12/4候補はクリスマス菓子詰め合わせ（12:00〜23:59、D3〜S6）、TEAM CUP（12:00〜12/6 23:59、D1〜S6）、TGCしずおか2027（12:00〜12/8 23:59、C1〜S6）。第三者条件であり公式確定へ昇格しない。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+- SMLは12/4 00:00〜12/5 23:59・所属D2以上・上位3名HP2か月掲載の本文条件に変化なし。公式ランキングID01M8TKJA4H88PRGBA6VKKDMNDSの本文は今回も取得不可で、事務所告知を根拠とする。Rain Treeは12/4〜18配信・12/19〜21投稿の既存日程、LIVESTARは12/15 23:59まで開催・受付という本文のまま。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://www.pococha.com/ja-jp/organizer-event/01M8TKJA4H88PRGBA6VKKDMNDS/ranking ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/
+
+### 未確認・保留（参考・事務所リンク先を新規本文確認）
+
+- 321 BIRTHDAY EVENT 2026 December：321一覧の12月告知から専用サイトへ移動して本文確認。開催12/1 00:00〜12/31 23:59、321所属・12月生まれPococha／TikTokLIVEライバー限定。Pocochaは誕生日アイテム獲得とアイテム別マンスリー順位に応じ、カード・ステッカー・マスコット・ぬいぐるみ・321ジャンボくじ等。1個以上・100位以内・30位以内の段階。公式LINEからのフォーム申込。申込締切は同一本文内で11/30 05:59（帯・末尾）と11/30 14:59（参加説明・注意事項）が矛盾し、採用時刻は保留。いずれも現在は経過、受付中とはしない。最終結果は2027/1/1予定。Pococha公式本文での開催裏付けとは区別し、本文画像は転載しない。https://321.inc/event ・ https://321-event.vercel.app/e/birthday-event-2026-december
+- 321クリスマス大抽選会2026：321公式一覧から専用ページへ移動して本文確認。Pocochaの応援期間は12/1〜12/20（日付のみ）、ライバー登録12/19 23:59、実績画像撮影12/21 01:00、提出12/21 12:00まで。ライバーとリスナーのペアで10K=1口、20K=2口、25K=3口、30K=5口（最大5口）。応募はライバー、リスナー登録不要。抽選発表12/23 18:00からYouTube予定、終了時刻は保留。全部賞はPococha確定口数上位10位等が対象。画面の画像部分は未検証でプライズ全品を確定しない。https://321.inc/event ・ https://321christmas2026.studio.site/
+- Instagram・YouTubeの直接本文は取得不可、X本文・アプリ内詳細・未取得画像や動画説明欄は繰越。個人noteは11/29更新の公式情報解説で独立した公式根拠には数えない。HAISHIN LAB不使用。https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha ・ https://note.com/taiseisan/n/n09c74c37ca82
+
+
 ### 第三者カレンダーで確認した候補
 
 出典本文： https://yotei.ember-w.com/events/2026-12/ （12/2 10:15版）。過去の文章記録は存在するが、生成候補40件と公開event-daysに12/3開始6件がないことを今回確認したため、既存開催と照合して表形式へ補足。公式確認済みではない。
