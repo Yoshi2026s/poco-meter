@@ -309,4 +309,23 @@ assert.equal(titleNameOf('「ヒーロー戦隊」アイテム登場!'), 'ヒー
   const fileLines = readFileSync(new URL('../data/task-events.txt', import.meta.url), 'utf8');
   assert.equal(readPasted(task, new Map(), fileLines), fileLines.split('\n').filter(x => /^確認日/.test(x)).length, 'data/task-events.txt の行はすべて読める');
 }
+// 自動処理の入口：照合記録・イベントの記録を読めないとき、出力を空で上書きせずに止める（無いイベントの記録は空として進める）
+{
+  const {execFileSync} = await import('node:child_process');
+  const {mkdtempSync, writeFileSync: write, rmSync, existsSync} = await import('node:fs');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'poco-task-events-'));
+  const script = (await import('node:url')).fileURLToPath(new URL('../automation/extract-task-events.mjs', import.meta.url));
+  const run = (...a) => { try { execFileSync(process.execPath, [script, ...a], {stdio: 'pipe'}); return 0; } catch (e) { return e.status || 1; } };
+  const out = join(dir, 'task.txt'), cand = join(dir, 'cand.json'), md = join(dir, 'record.md'), broken = join(dir, 'broken.json');
+  write(out, 'keep\n'); write(cand, '[]\n'); write(md, '## 2026-11-20\n- 秋のイベント：11/26 12:00〜11/30 23:59\n'); write(broken, '{');
+  try {
+    assert.notEqual(run(`--record=${join(dir, 'none.md')}`, `--events=${join(dir, 'none.json')}`, `--out=${out}`, `--candidates=${cand}`), 0, '照合記録が無いときは止める');
+    assert.notEqual(run(`--record=${md}`, `--events=${broken}`, `--out=${out}`, `--candidates=${cand}`), 0, '壊れたイベントの記録では止める');
+    assert.equal(readFileSync(out, 'utf8'), 'keep\n', '止めたときは取り込み用の行を上書きしない');
+    assert.equal(run(`--record=${md}`, `--events=${join(dir, 'none.json')}`, `--out=${out}`, `--candidates=${cand}`), 0, 'イベントの記録が無いときは空として進める');
+    assert.ok(/秋のイベント/.test(readFileSync(out, 'utf8')) && existsSync(cand));
+  } finally { rmSync(dir, {recursive: true, force: true}); }
+}
 console.log('meter-sources ok');

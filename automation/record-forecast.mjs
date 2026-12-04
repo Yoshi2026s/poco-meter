@@ -97,9 +97,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const file = arg('file', 'data/forecast-log.json');
   const json = path => readFile(path, 'utf8').then(JSON.parse);
   // 記録が無いときだけ新しく作る。読めない・壊れた記録は空で上書きせずに止める（これまでの答え合わせを消さないため）。
+  // イベントの記録も同じ（壊れたまま予想すると、書き換えない記録にイベント無しの予想が残るため止める）。
   const missing = e => { if (e?.code === 'ENOENT') return null; throw e; };
   const [borders, events, factors, backtest, html, log] = await Promise.all([
-    json('data/borders.json'), json('data/events.json').catch(() => null), json('data/meter-factors.json'),
+    json('data/borders.json'), json('data/events.json').catch(missing), json('data/meter-factors.json'),
     json('data/forecast-backtest.json').catch(() => null), readFile('calculator/index.html', 'utf8'), json(file).catch(missing),
   ]);
   const nowArg = arg('now', null);
