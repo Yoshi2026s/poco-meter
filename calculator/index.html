@@ -4101,8 +4101,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     ['target','targetMini'].forEach(function(id){var el=$(id);el.placeholder=automaticDataMissing?(borderFirstLoad()?'読込中…':'データ無し'):id==='targetMini'?'未設定':'例 500K / 50万';if(force){if(numericComposing)delete numericComposing[id];flagInput(el,'');}if(force||document.activeElement!==el&&!isNumericComposing(el)&&el.getAttribute('aria-invalid')!=='true')el.value=value;});
   }
   function pointInputError(value,key){
-    var text=normText(String(value)).trim(),pattern=/^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)[ \t]*(万|[kKmM])?$/,wellFormed=pattern.test(text),negative=/^-[ \t]*[\d.]/.test(text)&&pattern.test(text.replace(/^-[ \t]*/,''));
-    var reason=text.length>256?'入力が長すぎます。256文字以内で入力してください。':negative?'マイナスの値は入力できません。'+(key==='target'?'1':'0')+'以上の数値を入力してください。':wellFormed?'入力上限は '+fmt(MAX_VALUE)+' ptです。':'数値は「12500」「12.5K」「1.2万」の形式で入力してください。';
+    var text=normText(String(value)).trim(),pattern=/^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)[ \t]*(万|[kKmM])?$/,wellFormed=pattern.test(text),negative=/^[-ー][ \t]*[\d.]/.test(text)&&pattern.test(text.replace(/^[-ー][ \t]*/,'')),unit=/[ \t]*(?:pt|p|ポイント|ぽいんと)$/i,withUnit=unit.test(text)&&pattern.test(text.replace(unit,'')),manAndRest=/^\d+(?:\.\d+)?[ \t]*万[ \t]*\d/.test(text);
+    var reason=text.length>256?'入力が長すぎます。256文字以内で入力してください。':negative?'マイナスの値は入力できません。'+(key==='target'?'1':'0')+'以上の数値を入力してください。':wellFormed?'入力上限は '+fmt(MAX_VALUE)+' ptです。':withUnit?'「pt」などの単位は付けず、数値だけを入力してください（例 12500・12.5K・1.2万）。':manAndRest?'「1万2000」の形は読み取れません。「1.2万」か「12000」の形で入力してください。':'数値は「12500」「12.5K」「1.2万」の形式で入力してください。';
     return reason+' 計算には直前の'+(key==='target'?'目標値 '+fmt(parseNum(state.target)):'現在値 '+fmt(parseNum(state.current)))+' ptを使用しています。';
   }
   var numericComposing={};
