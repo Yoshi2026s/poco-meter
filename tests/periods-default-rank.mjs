@@ -81,3 +81,18 @@ test('On the 1st, 当月 has no days up to yesterday while 先月・3か月 stil
   assert.equal(stats.window.dates.length,0);assert.equal(stats.n,0);assert.equal(e.targetCalc(stats,'mean',0,1),null);
   for(const period of ['prev','3m']){e.state.period=period;stats=e.selectedStats('S2',0);assert.equal(stats.n,1,period);assert.equal(stats.mean,300,period);}
 });
+test('上位25％の境界値 equals the maximum for 3 days or fewer, and 1-day periods give the same value for every method (as the methods page explains)',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const methods=await readFile(new URL('../calculator/calculation-methods.html',import.meta.url),'utf8');
+  assert.match(methods,/記録が3日以下のときは、4番目以降の順位がないため最大値と同じになります/);
+  assert.match(methods,/1日分で、5つの方法はどれも同じ値になります/);
+  const e=engine();e.state.provenance={};
+  const values=[400,100,300,200];
+  for(let n=1;n<=4;n++){
+    e.state.log=Object.fromEntries(values.slice(0,n).map((v,i)=>['2026-09-'+String(20+i),{S2:[v,v+1,v+2]}]));
+    e.state.period='all';const stats=e.selectedStats('S2',0);assert.equal(stats.n,n);
+    if(n<=3)assert.equal(stats.p75,stats.max,'n='+n);else assert.equal(stats.p75,300);
+  }
+  e.state.log={'2026-10-02':{S2:[700,800,900]}};e.state.period='d1';const one=e.selectedStats('S2',0);
+  for(const m of ['mean','median','p75','max','min'])assert.equal(e.targetCalc(one,m,0,1).target,700,m);
+});
