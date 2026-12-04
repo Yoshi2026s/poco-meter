@@ -11,9 +11,10 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tools="${POCOCHA_TEST_TOOLS:-${TMPDIR:-/tmp}/poco-meter-test-tools}"
 # 既定の出力先は作業フォルダーごとに分ける（複数のworktreeで同時に実行すると比較基準 before.html などが混ざるため）
 out="${1:-${TMPDIR:-/tmp}/poco-meter-test-out-$(pwd -P | cksum | cut -d' ' -f1)}"
-if [[ ! -d "$tools/node_modules/vite" || ! -d "$tools/node_modules/@fontsource/noto-sans-jp" ]]; then
+# acorn も確かめる（check.sh や手順書の acorn 単独の入れ直しで一部だけそろった状態でも、3つとも入れ直す）
+if [[ ! -d "$tools/node_modules/acorn" || ! -d "$tools/node_modules/vite" || ! -d "$tools/node_modules/@fontsource/noto-sans-jp" ]]; then
   npm install --prefix "$tools" --no-save --no-audit --no-fund \
-    acorn@8.15.0 vite@8.0.16 @fontsource/noto-sans-jp@5.2.9 >/dev/null || exit 1
+    acorn@8.15.0 vite@8.0.16 @fontsource/noto-sans-jp@5.2.9 >/dev/null || { echo "NG: acorn・vite・Noto Sans JP を準備できません（$tools）"; exit 1; }
 fi
 # NODE_PATH の区切りは Node に合わせる（Windows は ; と C:… の形。: でつなぐと Git Bash で依存が見つからなくなる）
 sep=$(node -p 'require("path").delimiter')

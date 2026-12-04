@@ -121,6 +121,12 @@ assert.equal(titleNameOf('「ヒーロー戦隊」アイテム登場!'), 'ヒー
   assert.ok(!hoursPost.periods.some(p => p.endTime === '3:00'), '「21時から3時間」を21:00〜3:00と読まない');
   assert.equal(snsEvent('3時間限定ランキング\n本日21時〜24時', {posted: '2026-12-04'}).title, 'ランキング', '名前に「間」を残さない');
   assert.deepEqual(findPeriods('開催期間：2月30日〜3月2日\n開催期間：2月3日〜3月0日\n開催期間：4月3日〜0月2日', '2026-02-01T00:00:00Z'), [], '暦に無い日は期間にしない');
+  const span = text => findPeriods(text, '2026-10-01').map(p => [p.start, p.startTime, p.end, p.endTime]);
+  assert.deepEqual(span('開催期間：2026/10/9(金)12:00〜2026/10/13(火)23:59'), [['2026-10-09', '12:00', '2026-10-13', '23:59']], '年付きのスラッシュ日付も読む');
+  assert.deepEqual(span('開催期間：2026/12/28〜2027/1/3'), [['2026-12-28', null, '2027-01-03', null]]);
+  assert.deepEqual(span('開催期間：2026年10月9日(金)〜13日(火) 23:59'), [['2026-10-09', null, '2026-10-13', '23:59']], '終わりが日だけの期間も読む');
+  assert.deepEqual(span('開催期間：10月30日〜2日'), [['2026-10-30', null, '2026-11-02', null]], '日が戻るときは翌月');
+  assert.deepEqual(span('開催期間：2月27日〜30日'), [], '暦に無い終わりの日は期間にしない');
   const post = '＼本日開催／\n夜の部ランキングイベント🌙\n本日21時〜24時の3時間限定！\n対象：S1〜S6ランク\n#ポコチャ\nhttps://x.com/pococha_jp/status/123';
   const ev = snsEvent(post, {posted: '2026-11-14', url: 'https://x.com/pococha_jp/status/123'});
   assert.equal(ev.title, '夜の部ランキングイベント', '飾りの行・ハッシュタグ・URLは名前にしない');
@@ -302,5 +308,24 @@ assert.equal(titleNameOf('「ヒーロー戦隊」アイテム登場!'), 'ヒー
   // リポジトリの data/task-events.txt はすべて読める
   const fileLines = readFileSync(new URL('../data/task-events.txt', import.meta.url), 'utf8');
   assert.equal(readPasted(task, new Map(), fileLines), fileLines.split('\n').filter(x => /^確認日/.test(x)).length, 'data/task-events.txt の行はすべて読める');
+}
+// 自動処理の入口：照合記録・イベントの記録を読めないとき、出力を空で上書きせずに止める（無いイベントの記録は空として進める）
+{
+  const {execFileSync} = await import('node:child_process');
+  const {mkdtempSync, writeFileSync: write, rmSync, existsSync} = await import('node:fs');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'poco-task-events-'));
+  const script = (await import('node:url')).fileURLToPath(new URL('../automation/extract-task-events.mjs', import.meta.url));
+  const run = (...a) => { try { execFileSync(process.execPath, [script, ...a], {stdio: 'pipe'}); return 0; } catch (e) { return e.status || 1; } };
+  const out = join(dir, 'task.txt'), cand = join(dir, 'cand.json'), md = join(dir, 'record.md'), broken = join(dir, 'broken.json');
+  write(out, 'keep\n'); write(cand, '[]\n'); write(md, '## 2026-11-20\n- 秋のイベント：11/26 12:00〜11/30 23:59\n'); write(broken, '{');
+  try {
+    assert.notEqual(run(`--record=${join(dir, 'none.md')}`, `--events=${join(dir, 'none.json')}`, `--out=${out}`, `--candidates=${cand}`), 0, '照合記録が無いときは止める');
+    assert.notEqual(run(`--record=${md}`, `--events=${broken}`, `--out=${out}`, `--candidates=${cand}`), 0, '壊れたイベントの記録では止める');
+    assert.equal(readFileSync(out, 'utf8'), 'keep\n', '止めたときは取り込み用の行を上書きしない');
+    assert.equal(run(`--record=${md}`, `--events=${join(dir, 'none.json')}`, `--out=${out}`, `--candidates=${cand}`), 0, 'イベントの記録が無いときは空として進める');
+    assert.ok(/秋のイベント/.test(readFileSync(out, 'utf8')) && existsSync(cand));
+  } finally { rmSync(dir, {recursive: true, force: true}); }
 }
 console.log('meter-sources ok');

@@ -217,9 +217,13 @@ export const HEADER = `# ChatGPTの定期タスクの照合記録（docs/pococha
 async function main() {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const arg = (n, d) => { const a = process.argv.find(x => x.startsWith(`--${n}=`)); return resolve(root, a ? a.slice(n.length + 3) : d); };
-  const md = await readFile(arg('record', 'docs/pococha-event-sources.md'), 'utf8').catch(() => '');
+  // 照合記録を読めないときは止める（空として扱うと data/task-events.txt と候補の一覧が空で上書きされ、取り込み済みのイベントが消えるため）。
+  const record = arg('record', 'docs/pococha-event-sources.md');
+  const md = await readFile(record, 'utf8').catch(e => { throw new Error(`${record} を読めないため、イベントの行を上書きせずに止めます（${e.message}）`); });
+  // 既存のイベントは重複を除くのに使う。無いときだけ空で進め、壊れているときは止める（重複した行を足さないため）。
   let events = [];
-  try { events = JSON.parse(await readFile(arg('events', 'data/events.json'), 'utf8')).events || []; } catch {}
+  const eventsFile = arg('events', 'data/events.json');
+  try { events = JSON.parse(await readFile(eventsFile, 'utf8')).events || []; } catch (e) { if (e?.code !== 'ENOENT') throw new Error(`${eventsFile} を読めないため、重複を確かめられず止めます（${e.message}）`); }
   const {lines, skipped} = extractTaskEvents(md, events);
   await writeFile(arg('out', 'data/task-events.txt'), HEADER + lines.map(l => l + '\n').join(''));
   // 表の半日・1日イベント（公式未確認の候補）。内容が変わったときだけ書き換える。

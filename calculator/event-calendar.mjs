@@ -91,6 +91,15 @@ export function eventSpan(x, ref = '') {
   return s + (x.startTime ? ' ' + x.startTime : '') + (e || x.endTime ? '〜' + (e ? e + (x.endTime ? ' ' : '') : '') + (x.endTime || '') : '');
 }
 
+// 対象ランクの表示（下位→上位）。続いたランクは「B1〜S6」、とびとびは「C1〜C3、S1〜S6」のように分けて出す（7件以上を端と端だけで出すと間の対象外ランクまで含んで見えるため）。
+// 続きが2件以下なら「C1・C2」のように並べる
+export function eventRankText(ranks) {
+  const up = EVENT_CALENDAR_RANKS.slice().reverse(), set = new Set(Array.isArray(ranks) ? ranks : []), runs = [];
+  let run = [];
+  for (const r of [...up, '']) { if (set.has(r)) run.push(r); else if (run.length) { runs.push(run.length > 2 ? run[0] + '〜' + run[run.length - 1] : run.join('・')); run = []; } }
+  return runs.join('、');
+}
+
 // 同じ日の時刻つき開催の長さの印（メイン画面の aoTimeSpan と同じ区切り）：6時間以下は「3時間」など、6〜13時間は「半日」、23時間以上は「1日」。それ以外は空。
 export function eventHours(x) {
   const min = v => { const m = typeof v === 'string' && v.match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
@@ -172,7 +181,7 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
         if (x.candidate) head.appendChild(el('span', '公式未確認', 'evc-tag candidate'));
         head.appendChild(el('strong', x.name)); li.appendChild(head);
         // 対象ランクは下位→上位（D1〜S6）で出す（掲載ランクの書き方とそろえる）
-        const ranks = x.rankRange ? '掲載ランク ' + x.rankRange : x.ranks.length ? '対象 ' + (x.ranks.length > 6 ? x.ranks[x.ranks.length - 1] + '〜' + x.ranks[0] : x.ranks.slice().reverse().join('・')) : '対象ランクの記載なし';
+        const ranks = x.rankRange ? '掲載ランク ' + x.rankRange : x.ranks.length ? '対象 ' + eventRankText(x.ranks) : '対象ランクの記載なし';
         const span = eventSpan(x, cell.date);
         li.appendChild(el('p', [EVENT_TYPE_LABELS[x.type] || '', span ? '期間 ' + span : '', ranks].filter(Boolean).join(' ／ '), 'evc-meta'));
         if (x.url) { const a = el('a', isOfficialURL(x.url) ? '公式の告知を開く ↗' : '掲載元を開く ↗', 'evc-link'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.appendChild(a); }

@@ -283,7 +283,9 @@ test('22 prepareShell uses explicit same-origin fetch and cache policies', async
   for (const call of h.calls.slice(1)) {
     assert.equal(call.init.cache, 'no-cache');
     assert.equal(call.init.credentials, 'same-origin');
-    assert.equal(call.init.signal, h.calls[0].init.signal);
+    assert.equal(call.init.signal, h.calls[1].init.signal);
+    assert.notEqual(call.init.signal, h.calls[0].init.signal);
+    assert.equal(call.init.signal.aborted, false);
   }
   assert.equal(h.timers.size, 0);
 });
@@ -384,6 +386,37 @@ test('32 corrupt current cache cannot trigger deletion of an old shell', async (
   assert.equal(h.cached(), undefined);
   assert.ok(h.entries.has('pococha-meter-shell-v0'));
   assert.equal(h.claimed, 1);
+});
+
+test('32b activation keeps help/history pages the new release could not download, but not old icons', async () => {
+  const history = new URL('/border-history', HOME).href, method = new URL(METHOD_PATH, HOME).href, icon = new URL('/meter-icon-192.png', HOME).href;
+  const h = harness({ seed: {
+    [CACHE]: { [HOME]: shell(), [method]: assetResponse(METHOD_PATH) },
+    'pococha-meter-shell-v0': { [HOME]: shell('old'), [history]: assetResponse('/border-history'),
+      [method]: new FakeResponse('<!doctype html>old login', { url: method, headers: { 'Content-Type': 'text/html' } }),
+      [icon]: assetResponse('/meter-icon-192.png') },
+  } });
+  await lifetime(h.dispatch('activate'));
+  assert.deepEqual([...h.entries.keys()], [CACHE]);
+  assert.match(h.cached(history).body, /pococha-history/);
+  assert.match(h.cached(method).body, /main/);
+  assert.equal(h.cached(icon), undefined);
+});
+
+test('32c icons and pages get their own time after a slow shell download', async () => {
+  const h = harness({ fetch: (input, init) => input === HOME
+    ? new Promise(resolve => h.get('setTimeout')(() => resolve(shell()), 11000))
+    : new Promise((resolve, reject) => {
+      const timer = h.get('setTimeout')(() => resolve(assetResponse(input)), 5000);
+      init.signal.addEventListener('abort', () => { h.get('clearTimeout')(timer); reject(new Error('AbortError')); }, { once: true });
+    }) });
+  const preparing = h.get('prepareShell')();
+  await flush();
+  await h.advance(11000);
+  await h.advance(5000);
+  await preparing;
+  assert.match(h.cached(new URL('/border-history', HOME).href).body, /pococha-history/);
+  assert.equal(h.timers.size, 0);
 });
 
 test('33 status messages return readiness, request id and cache version', async () => {

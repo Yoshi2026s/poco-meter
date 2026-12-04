@@ -77,3 +77,17 @@ test('C10 空欄のまま確定して0になったら取り消し付きで知ら
   const p = page({ current: '0' }); p.element('currentMini').focus(); input(p, 'currentMini', ''); press(p, 'currentMini');
   assert.doesNotMatch(p.element('miniActionMsg').textContent, /空欄/);
 });
+test('C11 単位付き・「1万2000」・長音記号のマイナスは理由を示し、値は変えない', () => {
+  const p = page({ current: '1000' }); const target = p.element('target');
+  for (const value of ['12,500pt', '１２５００ ｐｔ', '1.2万ポイント']) {
+    input(p, 'target', value); press(p, 'target');
+    assert.match(target.validationMessage, /^「pt」などの単位は付けず/, value);
+  }
+  input(p, 'target', '1万2000'); press(p, 'target');
+  assert.match(target.validationMessage, /^「1万2000」の形は読み取れません/);
+  input(p, 'current', 'ー500');
+  assert.match(p.element('current').validationMessage, /^マイナスの値は入力できません。0以上の数値/);
+  input(p, 'target', 'pt'); press(p, 'target');
+  assert.match(target.validationMessage, /「12500」「12\.5K」「1\.2万」の形式/);
+  assert.equal(saved(p).target, '5000000'); assert.equal(saved(p).current, '1000');
+});

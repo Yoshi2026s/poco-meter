@@ -91,14 +91,36 @@ async function performPreparation() {
   try {
     const response = await fetch(freshShellRequest(HOME), { cache: 'no-store', credentials: 'same-origin', signal: controller.signal });
     if (!await cacheShell(response, generation)) throw new Error('App shell unavailable');
-    // Icons are optional for calculation; their failure must not undo a good shell.
+  } finally { clearTimeout(timer); }
+  // Icons and help/history pages are optional for calculation; their failure must
+  // not undo a good shell. They get their own time limit, so a slow shell download
+  // does not leave the large history page almost no time to arrive.
+  const assetController = new AbortController();
+  const assetTimer = setTimeout(() => assetController.abort(), 12000);
+  try {
     await Promise.allSettled(ASSETS.map(async path => {
-      const asset = await fetch(path, { cache: 'no-cache', credentials: 'same-origin', signal: controller.signal });
+      const asset = await fetch(path, { cache: 'no-cache', credentials: 'same-origin', signal: assetController.signal });
       if (await validAsset(asset, path)) {
         const cache = await caches.open(CACHE_NAME); await cache.put(new URL(path, HOME).href, asset);
       }
     }));
-  } finally { clearTimeout(timer); }
+  } finally { clearTimeout(assetTimer); }
+}
+// Help/history pages saved by an older release are kept when this release could
+// not download them while installing, instead of being deleted with the old cache.
+// Icons are not carried over, so a release never mixes another release's icons.
+async function carryOverPages(oldKeys) {
+  const cache = await caches.open(CACHE_NAME);
+  for (const path of [METHOD_PATH, HISTORY_PATH]) {
+    const url = new URL(path, HOME).href;
+    try {
+      if (await validAsset(await cache.match(url), path)) continue;
+      for (const key of [...oldKeys].reverse()) {
+        const previous = await (await caches.open(key)).match(url);
+        if (await validAsset(previous, path)) { await cache.put(url, previous); break; }
+      }
+    } catch (_) {}
+  }
 }
 function prepareShell() {
   if (preparation) return preparation;
@@ -113,7 +135,9 @@ self.addEventListener('activate', event => {
     // Preserve old shells if this version has not actually been prepared.
     if (await savedShell()) {
       const keys = await caches.keys();
-      await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)));
+      const obsolete = keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
+      await carryOverPages(obsolete).catch(() => {});
+      await Promise.all(obsolete.map(key => caches.delete(key)));
     }
     await self.clients.claim();
   })());

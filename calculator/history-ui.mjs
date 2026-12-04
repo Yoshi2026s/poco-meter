@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),MAIN_KEY='pococha-meter-calc-v1',PREF_KEY='pococha-meter-history-v1',THEME_KEY='pococha-meter-history-theme-v1';
 const filterIDs=['query','rank','close','start','end','units','order','origin','view','pageSize'];
 const cardCopyNodes=new Map(),pendingCardCopies=new Map(),copiedCardTexts=new Set();
-let localReadFailed=false,calViewMonth='',calRangeChosen=false,calSelected='',calPinned='',calUser=false,calRankFocus=null,calCloseFocus=null,eCalendarRows=[],eCalendarReadFailed=false,halfDays=new Map();
+let localReadFailed=false,calViewMonth='',calRangeChosen=false,calSelected='',calPinned='',calUser=false,calRankFocus=null,calCloseFocus=null,calDayFocus=null,eCalendarRows=[],eCalendarReadFailed=false,halfDays=new Map();
 let page=1,liveRows=[],seedRows=normalizeHistoryRows(SEED_HISTORY),localRows=[],index=createHistoryIndex(seedRows),allMatches=[],inputTimer=0,composing=false,manualCardCopy=null,latestCardCopyRequest=0,searchCopyRequest=0,searchCopyPending=false,lastFilterSignature='',publicRequest=null,cardCopyEpoch=0,lastCardCopyScope='',displayMonth='',renderedPageSize=20;
 for(const rank of HISTORY_RANKS){const option=document.createElement('option');option.value=rank;option.textContent=rank;$('rank').appendChild(option);}
 function filters(){return Object.fromEntries(filterIDs.map(id=>[id,$(id).value]));}
@@ -175,22 +175,23 @@ function renderCalendarView(f){
  if(currentChip&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{rankBar.scrollLeft=currentChip.offsetLeft-rankBar.clientWidth/2+currentChip.offsetWidth/2;});
  if(calRankFocus!==null){const target=calRankFocus===f.rank?currentChip:null;calRankFocus=null;target?.focus?.({preventScroll:true});}
 const legend=node('p',undefined,'cal-legend');for(const [k,t] of [[0,'±0'],[1,'+1'],[2,'+2']])legend.appendChild(node('span',t,'cal-val v'+k));legend.appendChild(node('span',model.closes.length>1?'（'+model.closes.join('・')+'時〆の順）':'（上から）','sub'));if(halfDays.size){legend.appendChild(node('span','半日','cal-half'));legend.appendChild(node('span','半日イベントのある日','sub'));}box.appendChild(legend);
- const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),groups=model.ranks.filter(g=>g.count||model.ranks.length===1);
+ let focusDay=null;const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),groups=model.ranks.filter(g=>g.count||model.ranks.length===1);
  if(!groups.length)box.appendChild(node('p','この月は条件に合う記録がありません。前月・翌月を確認してください。','sub cal-note'));
  for(const group of groups){
-  const section=node('section',undefined,'cal-rank');section.setAttribute('aria-label',model.month+' '+group.rank+'のボーダーカレンダー');
+  const section=node('section',undefined,'cal-rank');section.setAttribute('aria-label',Number(model.month.slice(0,4))+'年'+Number(model.month.slice(5,7))+'月 '+group.rank+'のボーダーカレンダー');
   if(model.ranks.length>1||groups.length>1)section.appendChild(node('h4',group.rank+' · '+group.count+'件'));
   const week=node('div',undefined,'cal-week');week.setAttribute('aria-hidden','true');for(const w of ['日','月','火','水','木','金','土'])week.appendChild(node('span',w));section.appendChild(week);
   const grid=node('div',undefined,'cal-grid');
   for(const cell of group.cells){
    if(!cell){const blank=node('span',undefined,'cal-blank');blank.setAttribute('aria-hidden','true');grid.appendChild(blank);continue;}
-   const recs=cell.records.filter(r=>r.row),b=node('button',undefined,'cal-day'+(cell.date===today?' today':''));b.type='button';b.setAttribute('data-calendar-day',cell.date);
+   const recs=cell.records.filter(r=>r.row),b=node('button',undefined,'cal-day'+(cell.date===today?' today':''));b.type='button';b.setAttribute('data-calendar-day',cell.date);b.setAttribute('data-calendar-rank',group.rank);
    const numRow=node('span',undefined,'cal-num-row');numRow.appendChild(node('span',String(Number(cell.date.slice(8))),'cal-num'));if(halfDays.has(cell.date)){const half=node('span','半日','cal-half');half.setAttribute('aria-hidden','true');numRow.appendChild(half);}b.appendChild(numRow);
    const triple=(r,cls)=>{const g=node('span',undefined,'cal-set'+cls);for(let k=0;k<3;k++)g.appendChild(node('span',calShort(r.row,k),'cal-val v'+k));return g;};
    if(model.closes.length>1){if(recs.length)for(const close of model.closes){const r=recs.find(x=>x.close===close);b.appendChild(r?triple(r,' multi'):node('span','－','cal-set multi none'));}}else for(const r of recs.slice(0,1))b.appendChild(triple(r,''));
    b.disabled=!recs.length;b.setAttribute('aria-pressed',String(cell.date===calSelected));
    b.setAttribute('aria-label',Number(cell.date.slice(0,4))+'年'+Number(cell.date.slice(5,7))+'月'+Number(cell.date.slice(8))+'日 '+group.rank+' '+(recs.length?recs.map(r=>r.close+'時〆 ±0 '+historyRowNumber(r.row,0,$('units').value)+'・+1 '+historyRowNumber(r.row,1,$('units').value)+'・+2 '+historyRowNumber(r.row,2,$('units').value)).join('、'):'記録なし')+(halfDays.has(cell.date)?'、半日イベント'+halfDays.get(cell.date)+'件':''));
-   b.addEventListener('click',()=>{calSelected=cell.date;calUser=true;renderCalendarView(filters());$('calDetail')?.scrollIntoView({block:'nearest',behavior:'auto'});box.querySelector?.('[data-calendar-day="'+cell.date+'"]')?.focus({preventScroll:true});});
+   b.addEventListener('click',()=>{calSelected=cell.date;calUser=true;calDayFocus={date:cell.date,rank:group.rank};renderCalendarView(filters());$('calDetail')?.scrollIntoView({block:'nearest',behavior:'auto'});});
+   if(calDayFocus&&calDayFocus.date===cell.date&&calDayFocus.rank===group.rank)focusDay=b;
    grid.appendChild(b);
   }
   section.appendChild(grid);box.appendChild(section);
@@ -201,5 +202,6 @@ const legend=node('p',undefined,'cal-legend');for(const [k,t] of [[0,'±0'],[1,'
  else detail.appendChild(node('p','記録のある日を押すと、±0・+1・+2を表示します。','sub'));
  if(f.rank==='E'){const add=node('a','📝 E帯の記録を追加・編集（画像取り込み・手入力）','cal-e-link');add.href='./e-border.html';detail.appendChild(add);}
  box.appendChild(detail);
+ if(calDayFocus){calDayFocus=null;focusDay?.focus?.({preventScroll:true});}
  box.appendChild(node('p','数字は概数（K＝千・M＝百万）。E帯はこの端末で記録した画面表示値です。期間・キーワードで探すときは「一覧・検索」へ。','sub cal-note'));
 }

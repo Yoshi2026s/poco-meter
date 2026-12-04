@@ -268,8 +268,14 @@ export function markUnavailable(data, now = new Date()) {
   return validateData({records: data.records, sync: {last_attempt: now.toISOString(), last_success: data.sync.last_success ?? '', status: 'unavailable', message: MESSAGES.unavailable}, serverDate: jstDate(now)});
 }
 
+// Only a missing file counts as an empty record. A broken or non-list file stops the table
+// channel instead of being read as empty, so appending never overwrites the earlier entries.
 async function readProvenance(file) {
-  try { const list = JSON.parse(await readFile(file, 'utf8')); return Array.isArray(list) ? list : []; } catch { return []; }
+  let text;
+  try { text = await readFile(file, 'utf8'); } catch (error) { if (error?.code === 'ENOENT') return []; throw error; }
+  let list; try { list = JSON.parse(text); } catch { throw new Error('Invalid provenance file'); }
+  if (!Array.isArray(list)) throw new Error('Invalid provenance file');
+  return list;
 }
 async function appendProvenance(file, entries) {
   if (!entries.length) return;

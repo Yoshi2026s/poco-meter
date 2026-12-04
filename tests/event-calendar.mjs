@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {eventCalendarMonth, eventCalendarName, eventCalendarURL, eventSoonOrder, eventSpan, eventHours, validEventDays} from '../calculator/event-calendar.mjs';
+import {eventRankText, eventCalendarMonth, eventCalendarName, eventCalendarURL, eventSoonOrder, eventSpan, eventHours, validEventDays} from '../calculator/event-calendar.mjs';
 import {calendarEventDays, forecastBundle, EVENTS_PER_DAY} from '../automation/build-meter-factors.mjs';
 import {historyHalfDayDates} from '../calculator/history-core.mjs';
 
@@ -185,4 +185,10 @@ test('過去のボーダー表のカレンダーにも半日の印（区切り�
   for (const bad of [null, {}, {schema: 'x', list: [], days: {}}, {schema: 'poco-meter-event-days-v1', list: 'x', days: {}}]) assert.equal(historyHalfDayDates(bad).size, 0);
   const page = fs.readFileSync(new URL('../calculator/border-history.html', import.meta.url), 'utf8');
   assert.ok(page.includes("fetch('./data/event-days.json'") && page.includes("'cal-half'") && page.includes('.cal-half{'), '生成したページにも入っている');
+});
+test('対象ランクの表示：とびとびのランクを端と端だけでまとめない', () => {
+  assert.equal(eventRankText(['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'C1', 'C2', 'C3']), 'C1〜C3、S1〜S6');
+  assert.equal(eventRankText(['A1', 'A2', 'A3', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6']), 'A1〜S6');
+  assert.equal(eventRankText(['S2', 'S1', 'D1']), 'D1、S1・S2');
+  assert.equal(eventRankText([]), '');
 });

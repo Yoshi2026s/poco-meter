@@ -169,3 +169,28 @@ test('a 403 on a table image stops only the table channel; the text result is ke
     await rm(dir, {recursive: true, force: true});
   }
 });
+
+test('a misread value beyond the saved-data limit is rejected instead of stopping the save', () => {
+  const huge = 9_000_000_000_000_000;
+  const results = [0, 1, 2].map(k => ({date: dateOf(9), close: '22', rank: 'D1', k, value: k === 2 ? huge : 100 + k, image: 'x'}));
+  const {rows, rejected} = rowsFromResults(results, () => ARTICLE);
+  assert.equal(rows.length, 0);
+  assert.deepEqual(rejected.map(r => r.rank), ['D1']);
+});
+
+test('a broken provenance file stops the table channel and is never overwritten', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'table-'));
+  try {
+    const file = join(dir, 'borders.json'), provenanceFile = join(dir, 'border-provenance.json');
+    await writeFile(file, JSON.stringify(baseData()));
+    const broken = '[{"date":"2026-09-08","close":"22","status":"not-in-source"},\n<<<<<<< conflict\n';
+    await writeFile(provenanceFile, broken);
+    const net = site({[SOURCE_INDEX]: () => new Response(indexHTML, {headers: {'Content-Type': 'text/html'}})});
+    const report = await updateBordersFile({file, fetch: net.fetch, now: NOW, provenanceFile});
+    assert.equal(report.table.status, 'stopped');
+    assert.equal(await readFile(provenanceFile, 'utf8'), broken, 'earlier provenance entries are kept');
+    assert.ok(!net.calls.some(u => u.includes('fixture-')), 'no table image is downloaded');
+  } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
+});

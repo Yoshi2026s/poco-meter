@@ -83,6 +83,11 @@ assert.equal(context.olderBorderPacket(known,{status:'ok',serverDate:'2026-10-04
 assert.equal(context.olderBorderPacket(known,{status:'ok',serverDate:'2026-10-05'}),false);
 assert.equal(context.olderBorderPacket(known,{status:'pending',serverDate:'2026-10-04'}),false,'Missing stamps are not treated as stale');
 assert.equal(context.olderBorderPacket(null,{status:'ok',serverDate:'2026-10-01'}),false);
+assert.equal(context.borderCheckDue(1000000,1000000-60000,false),false,'Routine checks wait 5 minutes');
+assert.equal(context.borderCheckDue(1000000,1000000-60000,true),true,'A failed check is retried on return after 30 seconds');
+assert.equal(context.borderCheckDue(1000000,1000000-10000,true),false,'Failed checks are not retried on every focus');
+assert.equal(context.borderCheckDue(1000000,1000000+5000,false),true,'A clock moved backwards does not block checks');
+assert.ok(html.includes('!force&&!borderCheckDue(Date.now(),liveBorderAttempt,liveBorderError))return;'),'The sync uses the shared retry rule');
 {const guard=html.indexOf('if(olderBorderPacket(liveBorderInfo,nextInfo)){liveBorderError=false;return;}'),merge=html.indexOf('var changed=mergeLiveBorders(payload);');assert.ok(guard>0&&merge>guard&&merge-guard<120,'Stale packets are skipped before merging');}
 
 // Reviewed historical source images backfill missing dates only after a successful source refresh.

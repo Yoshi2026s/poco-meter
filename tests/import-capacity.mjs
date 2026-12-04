@@ -141,3 +141,14 @@ test('pasted borders accept a pt unit written directly after each value', () => 
   assert.throws(() => e.parseImports('B1 100pts 200 300', '2026-11-02'));
   assert.throws(() => e.parseImports('B1 100pt200 300 400', '2026-11-02'));
 });
+
+test('CSV accepts pt suffixes, spaced ranks, +0/(pt) headers and 締め notation without loosening validation', () => {
+  const {e} = observedEngine();
+  const rows = e.parseImports('日付\tランク\t+0 (pt)\t+1(pt)\t+2(pt)\t締め時間\n2026-12-01\tS 1\t114,134pt\t120,000 pt\t130,000pt\t22:00締め\n2026-12-01\tA2\t1\t2\t3\t13時締', '2026-12-03');
+  assert.deepEqual(plain(rows), [
+    {date: '2026-12-01', rank: 'S1', vals: [114134, 120000, 130000], close: '22'},
+    {date: '2026-12-01', rank: 'A2', vals: [1, 2, 3], close: '13'}
+  ]);
+  assert.throws(() => e.parseImports('2026-12-01,S1,1,2,3pts,22', '2026-12-03'), /1行目の数値/);
+  assert.throws(() => e.parseImports('2026-12-01,S1,1,2,3,23時締め', '2026-12-03'), /1行目の締め時間/);
+});

@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EVENT_DAYS_AHEAD = 60; // イベントカレンダーで先の予定として載せる日数
 // Tool version shown on the page. Change only when the tool itself changes
 // (data updates do not change it).
-export const PAGES_VERSION = {version: 'v2026.12.05.1', updatedAt: '2026-12-05T01:34:00+09:00', label: '2026/12/05 01:34:00'};
+export const PAGES_VERSION = {version: 'v2026.12.05.2', updatedAt: '2026-12-05T07:30:00+09:00', label: '2026/12/05 07:30:00'};
 // GoatCounter のサイトコード。空なら計測タグを入れない。
 export const GOATCOUNTER_CODE = 'poco-meter';
 // Official stable script and SRI: https://www.goatcounter.com/help/countjs-versions
@@ -170,7 +170,9 @@ function assertClean(html, name) {
   for (const banned of ['freefreelife2000', 'pococha-comment', "fetch('/api/", 'pococha-public-access-tracker']) {
     if (html.includes(banned)) throw new Error('Pages build: ' + name + ' still contains ' + banned);
   }
-  const declared = html.match(/script-src\s+([^;"]+);/)?.[1] ?? '';
+  // CSP の meta の script-src（最後の指令で末尾に ; が無くてもよい）を語単位で照合する。
+  const policy = html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i)?.[1] ?? '';
+  const declared = (policy.match(/(?:^|;)\s*script-src\s+([^;]+)/i)?.[1] ?? '').trim().split(/\s+/);
   for (const hash of scriptSources(html).split(' ').filter(Boolean)) {
     if (!declared.includes(hash)) throw new Error('Pages build: ' + name + ' CSP misses a script hash');
   }

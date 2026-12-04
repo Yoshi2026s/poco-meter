@@ -440,3 +440,10 @@ test('E image values retain K precision in table and belong to personal records 
 test('Calendar short values carry into the next unit instead of showing 1000K or 10.00M',()=>{const p=setup({view:'calendar',calculatorState:{rank:'S2',deadline:'22:00',log:{'2026-10-03':{S2:[999400,999600,9996000]}},provenance:{22:{'2026-10-03':{S2:{origin:'manual',source:''}}}}}});
  p.input('start','2026-10-01');p.input('end','2026-10-31');const day=calDay(p,'2026-10-03');assert.ok(day);assert.deepEqual(walk(day,n=>/\bcal-val\b/.test(n.className||'')).map(n=>n.textContent),['999K','1.00M','10.0M']);
 });
+test('All-rank calendar keeps focus on the pressed rank day, not the first rank with the same date',()=>{
+ const p=setup({view:'calendar'});p.input('start','2026-10-01');p.input('end','2026-10-31');p.input('rank','');p.input('close','22');
+ const days=walk(p.nodes.get('calendarResults'),n=>n.getAttribute?.('data-calendar-day')==='2026-10-03'&&!n.disabled);assert.ok(days.length>1,'Several ranks have records on the same day');
+ const last=days.at(-1),rank=last.getAttribute('data-calendar-rank');last.dispatch('click');
+ assert.equal(p.active?.getAttribute('data-calendar-day'),'2026-10-03');assert.equal(p.active.getAttribute('data-calendar-rank'),rank);assert.notEqual(p.active,last);
+ const section=walk(p.nodes.get('calendarResults'),n=>n.className==='cal-rank')[0];assert.match(section.getAttribute('aria-label'),/^2026年10月 /);
+});

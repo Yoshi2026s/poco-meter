@@ -23,3 +23,27 @@ test('record copy fallback stays in the card and returns focus to its copy butto
   assert.equal(h.get('copyFeedback').parentElement,h.get('recordActions').parentElement);
  }finally{h.close();}
 });
+
+test('copy with no matching records reports it instead of copying only the header',async()=>{
+ const h=eHarness({initial:initial([row('22')])});
+ try{
+  h.get('filterMonth').value='2026-09';await h.get('filterMonth').dispatch('change');
+  await h.click('copy');
+  assert.equal(h.copy.length,0);
+  assert.match(h.get('copyStatus').textContent,/条件に合う記録がありません/);
+ }finally{h.close();}
+});
+
+test('editing a record already in the edit candidates shows that candidate',async()=>{
+ const h=eHarness({initial:initial([row('22')])});
+ try{
+  const edit=()=>h.buttons(h.all(groups(h)[1],e=>e.tagName==='ARTICLE')[0]).find(e=>e.textContent==='編集');
+  await edit().dispatch('click');
+  assert.equal(h.get('drafts').children.length,1);
+  h.get('status').focus();
+  await edit().dispatch('click');
+  assert.equal(h.get('drafts').children.length,1);
+  assert.match(h.get('status').textContent,/すでに編集候補にあります。候補を表示しました/);
+  assert.ok(h.all(h.get('drafts').children[0],()=>true).includes(h.focus()));
+ }finally{h.close();}
+});

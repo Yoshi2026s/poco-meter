@@ -115,14 +115,16 @@ export function historyRecordNavigation(index,filters={}){
  return {latest,previous:dates.find(date=>date<anchor)||null,next:dates.slice().reverse().find(date=>date>anchor)||null,anchor,count:dates.length};
 }
 export function recentHistoryRange(index,filters,days){if(![7,30].includes(days))return null;const end=latestHistoryDate(index,filters);if(!end)return null;const date=new Date(end+'T00:00:00Z');date.setUTCDate(date.getUTCDate()-days+1);const start=date.toISOString().slice(0,10);return {start:start<'2000-01-01'?'2000-01-01':start,end};}
-export function normalizeHistoryQuery(q){return String(q||'').normalize('NFKC').trim().slice(0,100).replace(/(20\d{2})[\/年-](\d{1,2})[\/月-](\d{1,2})日?/g,(_,y,m,d)=>`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`).replace(/(^|\s)(20\d{2})[\/年-](\d{1,2})月?(?=\s|$)/g,(_,space,y,m)=>`${space}${y}-${m.padStart(2,'0')}`)
+export function normalizeHistoryQuery(q){return String(q||'').normalize('NFKC').trim().slice(0,100).replace(/(20\d{2})[\/年.-](\d{1,2})[\/月.-](\d{1,2})日?/g,(_,y,m,d)=>`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`).replace(/(^|\s)(20\d{2})[\/年.-](\d{1,2})月?(?=\s|$)/g,(_,space,y,m)=>`${space}${y}-${m.padStart(2,'0')}`)
+ // 「2026.12.4」「2026.12」のような点区切りの日付・年月も上の2つで同じ形にそろえる。
  // 年を省いた「12/4」「12月4日」は、どの年でも同じ月日に当たる MM-DD にそろえる（月1〜12・日1〜31のときだけ）。
  .replace(/(^|\s)(\d{1,2})[\/月](\d{1,2})日?(?=\s|$)/g,(all,space,m,d)=>Number(m)>=1&&Number(m)<=12&&Number(d)>=1&&Number(d)<=31?`${space}${m.padStart(2,'0')}-${d.padStart(2,'0')}`:all).toUpperCase();}
 export function filterHistory(index,filters={}){
  const {start='',end='',close='',rank='',order='new',origin=''}=filters;
  if(start&&!validHistoryDate(start)||end&&!validHistoryDate(end)||start&&end&&start>end)return {rows:[],error:'開始日・終了日を正しい順序で指定してください。'};
  if(close&&!HISTORY_CLOSES.includes(close)||rank&&!HISTORY_RANKS.includes(rank)||!['new','old'].includes(order)||origin&&!['personal','published'].includes(origin))return {rows:[],error:'検索条件が正しくありません。'};
- const tokens=normalizeHistoryQuery(filters.query).split(/\s+/).filter(Boolean),bucket=index.buckets.get(close+'|'+rank)||[];
+ // カードの「12,345 pt」をコピーすると単位が離れた「PT」だけの語になる。記録の文字には無いので、単位だけの語は条件から外す。
+ const tokens=normalizeHistoryQuery(filters.query).split(/\s+/).filter(token=>token&&token!=='PT'),bucket=index.buckets.get(close+'|'+rank)||[];
  const rows=bucket.filter(row=>(!start||row.date>=start)&&(!end||row.date<=end)&&(!origin||(origin==='personal'?PERSONAL_HISTORY_ORIGINS.includes(row.origin):!PERSONAL_HISTORY_ORIGINS.includes(row.origin)))&&tokens.every(token=>{
   if(/^20\d{2}-\d{2}$/.test(token))return row.date.slice(0,7)===token;
   if(/^\d{2}-\d{2}$/.test(token))return row.date.slice(5)===token;
