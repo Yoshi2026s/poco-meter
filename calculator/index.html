@@ -3562,11 +3562,11 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   function periodFilter(){var win=analysisWindow(state.rank),filter=function(d){return validDate(d)&&d>=win.start&&d<=win.end;};filter.recent=win.excludeLegacy;return filter;}
   function periodName(){return PERIOD_LABELS[state.period]||(state.period==='est'?'推定対象記録':'全記録');}
   function rangeFor(rank,idx,filterYM){
-    var r=null;
-    Object.keys(LOG()).forEach(function(d){
+    var analysisRecords=analysisLog(rank),r=null;
+    Object.keys(analysisRecords).forEach(function(d){
       if(!recordDay(d))return;
       if(filterYM){if(typeof filterYM==='function'){if(!filterYM(d))return;}else{var ym=d.slice(0,7);if(Array.isArray(filterYM)?filterYM.indexOf(ym)<0:ym!==filterYM)return;}}
-      var v=LOG()[d][rank];if(!v||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;var x=v[idx];
+      var v=analysisRecords[d][rank];if(!validTriple(v)||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;var x=v[idx];
       if(!r)r={max:x,maxD:d,min:x,minD:d,n:0};
       if(x>r.max){r.max=x;r.maxD=d;} if(x<r.min){r.min=x;r.minD=d;} r.n++;
     });
@@ -3580,7 +3580,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     Object.keys(analysisRecords).forEach(function(d){
       if(!recordDay(d))return;
       if(filterYM){if(typeof filterYM==='function'){if(!filterYM(d))return;}else{var ym=d.slice(0,7);if(Array.isArray(filterYM)?filterYM.indexOf(ym)<0:ym!==filterYM)return;}}
-      var v=analysisRecords[d][rank];if(!v||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;
+      var v=analysisRecords[d][rank];if(!validTriple(v)||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;
       sums[0]+=BigInt(v[0]);sums[1]+=BigInt(v[1]);sums[2]+=BigInt(v[2]);cnt++;
     });
     return cnt?{v:sums.map(function(x){return Number((x*2n+BigInt(cnt))/(BigInt(cnt)*2n));}),n:cnt}:null;
