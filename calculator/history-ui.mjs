@@ -148,7 +148,7 @@ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.
 // A restored page can miss storage events while it is frozen in the back-forward cache.
 window.addEventListener('pageshow',event=>{if(!event.persisted)return;rebuild();render();refreshPublic();});
 
-function calShort(row,i=0){if(row.displayValues)return String(row.displayValues[i]);const n=Number(row.values[i]);if(!Number.isFinite(n))return '';if(n<1000)return String(n);if(n<1e6)return Math.round(n/1000)+'K';return (n/1e6).toFixed(n<1e7?2:1)+'M';}
+function calShort(row,i=0){if(row.displayValues)return String(row.displayValues[i]);const n=Number(row.values[i]);if(!Number.isFinite(n))return '';if(n<1000)return String(n);const k=Math.round(n/1000);if(k<1000)return k+'K';const m=(n/1e6).toFixed(2);return (Number(m)<10?m:(n/1e6).toFixed(1))+'M';}
 function renderCalendarView(f){
  const box=$('calendarResults');box.replaceChildren();const latest=latestHistoryDate(index,{...f,start:'',end:'',query:''}),chosen=calRangeChosen&&validHistoryDate(f.end)?f.end:calRangeChosen&&validHistoryDate(f.start)?f.start:'';const model=historyMeterCalendar(index,f,calViewMonth||chosen.slice(0,7)||latest?.slice(0,7)||calendarMonth());
  if(!model){box.appendChild(node('p','月・ランク・締め時間を確認してください。','sub'));return;}
