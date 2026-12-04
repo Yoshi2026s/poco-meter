@@ -572,6 +572,25 @@ test('49 asset requests use network then cached fallback or a network-error resp
   assert.equal(response.type, 'error');
 });
 
+test('49b unsaved help/history pages opened offline explain the situation and link back to the meter', async () => {
+  const h = harness({ fetch: async () => { throw new Error('offline'); } });
+  for (const path of [METHOD_PATH, '/border-history']) {
+    const event = h.dispatch('fetch', { request: request(path) });
+    const response = await event.response;
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.match(response.headers.get('Content-Type'), /^text\/html/);
+    const body = await response.text();
+    assert.match(body, /オフラインでは開けません/);
+    assert.ok(body.includes(`<a href="${HOME}">メーターに戻る</a>`));
+  }
+  // A saved copy still wins over the explanation page.
+  const key = new URL(METHOD_PATH, HOME).href;
+  const saved = harness({ seed: { [CACHE]: { [key]: assetResponse(METHOD_PATH) } }, fetch: async () => { throw new Error('offline'); } });
+  const event = saved.dispatch('fetch', { request: request(METHOD_PATH) });
+  assert.match(await (await event.response).text(), /pococha-help/);
+});
+
 test('50 fetch handler bypasses query, API, external and non-GET asset requests', () => {
   const h = harness();
   for (const req of [request(`${ASSETS[0]}?token=private`), request('/api/records'), request('/?token=private'),

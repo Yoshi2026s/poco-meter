@@ -159,6 +159,9 @@ async function assetRequest(request, url) {
       const cache = await caches.open(CACHE_NAME), cached = await cache.match(url);
       if (await validAsset(cached, new URL(url).pathname)) return cached;
     } catch (_) {}
+    // Opening help/history pages offline before they were saved: explain and
+    // link back to the calculator (which may be saved) instead of a browser error.
+    if (request.mode === 'navigate') return new Response('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>接続が必要です</title><body><p>このページはまだこの端末に保存されていないため、オフラインでは開けません。通信できる状態でもう一度開いてください。</p><a href="' + HOME + '">メーターに戻る</a></body></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     return Response.error();
   } finally { clearTimeout(timer); }
 }
