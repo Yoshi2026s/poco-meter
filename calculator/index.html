@@ -2885,11 +2885,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if(!Number.isFinite(state.currentSavedAt)||state.currentSavedAt<=0||state.currentSavedAt>Date.now())state.currentSavedAt=Date.now();
   // Retain malformed input before normalization so it can still be recovered.
   if(loadWarning&&raw){try{localStorage.setItem(KEY+'-recovery',raw);}catch(e){}}
+  // 保存に一度失敗した後で保存できたときは、失敗の案内を起動時の読込警告へ戻す。
+  var LOAD_WARNING_TEXT='保存データの形式が一部正しくなかったため、有効な記録だけ読み込みました。内容をご確認ください。';
   function markStorageConflict(cleared){storageConflict=true;storageFailed=true;var status=document.getElementById('storageStatus');if(status){status.hidden=false;status.textContent=cleared?'保存データが別の画面で削除されました。この画面からは戻しません。必要な内容をバックアップしてから再読み込みしてください。':'別の画面で保存データが変更されました。この画面からは上書きしません。ここでの変更をバックアップしてから再読み込みしてください。';}if(typeof offlineReady==='boolean')renderOfflineStatus();}
   function save(){if(storageConflict){storageFailed=true;return false;}try{
     var existing=localStorage.getItem(KEY);if(existing!==lastSavedRaw){markStorageConflict(existing===null);return false;}
     var encoded=JSON.stringify(packStoredState(state));if(encoded!==lastSavedRaw){localStorage.setItem(KEY,encoded);lastSavedRaw=encoded;}
-    storageFailed=false;var status=document.getElementById('storageStatus');if(status&&!loadWarning)status.hidden=true;if(typeof offlineReady==='boolean')renderOfflineStatus();return true;
+    storageFailed=false;var status=document.getElementById('storageStatus');if(status){if(loadWarning){status.hidden=false;status.textContent=LOAD_WARNING_TEXT;}else status.hidden=true;}if(typeof offlineReady==='boolean')renderOfflineStatus();return true;
   }catch(e){storageFailed=true;var status=document.getElementById('storageStatus');if(status){status.hidden=false;status.textContent='自動保存できません。この画面を閉じる前にバックアップをコピーして控えてください。';}if(typeof offlineReady==='boolean')renderOfflineStatus();return false;}}
 
   var $=function(id){return document.getElementById(id)};
@@ -4579,7 +4581,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
 
   installSelectWindow();
   save();
-  if(loadWarning&&!storageFailed){$('storageStatus').hidden=false;$('storageStatus').textContent='保存データの形式が一部正しくなかったため、有効な記録だけ読み込みました。内容をご確認ください。';}
+  if(loadWarning&&!storageFailed){$('storageStatus').hidden=false;$('storageStatus').textContent=LOAD_WARNING_TEXT;}
   setInterval(function(){if(!document.hidden)update(true);},1000);
   setInterval(function(){if(!document.hidden)renderDeadlineCountdown();},100);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){update(true);syncLiveBorders();}});
