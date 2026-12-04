@@ -75,6 +75,15 @@ assert.equal(context.mergeLiveBorders(packet([partialRow])),1);
 assert.deepEqual(state.log['2025-01-01'].D1,[1,2,3]);
 assert.equal(state.log['2025-01-01'].S2,undefined,'Unpublished historical ranks are never filled');
 assert.throws(()=>context.mergeLiveBorders(packet([{...partialRow,ranks:{E:[1,2,3]}}])));
+// A briefly stale CDN copy (older serverDate or older attempt on the same date) must not roll back newer data.
+const known={status:'ok',serverDate:'2026-10-04',last_attempt:'2026-10-04T08:00:00Z'};
+assert.equal(context.olderBorderPacket(known,{status:'ok',serverDate:'2026-10-03',last_attempt:'2026-10-03T20:00:00Z'}),true);
+assert.equal(context.olderBorderPacket(known,{status:'ok',serverDate:'2026-10-04',last_attempt:'2026-10-03T20:00:00Z'}),true);
+assert.equal(context.olderBorderPacket(known,{status:'ok',serverDate:'2026-10-04',last_attempt:'2026-10-04T08:00:00Z'}),false);
+assert.equal(context.olderBorderPacket(known,{status:'ok',serverDate:'2026-10-05'}),false);
+assert.equal(context.olderBorderPacket(known,{status:'pending',serverDate:'2026-10-04'}),false,'Missing stamps are not treated as stale');
+assert.equal(context.olderBorderPacket(null,{status:'ok',serverDate:'2026-10-01'}),false);
+{const guard=html.indexOf('if(olderBorderPacket(liveBorderInfo,nextInfo)){liveBorderError=false;return;}'),merge=html.indexOf('var changed=mergeLiveBorders(payload);');assert.ok(guard>0&&merge>guard&&merge-guard<120,'Stale packets are skipped before merging');}
 
 // Reviewed historical source images backfill missing dates only after a successful source refresh.
 const history=JSON.parse(await readFile(new URL('../db/history-2026-10-02-03.json',import.meta.url),'utf8'));
