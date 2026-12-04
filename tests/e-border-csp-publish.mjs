@@ -45,3 +45,11 @@ test('sealCalculatorHTML は古いハッシュ・全許可を捨て、個別の�
   const onlyHashes = `<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-old=';"><script>run()</script>`;
   assert.equal(sealCalculatorHTML(onlyHashes).match(/script-src\s+([^;]+);/)[1], scriptSources(onlyHashes));
 });
+
+test('sealCalculatorHTML は script-src が最後の指令（末尾 ; なし）でも作り直し、本文中の文字列は変えない', () => {
+  const html = `<p>script-src 'sha256-text=';</p><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-old=' 'self'"><script>run()</script>`;
+  const sealed = sealCalculatorHTML(html);
+  assert.ok(sealed.startsWith(`<p>script-src 'sha256-text=';</p>`), '本文はそのまま');
+  assert.ok(sealed.includes(`content="default-src 'none'; script-src ${scriptSources(html)} 'self'"`), sealed);
+  assert.ok(!sealed.includes("'sha256-old='"), '古いハッシュは残さない');
+});
