@@ -4,7 +4,15 @@
 // - 旧記録を編集画面で開いて保存するとき、ランクの表示名が同じなら元のランクを保つ（Eへ書き換えて元記録をごみ箱へ送らない）
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {eRow,eKey} from '../calculator/e-border-core.mjs';
-import {eMergeState,eDraftPlan} from '../calculator/e-border-store.mjs';
+import {eMergeState,eDraftPlan,eMissingDrafts} from '../calculator/e-border-store.mjs';
+
+test('Missing-day drafts skip dates already pending under a legacy E1 draft',()=>{
+ const pending=[{date:'2026-10-03',rank:'E1',close:'22',values:['','','']}];
+ const plan=eMissingDrafts([],pending,'E','22',1,'2026-10-04');
+ assert.ok(!plan.rows.some(r=>r.date==='2026-10-03'));
+ assert.equal(plan.queued,1);
+ assert.equal(plan.rows.length,6);
+});
 
 const legacy=eRow({date:'2026-10-01',rank:'E1',close:'22',values:['300','2.0K','5.0K']});
 const base={records:[legacy],hiddenSeeds:[],trash:[],lastChangedAt:''};

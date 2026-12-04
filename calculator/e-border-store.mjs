@@ -80,9 +80,10 @@ export function eDraftPlan(existing,incoming,occupied=existing.length){
  return {rows,duplicates};
 }
 
+// 旧E1〜E3の下書きもEと同じ日の候補として扱い、未記録日の候補を二重に足さない。
 export function eMissingDrafts(records,pending,rank,close,occupied=pending.length,end=eYesterday()){
  if(!Array.isArray(records)||!Array.isArray(pending)||!Number.isInteger(occupied)||occupied<0||occupied>100)throw Error('候補数を確認してください。');
- const waiting=new Set(pending.map(eKey)),coverage=eCoverage(records,rank,close,end),rows=coverage.missing.filter(date=>!waiting.has(eKey({date,rank,close}))).map(date=>({date,rank,close,values:['','','']}));
+ const shownKey=r=>[r.date,eRankLabel(r.rank),r.close].join('|'),waiting=new Set(pending.map(shownKey)),coverage=eCoverage(records,rank,close,end),rows=coverage.missing.filter(date=>!waiting.has(shownKey({date,rank,close}))).map(date=>({date,rank,close,values:['','','']}));
  if(occupied+rows.length>100)throw Error('候補の空きが不足しています。先に保存するか、未記録の日付を1日ずつ選んでください。');
  return {rows,queued:coverage.missing.length-rows.length};
 }
