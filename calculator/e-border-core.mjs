@@ -48,7 +48,9 @@ export function eOCRRank(text){
 }
 export function eParseOCR(header,rankText,borderText){
  const h=String(header).normalize('NFKC').replace(/\s/g,''),bt=String(borderText).normalize('NFKC');
- const dates=[...h.matchAll(/(20\d{2})(?:年|[\/.-])(\d{1,2})(?:月|[\/.-])(\d{1,2})(?:日)?/g)].map(d=>[d[1],d[2].padStart(2,'0'),d[3].padStart(2,'0')].join('-'));
+ // 日付・期間は空白を残して読む（2026/9/4 0:00 の日と時を「40」とつなげない）。
+ const hs=String(header).normalize('NFKC').replace(/\s+/g,' ');
+ const dates=[...hs.matchAll(/(20\d{2}) ?(?:年|[\/.-]) ?(\d{1,2}) ?(?:月|[\/.-]) ?(\d{1,2})(?: ?日)?/g)].map(d=>[d[1],d[2].padStart(2,'0'),d[3].padStart(2,'0')].join('-'));
  const explicit=[...h.matchAll(/(?:締め時間|締め時刻|締切時間|締切|締め|〆時間|〆)(?:[:：])?(13|22|24|00)(?::00|時)/g),...h.matchAll(/(13|22|24|00)(?::00|時)(?:締め|〆)/g)].map(m=>m[1]==='00'?'24':m[1]);
  const endings=[...h.matchAll(/(12|21|23):59(?::59)?/g)].map(m=>({'12':'13','21':'22','23':'24'})[m[1]]);
  const marked=[...new Set(explicit)],ended=[...new Set(endings)];
@@ -59,7 +61,7 @@ export function eParseOCR(header,rankText,borderText){
  if(['13','22'].includes(close)&&dates.length!==2)date='';
  if(close==='24'&&dates.length===2&&dates[0]!==dates[1])date='';
  if(dates.length===2&&['13','22'].includes(close)&&Date.parse(dates[1])-Date.parse(dates[0])!==86400000){date='';issues.push('13・22時〆は前日から翌日までの期間が必要です');}
- const period=[...h.matchAll(/(20\d{2})(?:年|[\/.-])(\d{1,2})(?:月|[\/.-])(\d{1,2})(?:日)?(\d{1,2}):(\d{2})(?::(\d{2}))?/g)];
+ const period=[...hs.matchAll(/(20\d{2}) ?(?:年|[\/.-]) ?(\d{1,2}) ?(?:月|[\/.-]) ?(\d{1,2})(?: ?日)? ?(\d{1,2}) ?: ?(\d{2})(?: ?: ?(\d{2}))?/g)];
  if(period.length===2&&close){const start=period[0],end=period[1],startHour=close==='24'?0:Number(close),endHour=startHour===0?23:startHour-1;
   if(Number(start[4])!==startHour||Number(start[5])!==0||Number(start[6]||0)!==0||Number(end[4])!==endHour||Number(end[5])!==59||end[6]!==undefined&&Number(end[6])!==59){date='';close='';issues.push('対象期間の開始・終了時刻と締め時間が一致しません');}
  }
