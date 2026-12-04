@@ -102,3 +102,17 @@ test('Escape that only cancels Japanese IME conversion keeps always-on mode and 
   escapeFrom(p,p.element('currentMini'));
   assert.equal(p.element('alwaysOnOpen').getAttribute('aria-pressed'),'false');assert.equal(menu.open,false);
 });
+
+// WCAG 2.5.3（ラベルを名前に含める）：音声操作で見えている文字を言えば押せるよう、メイン画面のボタンの読み上げ名は見えている文字を含む。
+test('Main screen buttons keep their visible text inside the accessible name and the undo button names the restored value',()=>{
+  const p=pageEngine({target:'500000',current:'100000',deadline:'22:00'},{navigator:{onLine:false}});
+  for(const id of ['restoreTargetMini','resetTargetMini','resetCurrentMini','miniUndoCurrent','miniSub1k','miniAdd1k','miniAdd10k','miniAdd100k']){
+    const tag=html.match(new RegExp('<button [^>]*id="'+id+'"[^>]*>([^<]*)</button>')),visible=tag&&tag[1].trim(),name=p.element(id).getAttribute('aria-label')||visible;
+    assert.ok(visible&&name.includes(visible),id+' name "'+name+'" includes "'+visible+'"');
+  }
+  p.element('miniAdd10k').click();
+  const undo=p.element('miniUndoCurrent');
+  assert.equal(undo.disabled,false);assert.equal(undo.getAttribute('aria-label'),'戻す：現在値を 100,000 ptに戻す');
+  undo.onclick();
+  assert.equal(undo.disabled,true);assert.match(undo.getAttribute('aria-label'),/^戻す：/);
+});
