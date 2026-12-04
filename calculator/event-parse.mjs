@@ -38,21 +38,21 @@ const z = n => String(n).padStart(2, '0');
 const realDay = iso => { const t = Date.parse(iso + 'T00:00:00Z'); return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso; };
 const toFull = (s) => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').replace(/／/g, '/');
 
-// 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」などを拾う。
+// 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」「2026/10/9〜2026/10/13」「10月9日〜13日」などを拾う。
 export function findPeriods(text, publishedISO) {
   const t = toFull(text);
   const pubYear = publishedISO ? +publishedISO.slice(0, 4) : new Date().getFullYear();
   const pubMonth = publishedISO ? +publishedISO.slice(5, 7) : 1;
-  const D = String.raw`(?:(\d{4})年)?(\d{1,2})(?:月|/)(\d{1,2})日?\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?`;
+  const D = String.raw`(?:(\d{4})(?:年|/))?(\d{1,2})(?:月|/)(\d{1,2})日?\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?`;
   // 範囲：日付〜日付／日付 時刻〜時刻（同日）／日付より開催（開始のみ）
-  const re = new RegExp(D + String.raw`\s*(?:[〜~～\-–]\s*(?:` + D + String.raw`|(\d{1,2}:\d{2}))|より(?:開催|スタート|開始))`, 'g');
+  const re = new RegExp(D + String.raw`\s*(?:[〜~～\-–]\s*(?:` + D + String.raw`|(\d{1,2}:\d{2})|(\d{1,2})日\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?)|より(?:開催|スタート|開始))`, 'g');
   // 年の無い日付：公開（更新）月より7か月以上前の月は翌年、年明け1〜2月の記事の11・12月は前年（年末年始イベントを1年先にしない）
   const yearOf = (y, mo) => { if (y) return +y; let v = pubYear; if (+mo < pubMonth - 6) v++; else if (publishedISO && +mo > pubMonth + 9) v--; return v; };
   const out = [];
   const lines = t.split('\n');
   lines.forEach((line, li) => {
     for (const m of line.matchAll(re)) {
-      const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly] = m;
+      const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly, dOnly, hd] = m;
       const ys = yearOf(y1, mo1);
       const start = `${ys}-${z(mo1)}-${z(d1)}`;
       if (!realDay(start)) continue; // 2月30日・0月・0日など暦に無い日は期間にしない
@@ -60,6 +60,11 @@ export function findPeriods(text, publishedISO) {
       if (mo2) {
         let ye = y2 ? +y2 : ys; if (!y2 && +mo2 < +mo1) ye = ys + 1;
         end = `${ye}-${z(mo2)}-${z(d2)}`; endTime = h2 || null;
+        if (!realDay(end)) continue;
+      } else if (dOnly) {
+        // 「10月9日〜13日」：終わりは開始と同じ月（日が戻るときは翌月。「10月30日〜2日」）
+        const e = new Date(Date.UTC(ys, +mo1 - 1 + (+dOnly < +d1 ? 1 : 0), 1));
+        end = `${e.getUTCFullYear()}-${z(e.getUTCMonth() + 1)}-${z(dOnly)}`; endTime = hd || null;
         if (!realDay(end)) continue;
       } else if (hOnly) { end = start; endTime = hOnly; }
       if (!h1 && !mo2 && hOnly) continue; // 「10:00〜12:00」だけの行は日付範囲ではない
@@ -232,7 +237,7 @@ const SNS_DECOR = /^(?:【[^】]{0,8}】)?\s*(?:本日|今日|今夜|明日|ま�
 function snsName(line) {
   return cleanLabel(toFull(String(line || ''))
     .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6]\s*[〜~～\-–ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
-    .replace(/(?:\d{4}年)?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
+    .replace(/(?:\d{4}(?:年|\/))?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
     .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–]/g, ' ')
     .replace(/(?:を|が)?(?:開催|スタート|開始|開幕)(?:決定|します|中)?[!！]*/g, ' ').replace(/[!！。、]+/g, ' ')).replace(/^の\s*/, '').trim();
 }
