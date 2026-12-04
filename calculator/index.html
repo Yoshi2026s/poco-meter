@@ -5417,7 +5417,8 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
     var months=hitCalMonths(hitHistory);if(months.length&&months.indexOf(hitCalMonth)<0)hitCalMonth=months[months.length-1];
     var rec=forecastData&&forecastData.record,ck=[key,hitCalMonth,hitCalSelected,!!hitHistory,hitHistoryLoading,hitHistoryError,rec&&rec.recent&&rec.recent.length,dataRevision,!!hitEvents].join('|');
     if(ck===hitCalKey)return;hitCalKey=ck;
-    var grid=$('hitCalGrid');grid.textContent='';
+    // 作り直す前に、キーボードで選んでいた日付を覚えておき、作り直した同じ日付のボタンへフォーカスを戻す（ページ先頭へ飛ばさない）。
+    var grid=$('hitCalGrid'),focused=document.activeElement,focusDate=focused&&focused.parentNode===grid&&focused.getAttribute('data-date'),refocus=null;grid.textContent='';
     if(!hitHistory){aoSet('hitCalMonth','');aoSet('hitCalSummary',hitHistoryLoading?'読み込み中…':hitHistoryError);aoSet('hitCalDetail','');$('hitCalPrev').disabled=$('hitCalNext').disabled=true;return;}
     if(rank==='E'){aoSet('hitCalMonth','');aoSet('hitCalSummary','E帯は予想の対象外です。');aoSet('hitCalDetail','');$('hitCalPrev').disabled=$('hitCalNext').disabled=true;return;}
     var live={};(rec&&rec.recent||[]).forEach(function(e){var f=e.close===close&&e.forecasts&&e.forecasts[rank]&&e.forecasts[rank][idx],a=e.actual&&e.actual[rank]&&e.actual[rank][idx];if(f&&f[0]>0&&a>0)live[e.date]=Math.round((f[0]/a-1)*1000)/10;});
@@ -5435,7 +5436,9 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
       var dn=document.createElement('span');dn.className='ao-cal-dn';dn.textContent=String(c.day);el.appendChild(dn);
       var ev=document.createElement('span');ev.className='ao-cal-err';ev.textContent=c.err===null?'—':(c.err>0?'+':'')+Math.round(c.err)+'%';el.appendChild(ev);
       el.setAttribute('aria-label',aoMD(c.date)+(c.err===null?' 答え合わせなし':'　予想の誤差 '+(c.err>0?'+':'')+c.err+'%'+(Math.round(Math.abs(c.err)*10)/10<=10?'（±10%以内）':'（±10%超）')+(c.live?'・毎日の記録':'')+(dayEv.bigForRank?'・大型イベント（対象ランク）':'')+(dayEv.lasts.length?'・イベラスあり':'')));
+      if(c.date===hitCalSelected)el.setAttribute('aria-label',el.getAttribute('aria-label')+'（選択中）');el.setAttribute('data-date',c.date);
       if(c.err===null&&!dayEv.running.length&&!dayEv.lasts.length)el.disabled=true;
+      if(c.date===focusDate&&!el.disabled)refocus=el;
       el.addEventListener('click',function(){hitCalSelected=c.date;hitCalKey='';
         var a=log[c.date]&&log[c.date][rank]&&log[c.date][rank][idx],r={err:c.err};
         var head=aoMD(c.date)+'（'+AO_WEEKDAYS[new Date(c.date+'T00:00:00Z').getUTCDay()]+'）',txt=head+(c.err===null?'　答え合わせなし':(a>0?'　予想 '+aoK(a*(1+c.err/100),100)+' → 実際 '+aoK(a,100):'')+'（'+aoErrText(r)+(Math.round(Math.abs(c.err)*10)/10<=10?'・±10%以内':'')+'）'+(c.live?'・毎日の記録':''));
@@ -5443,6 +5446,7 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
         renderHitCalendar();setHitCalDetail(txt,lines);});
       grid.appendChild(el);
     });
+    if(refocus)refocus.focus({preventScroll:true});
     if(!hitCalSelected||hitCalSelected.slice(0,7)!==hitCalMonth)aoSet('hitCalDetail','日付をタップすると、その日の予想と実際の値を表示します。');
   }
   // Pocochaイベントカレンダー：「過去のボーダー表」リンクのすぐ下（スマホ縦は上部のボタン、PC・横持ちは下部のリンク）。開いたときだけ読み込む
@@ -5457,8 +5461,10 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
     var pickHitCal=function(){var r=$('hitCalRank').value,i=+$('hitCalBorder').value,c=$('hitCalClose').value;if(RANKS.indexOf(r)<0||[0,1,2].indexOf(i)<0||['13','22','24'].indexOf(c)<0)return;hitCalView();hitCalPicked={close:c,rank:r,idx:i};hitHistoryError='';hitCalKey='';renderHitCalendar();};
     ['hitCalRank','hitCalBorder','hitCalClose'].forEach(function(id){$(id).addEventListener('change',pickHitCal);});
     $('hitCalendar').addEventListener('toggle',function(){if(this.open){hitCalKey='';hitHistoryError='';loadHitHistory(hitCalView().close);loadHitEvents();renderHitCalendar();}});
-    $('hitCalPrev').addEventListener('click',function(){var ms=hitCalMonths(hitHistories[hitCalView().close]),p=ms.indexOf(hitCalMonth);if(p>0){hitCalMonth=ms[p-1];hitCalSelected='';renderHitCalendar();}});
-    $('hitCalNext').addEventListener('click',function(){var ms=hitCalMonths(hitHistories[hitCalView().close]),p=ms.indexOf(hitCalMonth);if(p>=0&&p<ms.length-1){hitCalMonth=ms[p+1];hitCalSelected='';renderHitCalendar();}});
+    // 端の月で押したボタンが使えなくなったら、フォーカスを反対側のボタンへ移す（無効のボタンに残すとキーボード操作がページ先頭へ戻る）。
+    var keepHitCalNavFocus=function(button,other){if(document.activeElement===button&&button.disabled&&!other.disabled)other.focus({preventScroll:true});};
+    $('hitCalPrev').addEventListener('click',function(){var ms=hitCalMonths(hitHistories[hitCalView().close]),p=ms.indexOf(hitCalMonth);if(p>0){hitCalMonth=ms[p-1];hitCalSelected='';renderHitCalendar();keepHitCalNavFocus(this,$('hitCalNext'));}});
+    $('hitCalNext').addEventListener('click',function(){var ms=hitCalMonths(hitHistories[hitCalView().close]),p=ms.indexOf(hitCalMonth);if(p>=0&&p<ms.length-1){hitCalMonth=ms[p+1];hitCalSelected='';renderHitCalendar();keepHitCalNavFocus(this,$('hitCalPrev'));}});
     setInterval(function(){if(!document.hidden)renderHitCalendar();},1000);
   }
   // 公式X・インスタの告知の貼り付け：読み取り → 端末に保存 → 一覧・カレンダーへ。保存済みの一覧（削除ボタンつき）と共有用の行のコピー。
