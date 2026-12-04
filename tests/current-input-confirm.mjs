@@ -54,3 +54,16 @@ test('C07 変化がない操作では取り消しも振動も出さない', () =
 test('C08 振動に対応しない端末でも操作できる', () => {
   const p = page({ current: '1000' }); p.element('miniAdd1k').click(); assert.equal(saved(p).current, '2000');
 });
+test('C09 目標値のEnter確定で形式・上限・マイナスの理由を上書きしない', () => {
+  const p = page(); const target = p.element('target');
+  input(p, 'target', '9'.repeat(30)); press(p, 'target');
+  assert.match(target.validationMessage, /^入力上限は /); assert.equal(saved(p).target, '5000000');
+  input(p, 'target', 'abc'); press(p, 'target');
+  assert.match(target.validationMessage, /「12500」「12\.5K」「1\.2万」の形式/);
+  input(p, 'target', '－５万'); press(p, 'target');
+  assert.match(target.validationMessage, /^マイナスの値は入力できません。1以上の数値/); assert.equal(saved(p).target, '5000000');
+  input(p, 'target', '0'); press(p, 'target');
+  assert.match(target.validationMessage, /^目標値は1以上の数値/);
+  input(p, 'current', '-1200');
+  assert.match(p.element('current').validationMessage, /^マイナスの値は入力できません。0以上の数値/); assert.equal(saved(p).current, '0');
+});
