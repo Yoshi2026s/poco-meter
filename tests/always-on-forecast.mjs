@@ -239,6 +239,19 @@ assert.ok(html.includes("if(f.status!=='ok'&&liveBorderBusy){aoSet('aoForecast',
   const page = pageEngine(undefined);
   assert.ok(page, 'ページ初期化（予想・イベントのカードを含む）が例外なく終わる');
 }
+// 予想データが取れない（写しも無い）ときは毎秒取り直さず、1分あけて再取得する
+{
+  let calls = 0;
+  const failing = url => { if (String(url).includes('meter-forecast.json')) { calls++; return Promise.resolve({ok: false, status: 404}); } return new Promise(() => {}); };
+  const page = pageEngine(undefined, {fetch: failing});
+  const settle = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+  await settle();
+  assert.equal(calls, 1);
+  for (let i = 0; i < 10; i++) { page.tick(1000); await settle(); }
+  assert.equal(calls, 1, '取得失敗の直後は毎秒の再取得をしない');
+  page.setNow('2026-10-03T21:01:01+09:00'); page.tick(1000); await settle();
+  assert.equal(calls, 2, '1分たてば取り直す');
+}
 // イベントの表示名と内容：見出しを優先（「開催期間」等は外す）し、種類と対象を添える
 assert.equal(e.aoEventName({title: 'POCO LAND 10周年祭 開催決定！', label: 'ポコキャラバン10周年祭 開催期間'}), 'ポコキャラバン10周年祭');
 assert.equal(e.aoEventName({title: 'POCO LAND 10周年祭 開催決定！', label: 'POCO LAND 10周年祭'}), 'POCO LAND 10周年祭');

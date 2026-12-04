@@ -5277,7 +5277,7 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   // 設定の系列について、答え合わせ済みの日を新しい順に並べる（誤差は過去の答え合わせと同じく「予想÷実際−1」）。
   function aoRecordRows(data,close,rank,idx,dateISO){
     var rec=data&&data.record;if(!rec)return [];
-    return (rec.recent||[]).filter(function(e){return e.close===close&&e.date<dateISO&&e.forecasts&&e.forecasts[rank]&&e.forecasts[rank][idx]&&e.actual&&e.actual[rank]&&e.actual[rank][idx]>0;}).sort(function(a,b){return a.date<b.date?1:-1;})
+    return (rec.recent||[]).filter(function(e){return e.close===close&&e.date<dateISO&&e.forecasts&&e.forecasts[rank]&&e.forecasts[rank][idx]&&e.forecasts[rank][idx][0]>0&&e.actual&&e.actual[rank]&&e.actual[rank][idx]>0;}).sort(function(a,b){return a.date<b.date?1:-1;})
       .map(function(e){var f=e.forecasts[rank][idx][0],a=e.actual[rank][idx],err=Math.round((f/a-1)*1000)/10;return {date:e.date,forecast:f,actual:a,err:err,hit:Math.abs(err)<=10};});
   }
   function aoErrText(r){return r.err===0?'予想どおり':'予想が'+Math.abs(r.err)+'%'+(r.err>0?'高い':'低い');}
@@ -5322,7 +5322,8 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
     renderAlwaysOnForecast(nowMs);renderAlwaysOnEvents(nowMs);
   }
   async function loadForecastData(force){
-    if(forecastLoading||!force&&forecastData&&Date.now()-forecastFetchedAt<1800000)return;
+    // 取得済み（写しを含む）なら30分ごと、取得できていないときも1分あける（毎秒の再取得と「読み込み中」の点滅を防ぐ）
+    if(forecastLoading||!force&&Date.now()-forecastFetchedAt<(forecastData?1800000:60000))return;
     if(!forecastData){try{var cached=JSON.parse(localStorage.getItem(FORECAST_KEY)||'null');if(cached&&cached.schema===FORECAST_SCHEMA)forecastData=cached;}catch(e){}}
     forecastLoading=true;forecastFetchedAt=Date.now();renderAlwaysOn();
     try{
