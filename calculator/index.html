@@ -2225,7 +2225,12 @@ html.always-on-mode body #mini.main-screen #miniNowTime{font-size:clamp(18px,5.5
   html:root body #mini.main-screen #miniGoalMenu :is(select,input){min-height:44px!important;height:44px!important}
   html:root body #mini.main-screen .main-inputs{padding:4px 6px!important;row-gap:3px!important}
   html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-row{row-gap:1px!important}
-  html:root body #mini.main-screen :is(#targetMini,#currentMini){min-height:34px!important;height:34px!important}
+  /* 34pxでは目標値の数字（20px）が欄内の「更新 5時・17時頃」と重なり上端も切れていた → 縦持ちの詰め表示と同じ40pxに。
+     欄が約165pxと狭く「ボーダー更新 5時…」と切れていたため、340px以下と同じく「ボーダー」を省く */
+  html:root body #mini.main-screen :is(#targetMini,#currentMini){min-height:40px!important;height:40px!important}
+  html:root body #mini.main-screen .target-update-note .note-wide{display:none}
+  /* 計算条件の「上乗せ率（%）」が3px足りず「上乗せ率（…」と切れていた → 340px以下と同じく字間を詰める */
+  html:root body #mini.main-screen .goal-field label{letter-spacing:-.05em}
   html:root body #mini.main-screen .mini-quick-add button{min-height:30px!important;height:30px!important}
   /* 左の欄が狭く「+100K」がボタンの外へはみ出していた（568px幅で文字52px・中身47px）→ ボタンの間と文字を少し詰める */
   html:root body #mini.main-screen .mini-quick-add{gap:4px!important}
