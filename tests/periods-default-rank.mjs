@@ -71,3 +71,13 @@ test('The calculation-methods page explains every period choice and where legacy
   // Legacy values are excluded for every recent window (前日〜直近30日), kept for month-based periods.
   assert.match(section,/旧版参考値は前日〜直近30日の計算では除外し、当月・先月・3か月・全期間では含めます/);
 });
+test('On the 1st, 当月 has no days up to yesterday while 先月・3か月 still use last month (as the methods page explains)',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const methods=await readFile(new URL('../calculator/calculation-methods.html',import.meta.url),'utf8');
+  assert.match(methods,/毎月1日は当月に昨日までの日がないため、当月では自動目標が未設定になります/);
+  const e=engine('2026-10-01T12:00:00+09:00');
+  e.state.log={'2026-09-30':{S2:[300,500,700]},'2026-10-01':{S2:[9000,9001,9002]}};e.state.provenance={};
+  e.state.period='month';let stats=e.selectedStats('S2',0);
+  assert.equal(stats.window.dates.length,0);assert.equal(stats.n,0);assert.equal(e.targetCalc(stats,'mean',0,1),null);
+  for(const period of ['prev','3m']){e.state.period=period;stats=e.selectedStats('S2',0);assert.equal(stats.n,1,period);assert.equal(stats.mean,300,period);}
+});
