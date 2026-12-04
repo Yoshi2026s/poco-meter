@@ -50,6 +50,16 @@ assert.equal(summarize({k: {date: '2026-11-12', close: '22', forecasts: {S2: [[1
 assert.equal(s.bySeries['22|S2|0'].n, 1);
 assert.deepEqual(summarize({}, '2026-11-13').overall, {n: 0});
 
+// 答え合わせ後に欠損だった所へ値が入ったら、その所だけ書き足す（入っている実際の値は書き換えない）
+const fixedBorders = {records: [...records, {date: '2026-11-12', close: '22', ranks: {S2: [999999, 205000, 0]}}]};
+const refill = recordForecasts({borders: fixedBorders, events: null, factors, backtest: null, html, log: second.log, now: Date.parse('2026-11-13T17:00:00+09:00')});
+assert.deepEqual(refill.checked, ['2026-11-12|22']);
+assert.deepEqual(refill.log.entries['2026-11-12|22'].actual.S2, [110000, 205000, 270000]);
+assert.equal(refill.log.summary.overall.n, 3);
+assert.deepEqual(second.log.entries['2026-11-12|22'].actual.S2, [110000, null, 270000], '元の記録は変えない');
+// 変化が無ければ答え合わせし直さない
+assert.deepEqual(recordForecasts({borders: next, events: null, factors, backtest: null, html, log: second.log, now: Date.parse('2026-11-13T17:00:00+09:00')}).checked, []);
+
 // 公開用の予想データには、直近の答え合わせ済みの記録と集計だけが入る
 const bundle = forecastBundle(factors, null, '2026-11-13', {before: 0, after: 0, log: second.log});
 assert.equal(bundle.record.recent.length, 1);
