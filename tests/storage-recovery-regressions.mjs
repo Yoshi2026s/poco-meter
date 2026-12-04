@@ -40,3 +40,15 @@ test('Phone opening keeps requested defaults while retaining recovered personal 
   assert.equal(actual.current,'0');assert.deepEqual(actual.log['2025-02-01'].S2,[110,220,330]);
   assert.equal(p.stored.get(KEY+'-recovery'),JSON.stringify(s));
 });
+
+test('A save that succeeds after a failed save replaces the failure notice with the load warning',()=>{
+  const s=original();s.provenancePacked.pool=[];
+  const map=new Map([[KEY,JSON.stringify(s)]]);let fail=true;
+  const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>{if(fail&&k===KEY)throw new Error('QuotaExceededError');map.set(k,v);}};
+  const p=pageEngine(undefined,{navigator:{onLine:false},localStorage:storage});
+  assert.match(p.element('storageStatus').textContent,/自動保存できません/);
+  fail=false;p.element('currentTop').value='600';p.element('currentTop').dispatchEvent(new Event('input'));p.dispatchWindow('pagehide');
+  assert.equal(plain(e.unpackStoredState(JSON.parse(map.get(KEY)))).current,'600');
+  assert.equal(p.element('storageStatus').hidden,false);
+  assert.match(p.element('storageStatus').textContent,/有効な記録/,'Stale save-failure notice must not remain after saving succeeds');
+});

@@ -64,9 +64,31 @@ async function checkOverview(page, width, height, checkViewport) {
 }
 
 // 2026-11: the simple menu is the main screen; the remaining-items estimate is always shown inside it.
-(async()=>{const browser=await chromium.launch({executablePath:process.env.POCOCHA_CHROMIUM||undefined,args:['--no-sandbox']});try{for(const [width,height] of [[320,568],[360,640],[390,844],[700,844],[568,320],[844,390],[1024,850]]){const mobile=width<=700||height<=500;const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',bypassCSP:true,isMobile:mobile,hasTouch:mobile});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-10-04T16:13:40Z'));await page.goto('file://'+path.resolve(__dirname,'../calculator/index.html'));
+(async()=>{const browser=await chromium.launch({executablePath:process.env.POCOCHA_CHROMIUM||undefined,args:['--no-sandbox']});try{for(const [width,height] of [[320,568],[360,640],[390,844],[600,900],[700,844],[568,320],[844,390],[1024,850]]){const mobile=width<=700||height<=500;const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',bypassCSP:true,isMobile:mobile,hasTouch:mobile});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-10-04T16:13:40Z'));await page.goto('file://'+path.resolve(__dirname,'../calculator/index.html'));
 assert.equal(await page.locator('#itemsWindow').isVisible(),true,'items visible at start');assert.equal(await page.locator('#itemsWindowRow .coin-card').count(),5);
 await checkOverview(page,width,height,mobile);
+// 2026-12-04: the version text must not slide under the header buttons (landscape low screens), the quick-add labels must stay inside their buttons,
+// and the goal-condition selects must show their whole value (560-679px used to squeeze six columns: "直近…").
+const fit = await page.evaluate(() => {
+  const version = document.getElementById('toolVersion').getBoundingClientRect();
+  const under = ['toolUsage','calculationMethodsLink','displaySettings','refreshPage'].filter(id => {
+    const b = document.getElementById(id).getBoundingClientRect();
+    return b.left < version.right - 1 && version.left < b.right - 1 && b.top < version.bottom - 1 && version.top < b.bottom - 1;
+  });
+  const spill = [...document.querySelectorAll('.mini-quick-add button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.id);
+  const cut = [...document.querySelectorAll('#miniGoalMenu select')].filter(select => {
+    const style = getComputedStyle(select), probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    for (const key of ['fontFamily','fontSize','fontWeight','letterSpacing']) probe.style[key] = style[key];
+    probe.textContent = select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : '';
+    document.body.append(probe);
+    const textWidth = probe.getBoundingClientRect().width;
+    probe.remove();
+    return textWidth > select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1;
+  }).map(select => select.id);
+  return {under, spill, cut};
+});
+assert.deepEqual(fit, {under:[], spill:[], cut:[]}, `${width}×${height}: header, quick-add and goal conditions fit`);
 if (width <= 359 || (width >= 560 && height <= 350 && mobile)) {
   const arrow = await page.locator('#miniPeriod').evaluate(select => {
     const style = getComputedStyle(select);

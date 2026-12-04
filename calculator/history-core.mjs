@@ -125,6 +125,8 @@ export function filterHistory(index,filters={}){
   if(/^20\d{2}-\d{2}$/.test(token))return row.date.slice(0,7)===token;
   if(HISTORY_RANKS.includes(token))return row.rank===token;
   if(/^(13|22|24)時(?:〆|締め)?$/.test(token))return row.close===token.slice(0,2);
+  // 画面の数値は 12,345 と区切って表示するため、コピーした「12,345」「12,345pt」でも同じ値に当たるようにする。
+  if(/^\d[\d,]*(?:PT)?$/.test(token))token=token.replace(/,|PT$/g,'');
   const text=[row.date,row.date.replaceAll('-','/'),row.date.slice(0,7),row.rank,row.close+'時',...row.values.map(String),...(row.displayValues||[])].join(' ').toUpperCase();return text.includes(token);
  }));
  return {rows:order==='old'?rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.close)-Number(b.close)||HISTORY_RANKS.indexOf(a.rank)-HISTORY_RANKS.indexOf(b.rank)):rows,error:''};

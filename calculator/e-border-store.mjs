@@ -92,8 +92,9 @@ export function eEraseAll(storage){
  const key='pococha-meter-calc-v1',keys=[E_KEY,E_DRAFT_KEY,E_RECOVERY_KEY,key,key+'-drafts'],before=new Map(keys.map(k=>[k,storage.getItem(k)])),after=new Map(before);
  const empty={records:[],hiddenSeeds:E_SEEDS.map(eKey),trash:[],lastChangedAt:new Date().toISOString()};
  after.set(E_KEY,eEncode(empty));after.set(E_DRAFT_KEY,null);after.set(E_RECOVERY_KEY,null);
- if(before.get(key)!==null){const main=JSON.parse(before.get(key));if(!main||typeof main!=='object'||Array.isArray(main))throw Error('計算機の保存内容を確認してください。');for(const log of ['log','log13','log24'])for(const day of Object.values(main[log]||{}))for(const rank of Object.keys(day||{}))if(/^E(?:[123])?$/.test(rank))delete day[rank];if(main.rank==='E'&&main.pick!==''){main.target='';main.targetOrigin=null;}after.set(key,JSON.stringify(main));}
- const draftKey=key+'-drafts';if(before.get(draftKey)!==null){const d=JSON.parse(before.get(draftKey));for(const k of Object.keys(d?.drafts||{}))if(/^(13|22|24)\|E(?:[123])?\|/.test(k))delete d.drafts[k];if(/^(13|22|24)\|E(?:[123])?\|/.test(d?.lastKey||''))d.lastKey='';after.set(draftKey,JSON.stringify(d));}
+ const parse=(raw,label)=>{try{return JSON.parse(raw);}catch{throw Error(label+'の保存内容を読み込めないため、削除を中止しました。');}};
+ if(before.get(key)!==null){const main=parse(before.get(key),'計算機');if(!main||typeof main!=='object'||Array.isArray(main))throw Error('計算機の保存内容を確認してください。');for(const log of ['log','log13','log24'])for(const day of Object.values(main[log]||{}))for(const rank of Object.keys(day||{}))if(/^E(?:[123])?$/.test(rank))delete day[rank];if(main.rank==='E'&&main.pick!==''){main.target='';main.targetOrigin=null;}after.set(key,JSON.stringify(main));}
+ const draftKey=key+'-drafts';if(before.get(draftKey)!==null){const d=parse(before.get(draftKey),'計算機の下書き');for(const k of Object.keys(d?.drafts||{}))if(/^(13|22|24)\|E(?:[123])?\|/.test(k))delete d.drafts[k];if(/^(13|22|24)\|E(?:[123])?\|/.test(d?.lastKey||''))d.lastKey='';after.set(draftKey,JSON.stringify(d));}
  const put=(k,v)=>v===null?storage.removeItem(k):storage.setItem(k,v);
  try{for(const [k,v]of after){if(storage.getItem(k)!==before.get(k))throw Error('別の画面で変更されました。開き直してください。');put(k,v);if(storage.getItem(k)!==v)throw Error('削除後の保存確認に失敗しました。');}}catch(e){for(const [k,v]of before)try{put(k,v);}catch{}throw e;}
  return eState(after.get(E_KEY));

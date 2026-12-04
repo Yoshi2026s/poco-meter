@@ -9,6 +9,7 @@ import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {discoverArticles, parseArticle, SOURCE_INDEX, RANKS, validDate, validTriple, sourceUrl, jstDate, BORDER_UA} from '../lib/border-source.mjs';
 import {decodePNG, readTables, rowsFromResults} from './table-reader.mjs';
+import {readLimitedBytes, RequestLimitError} from '../lib/security-limits.mjs';
 
 const SOURCE_HOST = 'one-carat.com';
 const TIMEOUT_MS = 15000;
@@ -26,12 +27,17 @@ export class StopError extends Error {
   constructor(code, detail = {}) { super(code); this.code = code; this.detail = detail; }
 }
 
-async function readLimited(response) {
-  const declared = response.headers.get('content-length');
-  if (declared && Number(declared) > MAX_BYTES) throw new StopError('response-too-large');
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_BYTES) throw new StopError('response-too-large');
-  return new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+// Streams the body and stops as soon as the limit is passed, so a response without
+// (or with a false) Content-Length is never buffered whole before the size check.
+async function readBodyLimited(response, limit, url) {
+  try { return await readLimitedBytes(response, limit, TIMEOUT_MS); }
+  catch (error) {
+    if (error instanceof RequestLimitError && error.status === 413) throw new StopError('response-too-large', {url});
+    throw new StopError('read-failed', {url});
+  }
+}
+async function readLimited(response, url) {
+  return new TextDecoder('utf-8', {fatal: true}).decode(await readBodyLimited(response, MAX_BYTES, url));
 }
 
 // GET only. Retries once on network errors or 5xx; never on 403 or other 4xx.
@@ -56,7 +62,7 @@ async function getSource(url, fetch, log) {
     if (response.status >= 500 && attempt < 2) continue;
     if (response.status !== 200) throw new StopError('http-' + response.status, {url: entry.url});
     if (!entry.contentType.includes('text/html')) throw new StopError('unexpected-content-type', {url: entry.url});
-    return readLimited(response);
+    return readLimited(response, entry.url);
   }
   throw new StopError('unreachable');
 }
@@ -74,11 +80,7 @@ async function getImage(url, fetch, log) {
     if (response.status >= 500 && attempt < 2) continue;
     if (response.status !== 200) throw new StopError('http-' + response.status, {url});
     if (!entry.contentType.includes('image/png')) throw new StopError('unexpected-content-type', {url});
-    const declared = response.headers.get('content-length');
-    if (declared && Number(declared) > MAX_IMAGE_BYTES) throw new StopError('response-too-large', {url});
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.byteLength > MAX_IMAGE_BYTES) throw new StopError('response-too-large', {url});
-    return bytes;
+    return Buffer.from(await readBodyLimited(response, MAX_IMAGE_BYTES, url));
   }
   throw new StopError('unreachable');
 }
@@ -89,7 +91,7 @@ export function listMonthlyArticles(indexHTML) {
   for (const m of indexHTML.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     const title = m[2].replace(/<[^>]*>/g, '');
     const period = title.match(/(20\d{2})年(\d{1,2})月/), close = title.match(/(13|22|24)時締め/);
-    if (!period || !close || !/Pococha.*ボーダー/.test(title)) continue;
+    if (!period || +period[2] < 1 || +period[2] > 12 || !close || !/Pococha.*ボーダー/.test(title)) continue;
     let url; try { url = new URL(m[1], SOURCE_INDEX).href.replace(/\/$/, ''); } catch { continue; }
     if (!sourceUrl(url)) continue;
     const month = `${period[1]}-${String(+period[2]).padStart(2, '0')}`;
