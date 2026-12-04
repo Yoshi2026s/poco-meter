@@ -18,6 +18,8 @@ import {paydayOf, calendarTags, buildFactors} from '../automation/build-meter-fa
   assert.deepEqual([r[0].start, r[0].end], ['2026-11-13', null]);
   const y = findPeriods('開催期間：12/28(月)〜1/3(日)', '2026-12-01');
   assert.deepEqual([y[0].start, y[0].end], ['2026-12-28', '2027-01-03']);
+  const yj = findPeriods('開催期間：12/28(月)〜1/3(日)\n開催期間：1/8〜1/12', '2027-01-02');
+  assert.deepEqual(yj.map(p => [p.start, p.end]), [['2026-12-28', '2027-01-03'], ['2027-01-08', '2027-01-12']], '年明けに更新された記事の年末の期間を前年にする');
 }
 // ランク：範囲・E帯を端にした範囲・「Aランク」・全ランク
 assert.deepEqual(findRanks('C3〜E1'), ['D1', 'D2', 'D3', 'C1', 'C2', 'C3']);
