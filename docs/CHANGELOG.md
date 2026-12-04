@@ -1,5 +1,7 @@
 # 変更履歴
 
+- 2026/12/04 昼の出典照合：翌日開始候補1件を補足、12/2・13時と12/3・22時／24時の計162値公開・自動保存待ちを記録。検証はPR参照。
+
 - 2026/12/04 自動更新：取得値の急変検知（警告のみ・保存は継続）。今回追加・変更した記録の各値を同じ締め時間・ランク・段の直前14回の中央値と比べ、3倍以上か1/3以下なら update-report の suddenChanges とジョブ概要・警告注記に出す（update-borders-json.mjs の detectSuddenChanges）。過去2,091件では2025-04-26 24時締めの1件だけ該当。検証：npm run check・pages-borders/table-channel・概要出力の模擬実行。
 
 - 2026/12/04 v2026.12.03.2 CSPの画像許可（img-src）から使っていない data:・blob: を外す：過去のボーダー表・算出方法は self のみ、E帯は blob:（取り込み画像の表示）だけ残す、メーター画面は data:（SVGのタブアイコン）だけ残す。検証：npm run check・test:extra・アプリ内ブラウザー（Chromium）で4画面のCSP違反なし、E帯で blob: 画像の表示・data: の拒否を確認。
