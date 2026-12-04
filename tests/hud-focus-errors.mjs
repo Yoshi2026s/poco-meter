@@ -76,3 +76,29 @@ for(const id of ['targetMini','currentMini'])test('HUD '+id+' stays visible when
   assert.equal(pageScroll.length,1,'A repeated resize does not move a field that already fits');
   assert.equal(p.document.activeElement?.id,id);assert.equal(p.element('mini').getAttribute('aria-hidden'),'false');
 });
+
+// Escape bubbles from the focused list row through the dialog to document in a real browser.
+// The harness does not bubble, so pass the same event to document unless it was stopped.
+function escapeFrom(p,target,extra={}){
+  let stopped=false;const event={type:'keydown',key:'Escape',isComposing:false,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopPropagation(){stopped=true;},...extra};
+  target.dispatchEvent(event);if(!stopped)p.document.dispatchEvent(event);return event;
+}
+test('Escape in the custom selector closes only the list and returns focus to its select',()=>{
+  const p=pageEngine(undefined,{navigator:{onLine:false}}),menu=p.element('displaySettings');menu.open=true;
+  const select=p.element('backgroundColor');select.dispatchEvent({type:'keydown',key:'Enter',preventDefault(){}});
+  const dialog=p.nodes.find(node=>node.id==='selectWindow');assert.equal(dialog.hidden,false);
+  p.element('alwaysOnOpen').dispatchEvent(new Event('click'));assert.equal(p.element('alwaysOnOpen').getAttribute('aria-pressed'),'true');
+  select.dispatchEvent({type:'keydown',key:'Enter',preventDefault(){}});assert.equal(dialog.hidden,false);
+  escapeFrom(p,dialog);
+  assert.equal(dialog.hidden,true);assert.equal(menu.open,true,'The display settings menu stays open');
+  assert.equal(p.element('alwaysOnOpen').getAttribute('aria-pressed'),'true','Always-on mode stays on');
+  assert.equal(p.document.activeElement,select);
+});
+test('Escape that only cancels Japanese IME conversion keeps always-on mode and header menus',()=>{
+  const p=pageEngine(undefined,{navigator:{onLine:false}}),menu=p.element('displaySettings');menu.open=true;
+  p.element('alwaysOnOpen').dispatchEvent(new Event('click'));
+  escapeFrom(p,p.element('currentMini'),{isComposing:true});
+  assert.equal(p.element('alwaysOnOpen').getAttribute('aria-pressed'),'true');assert.equal(menu.open,true);
+  escapeFrom(p,p.element('currentMini'));
+  assert.equal(p.element('alwaysOnOpen').getAttribute('aria-pressed'),'false');assert.equal(menu.open,false);
+});

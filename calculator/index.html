@@ -3010,7 +3010,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     close.onclick=dismiss;backdrop.onclick=dismiss;dialog.addEventListener('cancel',function(event){event.preventDefault();dismiss();});dialog.addEventListener('close',dismiss);
     dialog.addEventListener('click',function(event){if(event.target===dialog)dismiss();});
     dialog.addEventListener('keydown',function(event){
-      if(event.key==='Escape'){event.preventDefault();dismiss();return;}
+      if(event.key==='Escape'){if(event.isComposing)return;event.preventDefault();event.stopPropagation();dismiss();return;}
       if(event.key==='Tab'){event.preventDefault();if(document.activeElement===close)focusRow(active);else close.focus();return;}
       if(document.activeElement===close)return;
       var next={ArrowDown:active+1,ArrowUp:active-1,Home:0,End:rows.length-1}[event.key];
@@ -4329,7 +4329,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   var headerMenus=[$('displaySettings'),$('toolDisclaimer'),$('toolUsage')];
   $('goalDefaultsPanel').addEventListener('keydown',function(event){if(event.key!=='Escape'||event.isComposing||!$('selectWindow').hidden||!this.open)return;event.preventDefault();event.stopPropagation();closeGoalDefaultsPanel();});
   $('goalDefaultsPanel').addEventListener('toggle',function(){if(!this.open)goalDefaultsReturnTrigger=null;});
-  document.addEventListener('keydown',function(event){if(event.key!=='Escape'||!$('selectWindow').hidden)return;headerMenus.forEach(function(menu){if(menu.open){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});}});});
+  document.addEventListener('keydown',function(event){var list=$('selectWindow');if(event.key!=='Escape'||event.isComposing||event.defaultPrevented||list&&!list.hidden)return;headerMenus.forEach(function(menu){if(menu.open){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});}});});
   headerMenus.forEach(function(menu){menu.addEventListener('toggle',function(){if(!this.open)return;headerMenus.forEach(function(other){if(other!==menu){other.open=false;other.removeAttribute('open');}});refreshMenuControls();});});
   $('collapseAllMenus').onclick=function(){$('displaySettings').open=false;document.querySelectorAll('section.card').forEach(function(sec){setSectionCollapsed(sec,true);});refreshMenuControls();save();$('menuStatus').textContent='補助メニューをすべて折りたたみました。';};
   function openEditorSection(){var sec=$('recordEditor').closest('section');if(!sec)return;setSectionCollapsed(sec,false);save();}
@@ -5510,7 +5510,7 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   if($('alwaysOnOpen')&&$('alwaysOnClose')){
     $('alwaysOnOpen').addEventListener('click',function(){if(alwaysOnIsOpen)closeAlwaysOn();else openAlwaysOn();});
     $('alwaysOnClose').addEventListener('click',closeAlwaysOn);
-    document.addEventListener('keydown',function(event){if(event.key==='Escape'&&alwaysOnIsOpen)closeAlwaysOn();});
+    document.addEventListener('keydown',function(event){var list=$('selectWindow');if(event.key==='Escape'&&!event.isComposing&&!event.defaultPrevented&&alwaysOnIsOpen&&!(list&&!list.hidden))closeAlwaysOn();});
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&alwaysOnIsOpen)requestAlwaysOnLock();});
     // ホーム画面のショートカット等から #always-on で常時表示モードにできる。
     if(typeof location!=='undefined'){if(location.hash==='#always-on')openAlwaysOn();window.addEventListener('hashchange',function(){if(location.hash==='#always-on')openAlwaysOn();});}
