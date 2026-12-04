@@ -124,6 +124,14 @@ test('import accepts 0時 spellings for 24時締め and names the invalid CSV fi
   assert.throws(() => e.parseImports('2026-11-01,X1,100,200,300,22', '2026-11-02'), /CSV 1行目のランクを/);
 });
 
+test('CSV error line numbers count blank lines, leading blank lines and quoted line breaks', () => {
+  const e = engine(); permitRefresh(e);
+  assert.throws(() => e.parseImports('2026-11-01,S1,100,200,300,22\n\n2026-11-02,X1,100,200,300,22', '2026-11-03'), /CSV 3行目のランク/);
+  assert.throws(() => e.parseImports('\n\ndate,rank,zero,plus1,plus2,close\n2026-11-01,S1,100,200,300,22\n\n2026-11-02,S1,300,200,100,22', '2026-11-03'), /CSV 6行目の数値/);
+  assert.throws(() => e.parseImports('date,rank,zero,plus1,plus2,close\n2026-11-01,"S1\n",100,200,300,22\n2026-11-02,S1,100,200,300,21', '2026-11-03'), /CSV 4行目の締め時間/);
+  assert.equal(e.parseImports('2026-11-01,S1,100,200,300,22\n\n2026-11-02,S1,100,200,300,22', '2026-11-03').length, 2);
+});
+
 test('pasted borders accept a pt unit written directly after each value', () => {
   const e = engine(); permitRefresh(e);
   const spaced = plain(e.parseImports('B1 ±0 114,134 pt +1 216,341 pt +2 342,210 pt', '2026-11-02'));
