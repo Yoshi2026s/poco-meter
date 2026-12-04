@@ -97,7 +97,8 @@ export function eReadCSV(text){
  if(typeof text!=='string'||text.length>2000000)throw Error('CSVは2MB以下にしてください。');
  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r\n|\r|\n/);if(lines.shift()?.trim()!=='date,rank,close,zero,plus1,plus2,precision')throw Error('この画面から保存したCSVを選んでください。');
  if(lines.length>E_MAX)throw Error('取込は3000件までです。');
- const rows=lines.filter(s=>s.trim()).map((line,i)=>{const a=line.split(',').map(s=>s.trim());if(a.length!==7||a[6]!=='display')throw Error('CSV '+(i+2)+'行目の列・精度を確認してください。');return eRow({date:a[0],rank:a[1],close:a[2],values:a.slice(3,6),precision:a[6],source:'CSV取込（未再照合）'});});return eMerge([],rows).rows;
+ // 行番号は空行も数えた実際の行（見出し＝1行目）。値の誤りもどの行か示す。
+ const rows=lines.map((line,i)=>[line,i+2]).filter(([s])=>s.trim()).map(([line,no])=>{const a=line.split(',').map(s=>s.trim());if(a.length!==7||a[6]!=='display')throw Error('CSV '+no+'行目の列・精度を確認してください。');try{return eRow({date:a[0],rank:a[1],close:a[2],values:a.slice(3,6),precision:a[6],source:'CSV取込（未再照合）'});}catch(e){throw Error('CSV '+no+'行目：'+e.message);}});return eMerge([],rows).rows;
 }
 
 // Compare valid numeric reads; a disagreement must be reviewed, not guessed.
