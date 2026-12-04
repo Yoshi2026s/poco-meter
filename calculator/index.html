@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-4yiAmU8FUeQ13hmjbq6EO/jAWyGIFIjpgpWYsJAVzRM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-csZJGFdZNwnay99hFq28Aae528jKREtYIbFA23gHK6Y='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -4734,21 +4734,21 @@ const z = n => String(n).padStart(2, '0');
 const realDay = iso => { const t = Date.parse(iso + 'T00:00:00Z'); return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso; };
 const toFull = (s) => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').replace(/／/g, '/');
 
-// 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」などを拾う。
+// 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」「2026/10/9〜2026/10/13」「10月9日〜13日」などを拾う。
 function findPeriods(text, publishedISO) {
   const t = toFull(text);
   const pubYear = publishedISO ? +publishedISO.slice(0, 4) : new Date().getFullYear();
   const pubMonth = publishedISO ? +publishedISO.slice(5, 7) : 1;
-  const D = String.raw`(?:(\d{4})年)?(\d{1,2})(?:月|/)(\d{1,2})日?\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?`;
+  const D = String.raw`(?:(\d{4})(?:年|/))?(\d{1,2})(?:月|/)(\d{1,2})日?\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?`;
   // 範囲：日付〜日付／日付 時刻〜時刻（同日）／日付より開催（開始のみ）
-  const re = new RegExp(D + String.raw`\s*(?:[〜~～\-–]\s*(?:` + D + String.raw`|(\d{1,2}:\d{2}))|より(?:開催|スタート|開始))`, 'g');
+  const re = new RegExp(D + String.raw`\s*(?:[〜~～\-–]\s*(?:` + D + String.raw`|(\d{1,2}:\d{2})|(\d{1,2})日\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?)|より(?:開催|スタート|開始))`, 'g');
   // 年の無い日付：公開（更新）月より7か月以上前の月は翌年、年明け1〜2月の記事の11・12月は前年（年末年始イベントを1年先にしない）
   const yearOf = (y, mo) => { if (y) return +y; let v = pubYear; if (+mo < pubMonth - 6) v++; else if (publishedISO && +mo > pubMonth + 9) v--; return v; };
   const out = [];
   const lines = t.split('\n');
   lines.forEach((line, li) => {
     for (const m of line.matchAll(re)) {
-      const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly] = m;
+      const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly, dOnly, hd] = m;
       const ys = yearOf(y1, mo1);
       const start = `${ys}-${z(mo1)}-${z(d1)}`;
       if (!realDay(start)) continue; // 2月30日・0月・0日など暦に無い日は期間にしない
@@ -4756,6 +4756,11 @@ function findPeriods(text, publishedISO) {
       if (mo2) {
         let ye = y2 ? +y2 : ys; if (!y2 && +mo2 < +mo1) ye = ys + 1;
         end = `${ye}-${z(mo2)}-${z(d2)}`; endTime = h2 || null;
+        if (!realDay(end)) continue;
+      } else if (dOnly) {
+        // 「10月9日〜13日」：終わりは開始と同じ月（日が戻るときは翌月。「10月30日〜2日」）
+        const e = new Date(Date.UTC(ys, +mo1 - 1 + (+dOnly < +d1 ? 1 : 0), 1));
+        end = `${e.getUTCFullYear()}-${z(e.getUTCMonth() + 1)}-${z(dOnly)}`; endTime = hd || null;
         if (!realDay(end)) continue;
       } else if (hOnly) { end = start; endTime = hOnly; }
       if (!h1 && !mo2 && hOnly) continue; // 「10:00〜12:00」だけの行は日付範囲ではない
@@ -4928,7 +4933,7 @@ const SNS_DECOR = /^(?:【[^】]{0,8}】)?\s*(?:本日|今日|今夜|明日|ま�
 function snsName(line) {
   return cleanLabel(toFull(String(line || ''))
     .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6]\s*[〜~～\-–ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
-    .replace(/(?:\d{4}年)?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
+    .replace(/(?:\d{4}(?:年|\/))?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
     .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–]/g, ' ')
     .replace(/(?:を|が)?(?:開催|スタート|開始|開幕)(?:決定|します|中)?[!！]*/g, ' ').replace(/[!！。、]+/g, ' ')).replace(/^の\s*/, '').trim();
 }
@@ -5099,6 +5104,15 @@ function eventSpan(x, ref = '') {
   return s + (x.startTime ? ' ' + x.startTime : '') + (e || x.endTime ? '〜' + (e ? e + (x.endTime ? ' ' : '') : '') + (x.endTime || '') : '');
 }
 
+// 対象ランクの表示（下位→上位）。続いたランクは「B1〜S6」、とびとびは「C1〜C3、S1〜S6」のように分けて出す（7件以上を端と端だけで出すと間の対象外ランクまで含んで見えるため）。
+// 続きが2件以下なら「C1・C2」のように並べる
+function eventRankText(ranks) {
+  const up = EVENT_CALENDAR_RANKS.slice().reverse(), set = new Set(Array.isArray(ranks) ? ranks : []), runs = [];
+  let run = [];
+  for (const r of [...up, '']) { if (set.has(r)) run.push(r); else if (run.length) { runs.push(run.length > 2 ? run[0] + '〜' + run[run.length - 1] : run.join('・')); run = []; } }
+  return runs.join('、');
+}
+
 // 同じ日の時刻つき開催の長さの印（メイン画面の aoTimeSpan と同じ区切り）：6時間以下は「3時間」など、6〜13時間は「半日」、23時間以上は「1日」。それ以外は空。
 function eventHours(x) {
   const min = v => { const m = typeof v === 'string' && v.match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
@@ -5180,7 +5194,7 @@ function createEventCalendar(box, {load, today = () => new Date(Date.now() + 9 *
         if (x.candidate) head.appendChild(el('span', '公式未確認', 'evc-tag candidate'));
         head.appendChild(el('strong', x.name)); li.appendChild(head);
         // 対象ランクは下位→上位（D1〜S6）で出す（掲載ランクの書き方とそろえる）
-        const ranks = x.rankRange ? '掲載ランク ' + x.rankRange : x.ranks.length ? '対象 ' + (x.ranks.length > 6 ? x.ranks[x.ranks.length - 1] + '〜' + x.ranks[0] : x.ranks.slice().reverse().join('・')) : '対象ランクの記載なし';
+        const ranks = x.rankRange ? '掲載ランク ' + x.rankRange : x.ranks.length ? '対象 ' + eventRankText(x.ranks) : '対象ランクの記載なし';
         const span = eventSpan(x, cell.date);
         li.appendChild(el('p', [EVENT_TYPE_LABELS[x.type] || '', span ? '期間 ' + span : '', ranks].filter(Boolean).join(' ／ '), 'evc-meta'));
         if (x.url) { const a = el('a', isOfficialURL(x.url) ? '公式の告知を開く ↗' : '掲載元を開く ↗', 'evc-link'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.appendChild(a); }
