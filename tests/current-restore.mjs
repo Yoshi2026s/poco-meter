@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pageEngine } from './calculator-harness.mjs';
+import { pageEngine, engine, plain } from './calculator-harness.mjs';
 
 // スマホで開くたびに現在値を0から始める仕様は変えず、同じ締めまでの前回入力を「前回値に戻す」で戻せること。
 // DOMの代用品での検証で、実機の表示確認ではない。画面の時計は 2026-10-03 21:00 JST から始まる。
@@ -57,4 +57,18 @@ test('R06 案内は10秒で消え、その後も「戻す」で前回入力に�
   p.element('miniUndoCurrent').onclick();
   assert.equal(p.element('currentMini').value, '160,000');
   assert.equal(JSON.parse(p.stored.get(KEY)).current, '160000');
+});
+test('R07 起動時に適用する既定の締め時間で同じ区切りかを判定し、日付が違えば日付も出す', () => {
+  // 前回は24時締めで 10/2 23:00 に入力。既定（22時締め）では今（10/3 21:00）と同じ区切りなので戻せる。
+  const p = pageEngine({ ...saved(at - 22 * 3600e3), deadline: '00:00' }, phone);
+  assert.equal(JSON.parse(p.stored.get(KEY)).deadline, '22:00');
+  assert.match(p.element('miniActionMsg').textContent, /^前回 160,000 pt（10\/2 23:00入力）/);
+});
+test('R08 既定の締め時間では前の区切りになる値は戻す候補にしない', () => {
+  // 前回は22時締めで 10/2 23:00 に入力。既定が24時締めなら今（10/3 21:00）とは別の区切り。
+  const goalDefaults = { ...plain(engine().standardGoalDefaults()), deadline: '00:00' };
+  const p = pageEngine({ ...saved(at - 22 * 3600e3), goalDefaultsVersion: 4, goalDefaults }, phone);
+  assert.equal(JSON.parse(p.stored.get(KEY)).deadline, '00:00');
+  assert.equal(p.element('miniActionMsg').textContent, '');
+  assert.equal(p.element('miniUndoCurrent').disabled, true);
 });

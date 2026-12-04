@@ -2865,11 +2865,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   var phoneDefaultsOnOpen=!!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches);
   // 常時表示モードのまま再読み込みされたとき（スマホがタブを読み込み直したときなど）は、
   // 同じ締め時間の区切りで保存した現メーターを残す。それ以外のスマホでの起動は従来どおり0から始める。
+  // 起動時に既定値を適用する場合は、適用後の締め時間で「同じ区切りか」を判定する（保存時の締め時間ではない）。
+  var openDeadline=(state.goalDefaults.applyOnLoad||phoneDefaultsOnOpen)?state.goalDefaults.deadline:state.deadline;
   var keepAlwaysOnCurrent=false;
-  try{keepAlwaysOnCurrent=phoneDefaultsOnOpen&&location.hash==='#always-on'&&Number(state.currentSavedAt)>0&&Number(state.currentSavedAt)<=Date.now()&&meterWindow(Number(state.currentSavedAt)).end===meterWindow(Date.now()).end;}catch(e){keepAlwaysOnCurrent=false;}
+  try{keepAlwaysOnCurrent=phoneDefaultsOnOpen&&location.hash==='#always-on'&&Number(state.currentSavedAt)>0&&Number(state.currentSavedAt)<=Date.now()&&meterWindow(Number(state.currentSavedAt),openDeadline).end===meterWindow(Date.now(),openDeadline).end;}catch(e){keepAlwaysOnCurrent=false;}
   // スマホで0から始める前に、同じ締めまでの前回入力を別キーに残し、「前回値に戻す」で1タップで戻せるようにする（保存形式は変えない）。
   var CURRENT_RESTORE_KEY='pococha-meter-current-restore-v1',openCurrentRestore=null;
-  function sameMeterPeriod(ms){return Number.isFinite(ms)&&ms>0&&ms<=Date.now()&&meterWindow(ms).end===meterWindow(Date.now()).end;}
+  function sameMeterPeriod(ms){return Number.isFinite(ms)&&ms>0&&ms<=Date.now()&&meterWindow(ms,openDeadline).end===meterWindow(Date.now(),openDeadline).end;}
   if(phoneDefaultsOnOpen&&!keepAlwaysOnCurrent){try{
     var lastCurrent=parseNum(state.current),lastSavedAt=Number(state.currentSavedAt);
     if(lastCurrent>0&&sameMeterPeriod(lastSavedAt)){openCurrentRestore={value:String(lastCurrent),savedAt:lastSavedAt};localStorage.setItem(CURRENT_RESTORE_KEY,JSON.stringify({version:1,value:openCurrentRestore.value,savedAt:lastSavedAt}));}
@@ -3174,7 +3176,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   // JST helpers
   function jstNow(ms){var d=new Date((ms===undefined?currentTimeMs():ms)+9*3600e3);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:d.getUTCDay(),mins:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60+d.getUTCMilliseconds()/60000};}
   function toMins(t){if(typeof t!=='string'||!/^\d{2}:\d{2}$/.test(t))return null;var p=t.split(':').map(Number);return p[0]<24&&p[1]<60?p[0]*60+p[1]:null;}
-  function meterWindow(ms){var now=jstNow(ms),dl=toMins(state.deadline);if(dl===null)dl=22*60;var end=Date.UTC(now.y,now.m-1,now.d)+dl*60000-9*3600e3;if(end<=ms)end+=864e5;return {end:end,start:end-864e5,left:(end-ms)/60000};}
+  function meterWindow(ms,deadline){var now=jstNow(ms),dl=toMins(deadline===undefined?state.deadline:deadline);if(dl===null)dl=22*60;var end=Date.UTC(now.y,now.m-1,now.d)+dl*60000-9*3600e3;if(end<=ms)end+=864e5;return {end:end,start:end-864e5,left:(end-ms)/60000};}
   function hm(mins){if(mins>0&&mins<1)return Math.ceil(mins*60)+'秒';mins=Math.max(0,Math.floor(mins));var h=Math.floor(mins/60),m=mins%60;return h>0?h+'時間'+m+'分':m+'分';}
   function countdownTime(ms,fractional){var scale=fractional?10:1,ticks=Number.isFinite(ms)?Math.max(0,Math.ceil(ms/(1000/scale))):0,seconds=Math.floor(ticks/scale);return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+(fractional?'.'+ticks%10:'');}
   function countdownDescription(ms,fractional){var parts=countdownTime(ms,fractional).split(':');return '残り'+Number(parts[0])+'時間'+Number(parts[1])+'分'+Number(parts[2])+'秒。'+clockBasis().description;}
@@ -4385,7 +4387,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if(openCurrentRestore&&parseNum(state.current)===0){
     currentUndo={value:openCurrentRestore.value,savedAt:openCurrentRestore.savedAt};renderCurrentUndo();
     (function(){var msg=$('miniActionMsg'),t=jstNow(openCurrentRestore.savedAt),mins=Math.floor(t.mins),pad=function(n){return String(n).padStart(2,'0');},value=fmt(parseNum(openCurrentRestore.value));
-      msg.className='mini-action-msg';msg.textContent='前回 '+value+' pt（'+pad(Math.floor(mins/60))+':'+pad(mins%60)+'入力）';
+      msg.className='mini-action-msg';var today=jstNow(),day=t.y!==today.y||t.m!==today.m||t.d!==today.d?t.m+'/'+t.d+' ':'';msg.textContent='前回 '+value+' pt（'+day+pad(Math.floor(mins/60))+':'+pad(mins%60)+'入力）';
       if(typeof document.createElement==='function'){var b=document.createElement('button');b.type='button';b.className='msg-undo';b.id='restoreLastCurrent';b.textContent='前回値に戻す';b.setAttribute('aria-label','現在値を前回の入力 '+value+' ptに戻す');
         b.onclick=function(){var undone=undoCurrent();showMiniAction(undone===false?'戻す操作はありません。':'前回の入力に戻しました。');};msg.appendChild(b);}
       clearTimeout(miniActionTimer);miniActionTimer=setTimeout(function(){msg.textContent='';msg.className='mini-action-msg';},10000);})();
