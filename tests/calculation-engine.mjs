@@ -350,3 +350,24 @@ test('analysis CSV has aligned columns, exact statistic fractions and re-importa
     assert.deepEqual(plain(imports[index].vals), [values[index], values[index], values[index]]);
   }
 });
+
+test('border range and averages share E display rows and skip invalid saved rows', () => {
+  const e = engine();
+  e.localStorage = { getItem: () => null };
+  e.eTargetCache = null;
+  e.state.deadline = '00:00';
+  e.state.log24 = {
+    '2026-09-05': { E: [300, 2000, 5000] },
+    '2026-09-06': { E: [0, 2000, 5000] },
+  };
+  const avg = e.avgFor('E', null);
+  const range = e.rangeFor('E', 0, null);
+  assert.ok(avg.n > 1, 'E display seeds are part of the all-period average');
+  assert.equal(range.n, avg.n, 'Max/min day count matches the all-period average');
+  assert.ok(range.min < 300 && range.minD !== '2026-09-05', 'Lower E display seeds can be the minimum');
+  assert.notEqual(range.minD, '2026-09-06', 'A zero/invalid row is never the minimum');
+  e.state.deadline = '22:00';
+  e.state.log = { '2026-09-05': { S2: [100, 200, 300] }, '2026-09-06': { S2: [5, null, 300] } };
+  assert.deepEqual(plain(e.avgFor('S2', null)), { v: [100, 200, 300], n: 1 });
+  assert.equal(e.rangeFor('S2', 0, null).min, 100, 'Invalid rows never become the minimum');
+});
