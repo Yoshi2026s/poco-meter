@@ -82,6 +82,18 @@ test('index and article parsing find the monthly article and its three images', 
   assert.equal(tableImages(articleHTML, '13'), null);
 });
 
+test('an article title with an impossible month is not listed', () => {
+  assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/901">【2026年13月】Pococha全ランクボーダー早見表《22時締め》</a>`), []);
+});
+
+test('an oversized table image without Content-Length is stopped while streaming', async () => {
+  let pulled = 0;
+  const huge = () => new Response(new ReadableStream({pull(c) { pulled++; c.enqueue(new Uint8Array(1 << 20)); if (pulled > 50) c.close(); }}), {headers: {'Content-Type': 'image/png'}});
+  const net = site({[IMG('D1-C3')]: huge});
+  await assert.rejects(collectFromTables({fetch: net.fetch, now: NOW, data: baseData(), indexHTML, lookbackDays: 40}), e => e.code === 'response-too-large');
+  assert.ok(pulled < 20, 'reading stops soon after the 8 MB limit');
+});
+
 test('collectFromTables fills missing days, records a blank day of a finished month, and only touches ONECARAT', async () => {
   const net = site();
   const t = await collectFromTables({fetch: net.fetch, now: NOW, data: baseData(), indexHTML, lookbackDays: 40});
