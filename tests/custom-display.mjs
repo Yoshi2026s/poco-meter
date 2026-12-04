@@ -125,7 +125,7 @@ test('Shared popup keeps native option values and dispatches the real input then
 });
 test('Other visible selection menus keep the color-controlled window and close button',()=>{
  const {p}=setup();for(const s of p.nodes.filter(n=>n.tagName==='SELECT'&&!NATIVE_LIST_IDS.includes(n.id)&&!n.closest('#dailyViewer')&&!n.closest('#miniGoalMenu')&&!n.hasAttribute('hidden')&&n.getAttribute('aria-hidden')!=='true'&&!n.disabled)){
-  const list=open(p,s.id),close=node(p,'selectWindow').children[0].children[1];assert.equal(list.children.length,s.options.length,s.id);
+  const list=open(p,s.id),close=node(p,'selectWindow').children[0].children[1];assert.equal(list.children.length,s.options.filter(o=>!o.hidden).length,s.id);
   assert.equal(close.hidden,false,s.id);
   assert.equal(close.hasAttribute('hidden'),close.hidden);dismiss(p);assert.equal(p.document.activeElement,s);
  }

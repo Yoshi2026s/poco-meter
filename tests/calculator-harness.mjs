@@ -137,7 +137,11 @@ function pageEngine(settings, capabilities = {}) {
     let inner = '';
     const element = {
       id, nodeType: 1, tagName: tagName.toUpperCase(), value: '', textContent: '',
-      className: '', dataset: {}, style: {setProperty(name,value){this[name]=String(value);}}, childNodes: [], hidden: false,
+      className: '', dataset: {}, style: {setProperty(name,value){this[name]=String(value);}}, childNodes: [],
+      // ブラウザーと同じく hidden・disabled・readOnly は属性と連動させる（片方だけ変わって表示判定が食い違わないように）
+      get hidden() { return attributes.has('hidden'); }, set hidden(value) { if (value) attributes.set('hidden', ''); else attributes.delete('hidden'); },
+      get disabled() { return attributes.has('disabled'); }, set disabled(value) { if (value) attributes.set('disabled', ''); else attributes.delete('disabled'); },
+      get readOnly() { return attributes.has('readonly'); }, set readOnly(value) { if (value) attributes.set('readonly', ''); else attributes.delete('readonly'); },
       parentNode: null, selectionStart: null, selectionEnd: null,
       get children() { return this.childNodes.filter(child => child.nodeType === 1); },
       get firstChild() { return this.childNodes[0] ?? null; },
@@ -198,6 +202,8 @@ function pageEngine(settings, capabilities = {}) {
       if (attribute[1].startsWith('data-')) element.dataset[attribute[1].slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = attribute[2];
     }
     if(tag.toLowerCase()==='option'&&/(?:^|\s)selected(?:\s|=|$)/.test(attrs))element.setAttribute('selected','');
+    // 値なしの真偽属性（hidden・disabled・readonly・inert など）も反映する。読み飛ばすと初期状態で隠れている欄を表示中と誤って扱う。
+    for (const bare of attrs.replace(/([\w-]+)="[^"]*"/g, '').replace(/\/\s*$/, '').match(/[\w-]+/g) ?? []) element.setAttribute(bare, '');
     if (stack.length) stack.at(-1).appendChild(element);
     if (id) elements.set(id, element);
     if (!voidTags.has(tag.toLowerCase()) && !attrs.trimEnd().endsWith('/')) stack.push(element);
