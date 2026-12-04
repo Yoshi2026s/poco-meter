@@ -9,7 +9,8 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tools="${POCOCHA_TEST_TOOLS:-${TMPDIR:-/tmp}/poco-meter-test-tools}"
-out="${1:-${TMPDIR:-/tmp}/poco-meter-test-out}"
+# 既定の出力先は作業フォルダーごとに分ける（複数のworktreeで同時に実行すると比較基準 before.html などが混ざるため）
+out="${1:-${TMPDIR:-/tmp}/poco-meter-test-out-$(pwd -P | cksum | cut -d' ' -f1)}"
 if [[ ! -d "$tools/node_modules/vite" || ! -d "$tools/node_modules/@fontsource/noto-sans-jp" ]]; then
   npm install --prefix "$tools" --no-save --no-audit --no-fund \
     acorn@8.15.0 vite@8.0.16 @fontsource/noto-sans-jp@5.2.9 >/dev/null || exit 1
@@ -19,6 +20,9 @@ sep=$(node -p 'require("path").delimiter')
 if [[ $sep == ";" ]] && command -v cygpath >/dev/null 2>&1; then tools_native=$(cygpath -w "$tools"); else tools_native=$tools; fi
 export NODE_PATH="$tools_native/node_modules${NODE_PATH:+$sep$NODE_PATH}"
 mkdir -p "$out"
+# mobile-usability-10000 が書き換える結果ファイル（所要時間など）は、POCOCHA_KEEP_RESULTS=1 でなければ元に戻す（途中で中断したときも）
+restore_results() { [[ "${POCOCHA_KEEP_RESULTS:-}" == 1 ]] || git checkout -q -- docs/mobile-usability-10000-result.json 2>/dev/null; }
+trap 'restore_results; exit 130' INT TERM
 failed=0
 # 出力は合否だけ。失敗したテストはログ末尾を表示する（全文は $out/logs/）。
 mkdir -p "$out/logs"
@@ -38,7 +42,6 @@ if node -e "require.resolve('playwright')" 2>/dev/null; then
 else
   echo "NG: playwright が見つかりません（NODE_PATH に playwright を含む node_modules を指定）"; failed=1
 fi
-# mobile-usability-10000 が書き換える結果ファイル（所要時間など）は、POCOCHA_KEEP_RESULTS=1 でなければ元に戻す
-[[ "${POCOCHA_KEEP_RESULTS:-}" == 1 ]] || git checkout -q -- docs/mobile-usability-10000-result.json 2>/dev/null
+restore_results
 [[ $failed == 0 ]] && echo "全テスト合格" || echo "不合格あり（ログ：$out/logs）"
 exit $failed
