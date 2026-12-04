@@ -10,3 +10,10 @@ test('Invalid months and dates produce no invented matches and leave records unc
 test('Comma-separated values copied from the screen match the stored value',()=>{const idx=createHistoryIndex([{date:'2026-03-03',rank:'A1',close:'13',values:[12345,23456,1234567],origin:'manual'},...rows]);
  for(const query of ['12,345','１２，３４５','12,345pt','1,234,567 A1','23456'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-03-03'],query);
  for(const query of [',','12,345,9'])assert.deepEqual(filterHistory(idx,{query}).rows,[],query);});
+test('Year-less dates match the same month and day in any year',()=>{const idx=createHistoryIndex([{date:'2025-12-03',rank:'S2',close:'22',values:[10,20,30],origin:'manual'},...rows]);
+ for(const query of ['12/3','12月3日','１２／３','12/03 S2'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-12-03','2025-12-03'],query);
+ for(const query of ['13/3','12/32','0/3'])assert.equal(normalizeHistoryQuery(query),query,query);
+ assert.deepEqual(filterHistory(idx,{query:'1/3'}).rows.map(r=>r.date),['2026-01-03']);});
+test('K values copied from the screen match the rounded value',()=>{const idx=createHistoryIndex([{date:'2026-03-03',rank:'A1',close:'13',values:[12345,23500,1234567],origin:'manual'},...rows]);
+ for(const query of ['12K','12k','24K','1,235K','１，２３５Ｋ','1235K A1'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-03-03'],query);
+ for(const query of ['13K','1,234K'])assert.deepEqual(filterHistory(idx,{query}).rows,[],query);});
