@@ -121,6 +121,12 @@ assert.equal(titleNameOf('「ヒーロー戦隊」アイテム登場!'), 'ヒー
   assert.ok(!hoursPost.periods.some(p => p.endTime === '3:00'), '「21時から3時間」を21:00〜3:00と読まない');
   assert.equal(snsEvent('3時間限定ランキング\n本日21時〜24時', {posted: '2026-12-04'}).title, 'ランキング', '名前に「間」を残さない');
   assert.deepEqual(findPeriods('開催期間：2月30日〜3月2日\n開催期間：2月3日〜3月0日\n開催期間：4月3日〜0月2日', '2026-02-01T00:00:00Z'), [], '暦に無い日は期間にしない');
+  const span = text => findPeriods(text, '2026-10-01').map(p => [p.start, p.startTime, p.end, p.endTime]);
+  assert.deepEqual(span('開催期間：2026/10/9(金)12:00〜2026/10/13(火)23:59'), [['2026-10-09', '12:00', '2026-10-13', '23:59']], '年付きのスラッシュ日付も読む');
+  assert.deepEqual(span('開催期間：2026/12/28〜2027/1/3'), [['2026-12-28', null, '2027-01-03', null]]);
+  assert.deepEqual(span('開催期間：2026年10月9日(金)〜13日(火) 23:59'), [['2026-10-09', null, '2026-10-13', '23:59']], '終わりが日だけの期間も読む');
+  assert.deepEqual(span('開催期間：10月30日〜2日'), [['2026-10-30', null, '2026-11-02', null]], '日が戻るときは翌月');
+  assert.deepEqual(span('開催期間：2月27日〜30日'), [], '暦に無い終わりの日は期間にしない');
   const post = '＼本日開催／\n夜の部ランキングイベント🌙\n本日21時〜24時の3時間限定！\n対象：S1〜S6ランク\n#ポコチャ\nhttps://x.com/pococha_jp/status/123';
   const ev = snsEvent(post, {posted: '2026-11-14', url: 'https://x.com/pococha_jp/status/123'});
   assert.equal(ev.title, '夜の部ランキングイベント', '飾りの行・ハッシュタグ・URLは名前にしない');
