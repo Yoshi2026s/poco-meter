@@ -170,7 +170,9 @@ function assertClean(html, name) {
   for (const banned of ['freefreelife2000', 'pococha-comment', "fetch('/api/", 'pococha-public-access-tracker']) {
     if (html.includes(banned)) throw new Error('Pages build: ' + name + ' still contains ' + banned);
   }
-  const declared = html.match(/script-src\s+([^;"]+);/)?.[1] ?? '';
+  // CSP の meta の script-src（最後の指令で末尾に ; が無くてもよい）を語単位で照合する。
+  const policy = html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i)?.[1] ?? '';
+  const declared = (policy.match(/(?:^|;)\s*script-src\s+([^;]+)/i)?.[1] ?? '').trim().split(/\s+/);
   for (const hash of scriptSources(html).split(' ').filter(Boolean)) {
     if (!declared.includes(hash)) throw new Error('Pages build: ' + name + ' CSP misses a script hash');
   }
