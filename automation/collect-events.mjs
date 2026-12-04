@@ -151,7 +151,9 @@ async function listArticles(source, {since, backfill}) {
 
 export async function collect({file, since, backfill, delay, only = null, log = console.error}) {
   let store = {schema: 'poco-events-v1', note: '', sources: [], events: [], skipped: []};
-  try { store = JSON.parse(await readFile(file, 'utf8')); } catch {}
+  // 記録が無いときだけ空から始める。読めない・壊れた記録を空の一覧で上書きすると、取得済みのイベントが消えるため止める。
+  try { store = JSON.parse(await readFile(file, 'utf8')); } catch (e) { if (e?.code !== 'ENOENT') throw new Error(`${file} を読めないため、上書きせずに止めます（${e.message}）`); }
+  if (!Array.isArray(store?.events)) throw new Error(`${file} にイベントの一覧（events）が無いため、上書きせずに止めます`);
   const byId = new Map(store.events.map(e => [e.url, e]));
   const report = {fetched: 0, added: 0, updated: 0, blocked: null, errors: []};
   for (const source of SOURCES) {

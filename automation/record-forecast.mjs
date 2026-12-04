@@ -49,7 +49,9 @@ export function summarize(entries, todayISO) {
 
 export function recordForecasts({borders, events, factors, backtest, html, log, now = Date.now()}) {
   const meterForecast = loadMeterForecast(html);
-  const out = log && log.schema === LOG_SCHEMA ? structuredClone(log) : {schema: LOG_SCHEMA, entries: {}};
+  // 形式の違う記録（壊れた・別の版の記録）を空の記録で上書きすると、これまでの予想と答え合わせが消えるため止める。
+  if (log != null && (log.schema !== LOG_SCHEMA || !log.entries || typeof log.entries !== 'object')) throw new Error(`予想の記録の形式が ${LOG_SCHEMA} ではないため、上書きせずに止めます`);
+  const out = log ? structuredClone(log) : {schema: LOG_SCHEMA, entries: {}};
   const today = iso(now + 9 * 3600e3), tomorrow = iso(Date.parse(today) + DAY);
   const logs = {};
   for (const rec of borders.records) (logs[rec.close] ||= {})[rec.date] = rec.ranks;
@@ -94,9 +96,11 @@ export function recordForecasts({borders, events, factors, backtest, html, log, 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const file = arg('file', 'data/forecast-log.json');
   const json = path => readFile(path, 'utf8').then(JSON.parse);
+  // 記録が無いときだけ新しく作る。読めない・壊れた記録は空で上書きせずに止める（これまでの答え合わせを消さないため）。
+  const missing = e => { if (e?.code === 'ENOENT') return null; throw e; };
   const [borders, events, factors, backtest, html, log] = await Promise.all([
     json('data/borders.json'), json('data/events.json').catch(() => null), json('data/meter-factors.json'),
-    json('data/forecast-backtest.json').catch(() => null), readFile('calculator/index.html', 'utf8'), json(file).catch(() => null),
+    json('data/forecast-backtest.json').catch(() => null), readFile('calculator/index.html', 'utf8'), json(file).catch(missing),
   ]);
   const nowArg = arg('now', null);
   const result = recordForecasts({borders, events, factors, backtest, html, log, now: nowArg ? Date.parse(nowArg) : Date.now()});
