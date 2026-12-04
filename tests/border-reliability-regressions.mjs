@@ -49,3 +49,18 @@ test('Malformed stored confirmation metadata cannot become a successful API stat
   assert.doesNotMatch(p.element('borderSyncStatus').textContent,/確認 bad/);
   assert.equal(saved(p).target,'1000');
 });
+test('A not-yet-rewritten data file (older serverDate) is not reported as a wrong device date',async()=>{
+  const b=body();b.serverDate='2026-10-02';b.records[0].date='2026-10-01';
+  const p=pageEngine(config(),{navigator:{onLine:true},fetch:bordersOnly(async()=>response(b))});await flush();
+  assert.deepEqual(saved(p).log['2026-10-01'].S2,[100,200,300]);
+  assert.match(p.element('borderSyncStatus').textContent,/掲載済みデータを確認/);
+  assert.doesNotMatch(p.element('borderSyncStatus').textContent,/端末の日付を確認/);
+});
+test('An empty last_success written before any successful fetch is accepted as absent',async()=>{
+  const b=body();b.sync={status:'unavailable',last_attempt:'2026-10-03T12:00:00Z',last_success:'',message:''};
+  const p=pageEngine(config(),{navigator:{onLine:true},fetch:bordersOnly(async()=>response(b))});await flush();
+  assert.deepEqual(saved(p).log['2026-10-02'].S2,[100,200,300]);
+  assert.equal(saved(p).borderSync.last_success,undefined);
+  assert.match(p.element('borderSyncStatus').textContent,/取得不可・前回値を保持/);
+  assert.doesNotMatch(p.element('borderSyncStatus').textContent,/取得・検証失敗/);
+});
