@@ -34,6 +34,8 @@ export function articleMeta(html) {
 }
 
 const z = n => String(n).padStart(2, '0');
+// 暦に有る日か（YYYY-MM-DD を日付にして同じ文字に戻るか）
+const realDay = iso => { const t = Date.parse(iso + 'T00:00:00Z'); return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso; };
 const toFull = (s) => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').replace(/／/g, '/');
 
 // 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」などを拾う。
@@ -50,14 +52,14 @@ export function findPeriods(text, publishedISO) {
   lines.forEach((line, li) => {
     for (const m of line.matchAll(re)) {
       const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly] = m;
-      if (+mo1 > 12 || +d1 > 31 || +mo1 < 1 || +d1 < 1) continue;
       const ys = yearOf(y1, mo1);
       const start = `${ys}-${z(mo1)}-${z(d1)}`;
+      if (!realDay(start)) continue; // 2月30日・0月・0日など暦に無い日は期間にしない
       let end = null, endTime = null;
       if (mo2) {
-        if (+mo2 > 12 || +d2 > 31) continue;
         let ye = y2 ? +y2 : ys; if (!y2 && +mo2 < +mo1) ye = ys + 1;
         end = `${ye}-${z(mo2)}-${z(d2)}`; endTime = h2 || null;
+        if (!realDay(end)) continue;
       } else if (hOnly) { end = start; endTime = hOnly; }
       if (!h1 && !mo2 && hOnly) continue; // 「10:00〜12:00」だけの行は日付範囲ではない
       if (end && (end < start || (Date.parse(end) - Date.parse(start)) / 864e5 > 120)) continue;
@@ -229,17 +231,17 @@ const SNS_DECOR = /^(?:【[^】]{0,8}】)?\s*(?:本日|今日|今夜|明日|ま�
 function snsName(line) {
   return cleanLabel(toFull(String(line || ''))
     .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6]\s*[〜~～\-–ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
-    .replace(/(?:\d{4}年)?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?:\d{1,2}分|半)?)/g, ' ')
+    .replace(/(?:\d{4}年)?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
     .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–]/g, ' ')
     .replace(/(?:を|が)?(?:開催|スタート|開始|開幕)(?:決定|します|中)?[!！]*/g, ' ').replace(/[!！。、]+/g, ' ')).replace(/^の\s*/, '').trim();
 }
 export const SNS_SOURCE = {id: 'pococha-official-sns', kind: 'official'};
-// 投稿文の相対的な日付（本日・今日・今夜・明日・明後日）を投稿日からの月/日に、「12時」「21時30分」「21時半」を「12:00」形式に、「12:00スタート」を「12:00より開始」にする。
+// 投稿文の相対的な日付（本日・今日・今夜・明日・明後日）を投稿日からの月/日に、「12時」「21時30分」「21時半」を「12:00」形式に（「3時間」は時刻にしない）、「12:00スタート」を「12:00より開始」にする。
 export function snsText(text, postedISO) {
   const base = Date.parse(String(postedISO || '').slice(0, 10) + 'T00:00:00Z');
   const md = n => { if (!Number.isFinite(base)) return ''; const d = new Date(base + n * 864e5); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日 `; };
   return toFull(String(text || ''))
-    .replace(/(\d{1,2})時(?:(\d{1,2})分|(半))?/g, (m, h, mi, half) => `${h}:${half ? '30' : z(mi || 0)}`)
+    .replace(/(\d{1,2})時(?!間)(?:(\d{1,2})分|(半))?/g, (m, h, mi, half) => `${h}:${half ? '30' : z(mi || 0)}`)
     .replace(/明後日/g, () => md(2)).replace(/明日/g, () => md(1)).replace(/本日|今日|今夜|今晩/g, () => md(0))
     .replace(/(\d{1,2}:\d{2})\s*から\s*(\d{1,2}:\d{2})\s*(?:まで)?/g, '$1〜$2')
     .replace(/(\d{1,2}:\d{2})\s*(?:から|～|〜|~)?\s*(?:スタート|開始|開幕)/g, '$1より開始')
