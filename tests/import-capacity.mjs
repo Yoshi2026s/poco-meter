@@ -112,3 +112,24 @@ test('F09 existing JSON backup merge limits still reject growth without installi
   assert.equal(JSON.stringify(e.state), before);
   assert.deepEqual(calls, {save: 0, update: 0, discard: 0});
 });
+
+test('import accepts 0時 spellings for 24時締め and names the invalid CSV field', () => {
+  const e = engine(); permitRefresh(e);
+  for (const close of ['0', '0時', '0時締め', '0:00', '00:00', '24:00', '24時締め']) {
+    assert.equal(plain(e.parseImports(`2026-11-01,S1,100,200,300,${close}`, '2026-11-02'))[0].close, '24', close);
+  }
+  assert.equal(plain(e.parseImports('2026-11-01,S1,100,200,300,13:00', '2026-11-02'))[0].close, '13');
+  assert.throws(() => e.parseImports('2026-11-01,S1,100,200,300,21', '2026-11-02'), /CSV 1行目の締め時間/);
+  assert.throws(() => e.parseImports('date,rank,zero,plus1,plus2,close\n2026-11-01,S1,300,200,100,22', '2026-11-02'), /CSV 2行目の数値/);
+  assert.throws(() => e.parseImports('2026-11-01,X1,100,200,300,22', '2026-11-02'), /CSV 1行目のランクを/);
+});
+
+test('pasted borders accept a pt unit written directly after each value', () => {
+  const e = engine(); permitRefresh(e);
+  const spaced = plain(e.parseImports('B1 ±0 114,134 pt +1 216,341 pt +2 342,210 pt', '2026-11-02'));
+  const attached = plain(e.parseImports('【B1】\n［±0］114,134pt　［+1］216,341PT　［+2］342,210pt', '2026-11-02'));
+  assert.deepEqual(attached, spaced);
+  assert.deepEqual(attached[0].vals, [114134, 216341, 342210]);
+  assert.throws(() => e.parseImports('B1 100pts 200 300', '2026-11-02'));
+  assert.throws(() => e.parseImports('B1 100pt200 300 400', '2026-11-02'));
+});
