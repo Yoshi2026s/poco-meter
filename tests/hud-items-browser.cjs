@@ -64,7 +64,7 @@ async function checkOverview(page, width, height, checkViewport) {
 }
 
 // 2026-11: the simple menu is the main screen; the remaining-items estimate is always shown inside it.
-(async()=>{const browser=await chromium.launch({executablePath:process.env.POCOCHA_CHROMIUM||undefined,args:['--no-sandbox']});try{for(const [width,height] of [[320,568],[360,640],[390,844],[600,900],[700,844],[568,320],[844,390],[1024,850]]){const mobile=width<=700||height<=500;const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',bypassCSP:true,isMobile:mobile,hasTouch:mobile});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-10-04T16:13:40Z'));await page.goto('file://'+path.resolve(__dirname,'../calculator/index.html'));
+(async()=>{const browser=await chromium.launch({executablePath:process.env.POCOCHA_CHROMIUM||undefined,args:['--no-sandbox']});try{for(const [width,height] of [[320,568],[360,640],[375,667],[390,844],[600,900],[700,844],[568,320],[844,390],[1024,850]]){const mobile=width<=700||height<=500;const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',bypassCSP:true,isMobile:mobile,hasTouch:mobile});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-10-04T16:13:40Z'));await page.goto('file://'+path.resolve(__dirname,'../calculator/index.html'));
 assert.equal(await page.locator('#itemsWindow').isVisible(),true,'items visible at start');assert.equal(await page.locator('#itemsWindowRow .coin-card').count(),5);
 await checkOverview(page,width,height,mobile);
 // 2026-12-04: the version text must not slide under the header buttons (landscape low screens), the quick-add labels must stay inside their buttons,
@@ -91,9 +91,11 @@ const fit = await page.evaluate(() => {
   const label = [...document.querySelectorAll('#miniGoalMenu .goal-field label')].filter(l => l.scrollWidth > l.clientWidth + 1).map(l => l.textContent);
   const target = document.getElementById('targetMini'), ts = getComputedStyle(target);
   const room = target.clientHeight - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) >= parseFloat(ts.fontSize) - 1;
-  return {under, spill, cut, label, room};
+  // 2026-12-05: the 既定値・クリア・戻す buttons beside the labels must stay tappable (26px tall at 360-379px, "戻す" 27px wide at 320px).
+  const small = [...document.querySelectorAll(".mini-label-actions .mini-action")].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).filter(b => b.height < 28 || b.width < 30).length;
+  return {under, spill, cut, label, room, small};
 });
-assert.deepEqual(fit, {under:[], spill:[], cut:[], label:[], room:true}, `${width}×${height}: header, quick-add and goal conditions fit`);
+assert.deepEqual(fit, {under:[], spill:[], cut:[], label:[], room:true, small:0}, `${width}×${height}: header, quick-add and goal conditions fit`);
 if (width <= 359 || (width >= 560 && height <= 350 && mobile)) {
   const arrow = await page.locator('#miniPeriod').evaluate(select => {
     const style = getComputedStyle(select);
