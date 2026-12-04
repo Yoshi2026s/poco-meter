@@ -17,3 +17,8 @@ test('Year-less dates match the same month and day in any year',()=>{const idx=c
 test('K values copied from the screen match the rounded value',()=>{const idx=createHistoryIndex([{date:'2026-03-03',rank:'A1',close:'13',values:[12345,23500,1234567],origin:'manual'},...rows]);
  for(const query of ['12K','12k','24K','1,235K','１，２３５Ｋ','1235K A1'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-03-03'],query);
  for(const query of ['13K','1,234K'])assert.deepEqual(filterHistory(idx,{query}).rows,[],query);});
+test('Dot-separated dates and a detached pt unit copied from a card still match',()=>{const idx=createHistoryIndex([{date:'2026-03-03',rank:'A1',close:'13',values:[12345,23456,1234567],origin:'manual'},...rows]);
+ assert.equal(normalizeHistoryQuery('2026.1.3'),'2026-01-03');assert.equal(normalizeHistoryQuery('2026.10'),'2026-10');
+ assert.deepEqual(filterHistory(idx,{query:'2026.1.3'}).rows.map(r=>r.date),['2026-01-03']);assert.deepEqual(filterHistory(idx,{query:'2026.10 S2'}).rows.map(r=>r.date),['2026-10-03']);
+ for(const query of ['12,345 pt','12,345 ｐｔ','A1 1,234,567 PT'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-03-03'],query);
+ assert.deepEqual(filterHistory(idx,{query:'99,999 pt'}).rows,[]);});
