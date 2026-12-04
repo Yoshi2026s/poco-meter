@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mkdtemp, rm, readFile} from 'node:fs/promises';
+import {mkdtemp, rm, readFile, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
@@ -117,4 +117,18 @@ test('get：note.com/cd/sessions はリダイレクトの経由先としてだ�
     await assert.rejects(get('https://report.pococha.com/n/body'), /経由先から本文が返った/);
     await assert.rejects(get(hop), /許可外の取得先/); // 最初の取得先としては使わない
   } finally { m.restore(); }
+});
+
+test('collect：読めない・壊れた events.json は空の一覧で上書きせずに止める（取得済みのイベントを消さない）', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'collect-broken-'));
+  const m = mockFetch({});
+  try {
+    for (const body of ['{"schema":"poco-events-v1","events":[', '{"schema":"poco-events-v1"}']) {
+      const file = join(dir, 'events.json');
+      await writeFile(file, body);
+      await assert.rejects(collect({file, since: '2024-12-01', backfill: false, delay: 0, only: 'pococha-official-note', log: () => {}}), /上書きせずに止めます/);
+      assert.equal(await readFile(file, 'utf8'), body);
+    }
+    assert.deepEqual(m.calls, []);
+  } finally { m.restore(); await rm(dir, {recursive: true, force: true}); }
 });
