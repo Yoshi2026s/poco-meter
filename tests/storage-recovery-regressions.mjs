@@ -52,3 +52,22 @@ test('A save that succeeds after a failed save replaces the failure notice with 
   assert.equal(p.element('storageStatus').hidden,false);
   assert.match(p.element('storageStatus').textContent,/有効な記録/,'Stale save-failure notice must not remain after saving succeeds');
 });
+
+test('An empty stored value is not mistaken for a change made in another screen',()=>{
+  const map=new Map([[KEY,'']]);
+  const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+  const p=pageEngine(undefined,{navigator:{onLine:false},localStorage:storage});
+  p.element('currentTop').value='700';p.element('currentTop').dispatchEvent(new Event('input'));p.dispatchWindow('pagehide');
+  assert.equal(plain(e.unpackStoredState(JSON.parse(map.get(KEY)))).current,'700');
+  assert.doesNotMatch(p.element('storageStatus').textContent,/別の画面/);
+});
+
+test('When the recovery copy cannot be kept, the load warning asks to export it before closing',()=>{
+  const s=original();s.provenancePacked.pool=[];
+  const map=new Map([[KEY,JSON.stringify(s)]]);
+  const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>{if(k===KEY+'-recovery')throw new Error('QuotaExceededError');map.set(k,v);},removeItem:k=>map.delete(k)};
+  const p=pageEngine(undefined,{navigator:{onLine:false},localStorage:storage});
+  assert.equal(map.has(KEY+'-recovery'),false);
+  assert.match(p.element('storageStatus').textContent,/有効な記録/);
+  assert.match(p.element('storageStatus').textContent,/修復前の保存データ（復旧用）/);
+});
