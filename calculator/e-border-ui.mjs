@@ -205,7 +205,7 @@ $('chooseImages').onclick=()=>$('images').click();
 $('cancel').onclick=()=>{abortOCR?.abort();status('読取を中止しています。読取途中の内容も候補として残します。');if(worker){terminateWorker(worker);worker=null;}};
 $('images').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';if(busy||saving||!files.length)return;
- if(files.length>30||drafts.length+files.length>300)return status('画像は一度に30枚まで、候補は合計100件までです。',true);
+ if(files.length>30||drafts.length+files.length>100)return status('画像は一度に30枚まで、候補は合計100件までです。'+(drafts.length?'今の候補は'+drafts.length+'件のため、あと'+Math.max(0,100-drafts.length)+'枚まで選べます。':''),true);
  if(files.some(f=>!f.size||f.size>12000000||!(['image/jpeg','image/png','image/webp'].includes(f.type)||(!f.type&&/\.(png|jpe?g|webp)$/i.test(f.name)))))return status('JPEG・PNG・WebPの12MB以下の画像を選んでください。空ファイル・HEIC等は読み取れません。',true);
  if(files.reduce((n,f)=>n+f.size,0)>60000000)return status('画像の合計は60MB以下にしてください。少ない枚数で分けて選べます。',true);
  const id=++runId,controller=new AbortController(),signal=controller.signal;abortOCR=controller;busy=true;toggleBusy();$('ocrProgress').max=files.length*10;$('ocrProgress').value=0;
