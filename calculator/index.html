@@ -4266,7 +4266,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
 
   update();
   var pendingCloseCustom=false;
-  function syncClose(){var d=state.deadline||'22:00',el=$('closeSel');var customCard=$('customDeadlineCard');if(customCard)customCard.hidden=!(pendingCloseCustom||['13:00','22:00','00:00'].indexOf(d)<0);if(document.activeElement!==el)el.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0)?d:'custom';var bc=$('borderClose');if(bc&&document.activeElement!==bc)bc.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');var mini=$('miniClose');if(mini.options.length&&document.activeElement!==mini)mini.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');el.title='締め時刻：'+(d==='00:00'?'24:00':d)+(pendingCloseCustom?'（手入力で変更中）':'');el.setAttribute('aria-label',el.title);}
+  function syncClose(){var d=state.deadline||'22:00',el=$('closeSel');var customCard=$('customDeadlineCard');if(customCard)customCard.hidden=!(pendingCloseCustom||document.activeElement===$('deadline')||['13:00','22:00','00:00'].indexOf(d)<0);if(document.activeElement!==el)el.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0)?d:'custom';var bc=$('borderClose');if(bc&&document.activeElement!==bc)bc.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');var mini=$('miniClose');if(mini.options.length&&document.activeElement!==mini)mini.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');el.title='締め時刻：'+(d==='00:00'?'24:00':d)+(pendingCloseCustom?'（手入力で変更中）':'');el.setAttribute('aria-label',el.title);}
   $('closeSel').addEventListener('blur',function(){if(this.value!=='custom'&&this.value!==state.deadline)this.dispatchEvent(new Event('change',{bubbles:true}));syncClose();});
   function prepareCutoffTarget(value){
     if(value===state.deadline)return;
@@ -4284,7 +4284,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   $('borderClose').onchange=function(){commitClose(this.value);};
   function commitMiniClose(){commitClose(this.value);}
   $('miniClose').addEventListener('input',commitMiniClose);$('miniClose').addEventListener('change',commitMiniClose);$('miniClose').addEventListener('blur',function(){if(this.value!==state.deadline&&this.value!=='custom')commitMiniClose.call(this);syncClose();});
-  $('deadline').addEventListener('input',function(){if(toMins(this.value)!==null)pendingCloseCustom=false;syncClose();});
+  // 手入力中に13:00・22:00・00:00を経由しても入力欄を隠さない（離れたときに選択肢へ戻す）。
+  $('deadline').addEventListener('input',function(){if(toMins(this.value)!==null)pendingCloseCustom=false;syncClose();});$('deadline').addEventListener('blur',syncClose);
   // 起動時は常に折りたたみ、同じ画面での操作・明示的な移動で開く。
   if(!isRecord(state.collapsed))state.collapsed={};
   function setSectionCollapsed(sec,collapsed){
