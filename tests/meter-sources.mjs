@@ -110,6 +110,11 @@ assert.equal(titleNameOf('「ヒーロー戦隊」アイテム登場!'), 'ヒー
 {
   assert.equal(snsText('本日21時〜24時', '2026-11-14'), '2026年11月14日 21:00〜24:00');
   assert.equal(snsText('明日12時半スタート', '2026-12-31'), '2027年1月1日 12:30より開始');
+  assert.equal(snsText('3時間限定', '2026-12-04'), '3時間限定', '「3時間」は時刻にしない');
+  const hoursPost = snsEvent('本日21時から3時間限定ランキング開催！', {posted: '2026-12-04'});
+  assert.ok(!hoursPost.periods.some(p => p.endTime === '3:00'), '「21時から3時間」を21:00〜3:00と読まない');
+  assert.equal(snsEvent('3時間限定ランキング\n本日21時〜24時', {posted: '2026-12-04'}).title, 'ランキング', '名前に「間」を残さない');
+  assert.deepEqual(findPeriods('開催期間：2月30日〜3月2日\n開催期間：2月3日〜3月0日\n開催期間：4月3日〜0月2日', '2026-02-01T00:00:00Z'), [], '暦に無い日は期間にしない');
   const post = '＼本日開催／\n夜の部ランキングイベント🌙\n本日21時〜24時の3時間限定！\n対象：S1〜S6ランク\n#ポコチャ\nhttps://x.com/pococha_jp/status/123';
   const ev = snsEvent(post, {posted: '2026-11-14', url: 'https://x.com/pococha_jp/status/123'});
   assert.equal(ev.title, '夜の部ランキングイベント', '飾りの行・ハッシュタグ・URLは名前にしない');
