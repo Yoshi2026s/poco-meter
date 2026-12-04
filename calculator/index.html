@@ -3318,6 +3318,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     });
     return changed;
   }
+  // GitHub Pages edges can briefly serve the previous borders.json; an older packet must not roll back newer values or status.
+  function olderBorderPacket(known,next){
+    if(!known||!next)return false;
+    if(next.serverDate!==known.serverDate)return next.serverDate<known.serverDate;
+    var a=Date.parse(known.last_attempt),b=Date.parse(next.last_attempt);
+    return Number.isFinite(a)&&Number.isFinite(b)&&b<a;
+  }
   // END LIVE BORDER MERGE
   var borderPreviousDayMissing=false;
   function renderBorderSyncStatus(){
@@ -3351,6 +3358,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
         (async function(){var response=await fetch('/api/borders',{cache:'no-cache',credentials:'same-origin',signal:controller.signal});if(!response.ok||!(response.headers.get('content-type')||'').includes('application/json'))throw new Error('通信不可');return response.json();})().then(resolve,reject);
       });
       if(controller.signal.aborted)throw new Error('取得を中止しました。');
+      var nextInfo=isRecord(payload)?cleanBorderSync(Object.assign({},payload.sync,{serverDate:payload.serverDate})):null;
+      if(olderBorderPacket(liveBorderInfo,nextInfo)){liveBorderError=false;return;}
       var changed=mergeLiveBorders(payload);
       // Pages serves a static file: an older serverDate only means it has not been rewritten yet (e.g. after JST midnight). Only a later date shows the device clock is behind.
       liveBorderInfo=cleanBorderSync(Object.assign({},payload.sync,{serverDate:payload.serverDate}));state.borderSync=liveBorderInfo;liveBorderError=false;liveBorderClockMismatch=payload.serverDate>new Date(todayMs()).toISOString().slice(0,10);
