@@ -210,7 +210,8 @@ export function backtest(borders, events, html, {from = null} = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [borders, events, html] = await Promise.all([
     readFile(arg('borders', 'data/borders.json'), 'utf8').then(JSON.parse),
-    readFile(arg('events', 'data/events.json'), 'utf8').then(JSON.parse).catch(() => null),
+    // イベントの記録が無いときだけイベント無しで答え合わせする。壊れているときは補正（model）が黙ってイベント無しで作り直されないよう止める。
+    readFile(arg('events', 'data/events.json'), 'utf8').then(JSON.parse).catch(e => { if (e?.code === 'ENOENT') return null; throw new Error(`イベントの記録を読めないため、答え合わせを書き換えずに止めます（${e.message}）`); }),
     readFile('calculator/index.html', 'utf8'),
   ]);
   const out = backtest(borders, events, html, {from: arg('from', null)});

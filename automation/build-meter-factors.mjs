@@ -297,7 +297,8 @@ export function calendarEventDays(events, fromISO, toISO, candidates = []) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const borders = JSON.parse(await readFile(arg('borders', 'data/borders.json'), 'utf8'));
-  let events = null; try { events = JSON.parse(await readFile(arg('events', 'data/events.json'), 'utf8')); } catch {}
+  // イベントの記録が無いときだけイベント無しで集計する。壊れているときは大型イベントの補正が黙って消えないよう止める（前回の集計を残す）。
+  let events = null; try { events = JSON.parse(await readFile(arg('events', 'data/events.json'), 'utf8')); } catch (e) { if (e?.code !== 'ENOENT') throw new Error(`イベントの記録を読めないため、補正値を書き換えずに止めます（${e.message}）`); }
   const out = buildFactors(borders, events);
   const file = arg('out', 'data/meter-factors.json');
   // 集計結果が変わらなければ書き換えない（生成日時だけの差分コミットを作らない）。
