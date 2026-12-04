@@ -36,6 +36,10 @@ assert.equal(paydayOf(2026, 11, 20), '2026-11-20'); // 金曜
 assert.ok(calendarTags('2026-10-23').includes('payday25-actual'));
 assert.ok(calendarTags('2026-10-24').includes('payday25-next'));
 assert.ok(calendarTags('2026-10-25').includes('payday25'));
+// 予想データは45日先まで作るため、翌年の祝日も入っていること（2027年の建国記念の日・春分の日の振替休日）
+assert.ok(calendarTags('2027-02-11').includes('holiday'));
+assert.ok(calendarTags('2027-03-22').includes('holiday'));
+assert.equal(paydayOf(2027, 9, 20), '2027-09-17'); // 20日が敬老の日（月）
 
 // 集計：曜日で値が違う合成データで、曜日の補正の向きが合うこと。欠損（0）は使わないこと。
 {

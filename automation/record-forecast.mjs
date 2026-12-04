@@ -2,6 +2,7 @@
 // - 予想：締め時間ごとに「記録済みの最新日の翌日」（＝まだ結果が出ていない日）を、画面と同じ meterForecast・予想データで予想する。
 //   一度記録した予想は書き換えない（後から作り直した予想と混ぜないため）。対象日は今日か明日（JST）に限る。
 // - 答え合わせ：記録済みの予想のうち、data/borders.json にその日・締め時間の値が入ったものへ実際の値を書き足す。
+//   答え合わせの時点で欠損だった所は、後から値が入ればその所だけ書き足す（入っている実際の値は書き換えない）。
 // - 欠損（0・未取得）は答え合わせに使わない。
 // 使い方：node automation/record-forecast.mjs [--file=data/forecast-log.json] [--now=2026-11-13T05:00:00+09:00]
 import {readFile, writeFile} from 'node:fs/promises';
@@ -71,13 +72,19 @@ export function recordForecasts({borders, events, factors, backtest, html, log, 
     added.push(key);
   }
   for (const [key, e] of Object.entries(out.entries)) {
-    if (e.actual) continue;
     const ranks = logs[e.close]?.[e.date];
     if (!ranks) continue;
     // 欠損（0）は null にして答え合わせから外す
-    e.actual = Object.fromEntries(Object.entries(ranks).filter(([r]) => e.forecasts[r]).map(([r, v]) => [r, v.map(x => (x > 0 ? x : null))]));
-    e.checkedAt = new Date(now).toISOString();
-    checked.push(key);
+    const fresh = Object.fromEntries(Object.entries(ranks).filter(([r]) => e.forecasts[r]).map(([r, v]) => [r, (Array.isArray(v) ? v : []).map(x => (x > 0 ? x : null))]));
+    if (!e.actual) { e.actual = fresh; e.checkedAt = new Date(now).toISOString(); checked.push(key); continue; }
+    // 答え合わせの時点で欠損（null・未取得のランク）だった所に後から値が入ったら、その所だけ書き足す（入っている実際の値は書き換えない）
+    let filled = false;
+    for (const [r, v] of Object.entries(fresh)) {
+      const cur = e.actual[r] || [];
+      const merged = Array.from({length: Math.max(v.length, cur.length)}, (_, i) => cur[i] ?? v[i] ?? null);
+      if (merged.some((x, i) => x !== (cur[i] ?? null))) { e.actual[r] = merged; filled = true; }
+    }
+    if (filled) { e.checkedAt = new Date(now).toISOString(); checked.push(key); }
   }
   out.entries = Object.fromEntries(Object.entries(out.entries).sort(([a], [b]) => a.localeCompare(b)));
   out.summary = summarize(out.entries, today);
