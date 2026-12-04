@@ -86,9 +86,14 @@ const fit = await page.evaluate(() => {
     probe.remove();
     return textWidth > select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1;
   }).map(select => select.id);
-  return {under, spill, cut};
+  // 2026-12-05: goal-condition labels must not be cut ("上乗せ率（…" at 568×320), and the target box must leave room for its line of digits
+  // above the update note (34px landscape boxes drew the 20px digits over "更新 5時・17時頃").
+  const label = [...document.querySelectorAll('#miniGoalMenu .goal-field label')].filter(l => l.scrollWidth > l.clientWidth + 1).map(l => l.textContent);
+  const target = document.getElementById('targetMini'), ts = getComputedStyle(target);
+  const room = target.clientHeight - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) >= parseFloat(ts.fontSize) - 1;
+  return {under, spill, cut, label, room};
 });
-assert.deepEqual(fit, {under:[], spill:[], cut:[]}, `${width}×${height}: header, quick-add and goal conditions fit`);
+assert.deepEqual(fit, {under:[], spill:[], cut:[], label:[], room:true}, `${width}×${height}: header, quick-add and goal conditions fit`);
 if (width <= 359 || (width >= 560 && height <= 350 && mobile)) {
   const arrow = await page.locator('#miniPeriod').evaluate(select => {
     const style = getComputedStyle(select);

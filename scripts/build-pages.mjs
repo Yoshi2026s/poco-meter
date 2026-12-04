@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EVENT_DAYS_AHEAD = 60; // イベントカレンダーで先の予定として載せる日数
 // Tool version shown on the page. Change only when the tool itself changes
 // (data updates do not change it).
-export const PAGES_VERSION = {version: 'v2026.12.04.1', updatedAt: '2026-12-04T20:49:00+09:00', label: '2026/12/04 20:49:00'};
+export const PAGES_VERSION = {version: 'v2026.12.05.1', updatedAt: '2026-12-05T01:34:00+09:00', label: '2026/12/05 01:34:00'};
 // GoatCounter のサイトコード。空なら計測タグを入れない。
 export const GOATCOUNTER_CODE = 'poco-meter';
 // Official stable script and SRI: https://www.goatcounter.com/help/countjs-versions
@@ -66,7 +66,8 @@ function sharePreview(html, name = 'index.html') {
   return replaceOnce(html, description, [description,
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="ポコメーター番長">',
-    `<meta property="og:title" content="${title}">`,
+    // <title> の本文に " があると属性が途中で切れるため、属性用にエスケープする（既存の &… 参照は残す）。
+    `<meta property="og:title" content="${title.replace(/"/g, '&quot;')}">`,
     `<meta property="og:description" content="${content}">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:image" content="${PUBLIC_URL}meter-icon-512.png">`,
@@ -215,7 +216,8 @@ export function exportEBorder(source, version = PAGES_VERSION, {goatcounter = GO
 
 export function exportMethods(source, {goatcounter = GOATCOUNTER_CODE} = {}) {
   if ((source.match(/href="\/"/g) || []).length !== 2) throw new Error('Pages build: expected two help return links');
-  return withVisitorStats(withPageHead(source.replaceAll('href="/"', 'href="./"'), 'calculation-methods.html'), 'calculation-methods.html', goatcounter);
+  // このページのCSPハッシュは手書きなので、本文のscriptを変えて更新し忘れたら公開前に止める。
+  return assertClean(withVisitorStats(withPageHead(source.replaceAll('href="/"', 'href="./"'), 'calculation-methods.html'), 'calculation-methods.html', goatcounter), 'calculation-methods.html');
 }
 
 export async function buildPages({root = ROOT, out = resolve(ROOT, '_site'), goatcounter = GOATCOUNTER_CODE} = {}) {

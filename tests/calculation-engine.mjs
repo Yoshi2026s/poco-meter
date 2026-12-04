@@ -371,3 +371,20 @@ test('border range and averages share E display rows and skip invalid saved rows
   assert.deepEqual(plain(e.avgFor('S2', null)), { v: [100, 200, 300], n: 1 });
   assert.equal(e.rangeFor('S2', 0, null).min, 100, 'Invalid rows never become the minimum');
 });
+
+test('border max/min report the latest tied day regardless of save order, with the year when it differs', () => {
+  const e = engine();
+  e.state.deadline = '22:00';
+  e.state.log = {
+    '2026-09-07': { S2: [100, 200, 300] },
+    '2026-09-05': { S2: [100, 200, 300] },
+    '2026-09-06': { S2: [100, 200, 300] },
+  };
+  const range = e.rangeFor('S2', 0, null);
+  assert.equal(range.n, 3);
+  assert.equal(range.maxD, '2026-09-07', 'Tied maximum names the most recent day');
+  assert.equal(range.minD, '2026-09-07', 'Tied minimum names the most recent day');
+  const year = e.jstNow().y;
+  assert.equal(e.rangeDayLabel(`${year}-09-07`), '09/07');
+  assert.equal(e.rangeDayLabel(`${year - 1}-09-07`), `${year - 1}/09/07`, 'An earlier-year day keeps its year');
+});

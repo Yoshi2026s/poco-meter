@@ -22,3 +22,11 @@ test('Invalid cutoff is rejected and custom opens its input',()=>{
  const p=pageEngine(config(),{navigator:{onLine:false}});p.element('miniClose').value='invalid';p.element('miniClose').dispatchEvent(new Event('change'));assert.equal(JSON.parse(p.stored.get(key)).deadline,'22:00');
  p.element('miniClose').value='custom';p.element('miniClose').dispatchEvent(new Event('change'));assert.equal(p.document.activeElement,p.element('deadline'));assert.equal(p.element('deadline').closest('section.card').classList.contains('collapsed'),false);
 });
+test('Custom cutoff input stays visible while passing through a preset time',()=>{
+ const p=pageEngine(config(),{navigator:{onLine:false}});const card=p.element('customDeadlineCard'),input=p.element('deadline');
+ p.element('miniClose').value='custom';p.element('miniClose').dispatchEvent(new Event('change'));assert.equal(card.hidden,false);assert.equal(p.document.activeElement,input);
+ input.value='13:00';input.dispatchEvent(new Event('input'));assert.equal(card.hidden,false);assert.equal(p.document.activeElement,input);
+ input.value='13:30';input.dispatchEvent(new Event('input'));assert.equal(JSON.parse(p.stored.get(key)).deadline,'13:30');assert.equal(card.hidden,false);
+ input.value='22:00';input.dispatchEvent(new Event('input'));assert.equal(card.hidden,false);
+ input.blur();assert.equal(card.hidden,true);assert.equal(p.element('closeSel').value,'22:00');assert.equal(JSON.parse(p.stored.get(key)).deadline,'22:00');
+});

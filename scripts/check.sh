@@ -22,7 +22,7 @@ run() {
   if "$@" >"$log/$name.log" 2>&1; then echo "ok  $name"; else echo "NG  $name"; tail -n 20 "$log/$name.log"; failed=1; fi
 }
 run pages-borders+table-channel node --test tests/pages-borders.mjs tests/table-channel.mjs tests/pages-visitor-stats.mjs
-for t in calculation-engine periods-default-rank items-core-input current-input-confirm current-restore hit-calendar-pick touch-select-native security-management history-card-copy ocr-self-host public-safety e-border-csp-publish subpage-ogp pages-goatcounter-notice event-link-url collect-events-hosts border-user-agent e-border-disclaimer border-write-auth history-search event-calendar e-rank-dedupe meter-sources always-on-forecast forecast-log; do run "$t" node "tests/$t.mjs"; done
+for t in calculation-engine periods-default-rank items-core-input current-input-confirm current-restore hit-calendar-pick touch-select-native security-management history-card-copy ocr-self-host public-safety e-border-csp-publish subpage-ogp pages-goatcounter-notice event-link-url collect-events-hosts border-user-agent e-border-disclaimer border-write-auth history-search event-calendar e-rank-dedupe meter-sources always-on-forecast forecast-log e-csv-line-numbers; do run "$t" node "tests/$t.mjs"; done
 run pages-build node scripts/build-pages.mjs --out="$log/_site"
 # 生成物（過去ボーダー・E帯・メーター画面に書き写したイベント読み取り部品）が元ファイルと一致するか。不一致なら元に戻して知らせる。
 gen=(calculator/border-history.html calculator/e-border.html calculator/index.html)
@@ -43,7 +43,8 @@ base=$(git merge-base HEAD 'origin/(root)' 2>/dev/null || true)
 if [[ -n "$base" ]] && [[ -n "$(git diff --name-only "$base" -- calculator/)" ]] && ! git diff "$base" -- scripts/build-pages.mjs | grep -q '^+export const PAGES_VERSION'; then
   echo "注意 calculator/ を変更していますが PAGES_VERSION が同じです（npm run version:bump）"
 fi
-if [[ -n "$(git diff --name-only -- data/borders.json; git diff --cached --name-only -- data/borders.json)" ]]; then
+# 未コミットの変更に加え、このブランチでコミット済みの変更（既定ブランチとの差分）も見る
+if [[ -n "$(git diff --name-only -- data/borders.json; git diff --cached --name-only -- data/borders.json; if [[ -n "$base" ]]; then git diff --name-only "$base" HEAD -- data/borders.json; fi)" ]]; then
   echo "注意 data/borders.json が変更されています（自動更新専用。意図した変更か確認）"
 fi
 [[ $failed == 0 ]] && echo "全チェック合格" || echo "不合格あり（ログ：$log）"

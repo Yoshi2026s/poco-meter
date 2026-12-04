@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {buildPages, withPageHead, PUBLIC_URL} from '../scripts/build-pages.mjs';
+import {buildPages, withPageHead, exportMethods, PUBLIC_URL} from '../scripts/build-pages.mjs';
 
 const PAGES = {
   'index.html': PUBLIC_URL,
@@ -41,4 +41,18 @@ test('each public page has one set of OGP tags pointing at its own address', asy
 test('the page head refuses a source that already declares OGP tags', () => {
   const source = '<!doctype html><html><head><meta charset="utf-8"><meta property="og:title" content="x"><title>x｜ポコメーター番長</title></head></html>';
   assert.throws(() => withPageHead(source, 'e-border.html'), /already declares og: tags/);
+});
+
+test('a double quote in the page title stays inside the og:title attribute', () => {
+  const source = '<!doctype html><html><head><meta charset="utf-8"><title>"E帯"の記録｜ポコメーター番長</title></head><body></body></html>';
+  const html = withPageHead(source, 'e-border.html');
+  assert.match(html, /<meta property="og:title" content="&quot;E帯&quot;の記録｜ポコメーター番長">/);
+});
+
+test('the methods page is refused when its inline script is not in the CSP', async () => {
+  const source = await readFile(new URL('../calculator/calculation-methods.html', import.meta.url), 'utf8');
+  assert.ok(exportMethods(source, {goatcounter: ''}).includes('<title>'));
+  const changed = source.replace(/<script>/, '<script>/* edited */');
+  assert.notEqual(changed, source);
+  assert.throws(() => exportMethods(changed, {goatcounter: ''}), /CSP misses a script hash/);
 });

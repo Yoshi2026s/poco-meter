@@ -141,14 +141,28 @@ async function navigate(request, event) {
     return new Response('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>接続が必要です</title><body><p>この端末ではオフライン準備が完了していません。通信できる状態でメーターを一度開いてください。</p><a href="/">もう一度開く</a></body></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   } finally { clearTimeout(timeout); }
 }
-async function assetRequest(request, url) {
+// Help/history pages change with releases and border updates. A verified page
+// opened online replaces the saved copy, so offline viewing is not stuck at the
+// version saved when offline use was first prepared.
+async function refreshAsset(response, path, url) {
+  if (!await validAsset(response, path)) return;
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(url, response);
+}
+async function assetRequest(request, url, event) {
   let timer;
   const network = fetch(request, { cache: 'no-store' });
   try {
     const response = await Promise.race([network, new Promise(resolve => {
       timer = setTimeout(() => resolve(null), 3000);
     })]);
-    if (response && response.status < 500) return response;
+    if (response && response.status < 500) {
+      const path = new URL(url).pathname;
+      if (event && response.status === 200 && (path === METHOD_PATH || path === HISTORY_PATH)) {
+        event.waitUntil(refreshAsset(response.clone(), path, url).catch(() => {}));
+      }
+      return response;
+    }
     try {
       const cache = await caches.open(CACHE_NAME), cached = await cache.match(url);
       if (await validAsset(cached, new URL(url).pathname)) return cached;
@@ -169,7 +183,7 @@ self.addEventListener('fetch', event => {
   if (shellRequest(event.request)) { event.respondWith(navigate(event.request, event)); return; }
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.search || !ASSETS.includes(url.pathname)) return;
-  event.respondWith(assetRequest(event.request, url.href));
+  event.respondWith(assetRequest(event.request, url.href, event));
 
 });
 let clockMeasurement = null;

@@ -25,7 +25,12 @@ export function decodePNG(buf) {
   const channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[type];
   if (depth !== 8 || interlace !== 0 || !channels || (type === 3 && !palette)) throw new Error('unsupported PNG format');
   if (width < 1 || height < 1 || width * height > 12_000_000) throw new Error('unsupported PNG size');
-  const raw = inflateSync(Buffer.concat(idat)), stride = width * channels, out = Buffer.alloc(stride * height);
+  // The image data must inflate to exactly one filter byte plus one row per line: a larger
+  // stream (zip bomb) is stopped while inflating, a shorter one is not read as partial rows.
+  const stride = width * channels, expected = (stride + 1) * height;
+  let raw; try { raw = inflateSync(Buffer.concat(idat), {maxOutputLength: expected}); } catch { throw new Error('bad PNG data'); }
+  if (raw.length !== expected) throw new Error('bad PNG data');
+  const out = Buffer.alloc(stride * height);
   for (let y = 0; y < height; y++) {
     const f = raw[y * (stride + 1)], src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), row = out.subarray(y * stride, (y + 1) * stride), prev = y ? out.subarray((y - 1) * stride, y * stride) : null;
     for (let i = 0; i < stride; i++) {
@@ -183,6 +188,9 @@ export function readTables(tables, known, {minMargin = MIN_MARGIN, minKnownCells
     for (const s of same) count[s.d] = (count[s.d] ?? 0) + 1;
     const samples = Object.keys(count).length === 10 && Object.values(count).every(n => n >= 20) ? same : all.filter(s => s.from !== t.key);
     const digitsCovered = new Set(samples.map(s => s.d)).size;
+    // Without templates for every digit from other images this image cannot be checked (an
+    // empty template set cannot be compared at all): leave it untrusted instead of crashing.
+    if (digitsCovered < 10) { images.push({key: t.key, url: t.url, sha256: t.sha256, knownCells: 'no templates', confidentWrong: 0, trusted: false}); continue; }
     const maxDist = distanceLimit(t, samples, known, ranks);
     // validation on this image's already-known cells:
     //  - a confident reading (margin >= minMargin) must never be wrong

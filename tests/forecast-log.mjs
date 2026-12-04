@@ -57,6 +57,9 @@ assert.deepEqual(refill.checked, ['2026-11-12|22']);
 assert.deepEqual(refill.log.entries['2026-11-12|22'].actual.S2, [110000, 205000, 270000]);
 assert.equal(refill.log.summary.overall.n, 3);
 assert.deepEqual(second.log.entries['2026-11-12|22'].actual.S2, [110000, null, 270000], '元の記録は変えない');
+// 形式の違う・壊れた記録は空の記録で上書きせずに止める（これまでの答え合わせを消さない）
+for (const bad of [{schema: 'other', entries: {}}, {entries: {}}, {schema: LOG_SCHEMA}]) assert.throws(() => recordForecasts({borders: next, events: null, factors, backtest: null, html, log: bad, now: Date.parse('2026-11-13T17:00:00+09:00')}), /上書きせずに止めます/);
+
 // 変化が無ければ答え合わせし直さない
 assert.deepEqual(recordForecasts({borders: next, events: null, factors, backtest: null, html, log: second.log, now: Date.parse('2026-11-13T17:00:00+09:00')}).checked, []);
 

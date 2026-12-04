@@ -67,3 +67,13 @@ test('C09 目標値のEnter確定で形式・上限・マイナスの理由を�
   input(p, 'current', '-1200');
   assert.match(p.element('current').validationMessage, /^マイナスの値は入力できません。0以上の数値/); assert.equal(saved(p).current, '0');
 });
+test('C10 空欄のまま確定して0になったら取り消し付きで知らせる', () => {
+  for (const [id, msgId] of [['currentMini', 'miniActionMsg'], ['currentTop', 'currentActionMsg']]) {
+    const p = page({ current: '500000' }); p.element(id).focus(); input(p, id, '　'); press(p, id);
+    const msg = p.element(msgId);
+    assert.equal(saved(p).current, '0'); assert.match(msg.textContent, /空欄のため現在値を0 ptにしました（前回 500,000 pt）/);
+    undoButton(msg).onclick(); assert.equal(saved(p).current, '500000'); assert.equal(p.element(id).value, '500,000');
+  }
+  const p = page({ current: '0' }); p.element('currentMini').focus(); input(p, 'currentMini', ''); press(p, 'currentMini');
+  assert.doesNotMatch(p.element('miniActionMsg').textContent, /空欄/);
+});

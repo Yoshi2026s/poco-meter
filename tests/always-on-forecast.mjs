@@ -64,6 +64,9 @@ assert.equal(e.forecastStars(null, {n: 6}), 2);
 assert.equal(e.forecastTrend(0.4), '普段どおり');
 assert.equal(e.forecastTrend(2), 'やや高め ↑');
 assert.equal(e.forecastTrend(-3.5), '低め ↓');
+// 目安の幅：D帯の小さい値は100単位（1,000単位だと 2K〜2K のように上下が同じになる）、2万以上は1,000単位
+assert.equal(e.aoRangeText({value: 2000, low: 2000 * 0.919, high: 2000 * 1.063}, '〜'), '1.8K〜2.1K');
+assert.equal(e.aoRangeText({value: 100000, low: 90500, high: 105400}, ' 〜 '), '91K 〜 105K');
 
 // 予想する日：24時締めは当日、13時締めは13時を過ぎたら翌日分
 {
