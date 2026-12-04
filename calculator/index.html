@@ -2861,7 +2861,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if(typeof state.bufferPct!=='number'||!Number.isFinite(state.bufferPct)||state.bufferPct<0||state.bufferPct>50||Math.abs(state.bufferPct*10-Math.round(state.bufferPct*10))>1e-7){state.bufferPct=0;loadWarning=true;}
   if([1,100,1000,10000].indexOf(state.roundUnit)<0)state.roundUnit=1;
   if(!validDate(state.asOfDate)||state.asOfDate>=new Date(todayMs()).toISOString().slice(0,10))state.asOfDate='';
-  state.provenance=cleanProvenance(state.provenance,false);
+  // 記録元だけ壊れていた場合も、記録・一覧と同じく案内し修復前データを控える（黙って既定の記録元に置き換えない）。
+  var loadedMeta=cleanProvenance(state.provenance,false);if(JSON.stringify(loadedMeta)!==JSON.stringify(state.provenance))loadWarning=true;state.provenance=loadedMeta;
   var loadedOrigin=cleanTargetOrigin(state.targetOrigin,false);
   if(state.targetOrigin!==null&&state.targetOrigin!==undefined&&loadedOrigin===null)loadWarning=true;
   state.targetOrigin=loadedOrigin;

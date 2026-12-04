@@ -71,3 +71,21 @@ test('When the recovery copy cannot be kept, the load warning asks to export it 
   assert.match(p.element('storageStatus').textContent,/有効な記録/);
   assert.match(p.element('storageStatus').textContent,/修復前の保存データ（復旧用）/);
 });
+
+test('A stored source entry that cannot be read is reported and the original data is kept',()=>{
+  const s=original();s.provenancePacked.pool=[{origin:'manual',source:'personal',checkedAt:''},{origin:'unknown-origin',source:'x',checkedAt:''}];
+  s.provenancePacked.refs['22']['2025-02-01']={D1:0,S2:1};
+  const raw=JSON.stringify(s),p=pageEngine(s,{navigator:{onLine:false}});
+  const actual=plain(e.unpackStoredState(JSON.parse(p.stored.get(KEY))));
+  assert.deepEqual(actual.provenance['22']['2025-02-01'].D1,{origin:'manual',source:'personal',checkedAt:''});
+  assert.deepEqual(actual.log['2025-02-01'].S2,[110,220,330]);
+  assert.equal(p.stored.get(KEY+'-recovery'),raw,'The unreadable source entry stays recoverable');
+  assert.match(p.element('storageStatus').textContent,/有効な記録/);
+});
+
+test('Valid saved data opens without a repair notice or recovery copy',()=>{
+  const s=original();s.provenancePacked.refs['22']['2025-02-01']={D1:0,S2:0};
+  const p=pageEngine(s,{navigator:{onLine:false}});
+  assert.equal(p.stored.has(KEY+'-recovery'),false);
+  assert.doesNotMatch(p.element('storageStatus').textContent||'',/有効な記録/);
+});
