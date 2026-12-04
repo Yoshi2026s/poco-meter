@@ -3278,7 +3278,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   function cleanBorderSync(info){
     if(!isRecord(info)||['ok','partial','unavailable','pending'].indexOf(info.status)<0||!validDate(info.serverDate))return null;
     var out={status:info.status,serverDate:info.serverDate};
-    for(var i=0,keys=['last_attempt','last_success'];i<keys.length;i++){var key=keys[i],stamp=info[key];if(stamp===null||stamp===undefined)continue;if(borderConfirmationTime(stamp)===null)return null;out[key]=stamp;}
+    // The data writer stores '' until a first success; an empty stamp means "not yet", not a malformed packet.
+    for(var i=0,keys=['last_attempt','last_success'];i<keys.length;i++){var key=keys[i],stamp=info[key];if(stamp===null||stamp===undefined||stamp==='')continue;if(borderConfirmationTime(stamp)===null)return null;out[key]=stamp;}
     return out;
   }
   function mergeLiveBorders(payload){
@@ -3342,7 +3343,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       });
       if(controller.signal.aborted)throw new Error('取得を中止しました。');
       var changed=mergeLiveBorders(payload);
-      liveBorderInfo=cleanBorderSync(Object.assign({},payload.sync,{serverDate:payload.serverDate}));state.borderSync=liveBorderInfo;liveBorderError=false;liveBorderClockMismatch=payload.serverDate!==new Date(todayMs()).toISOString().slice(0,10);
+      // Pages serves a static file: an older serverDate only means it has not been rewritten yet (e.g. after JST midnight). Only a later date shows the device clock is behind.
+      liveBorderInfo=cleanBorderSync(Object.assign({},payload.sync,{serverDate:payload.serverDate}));state.borderSync=liveBorderInfo;liveBorderError=false;liveBorderClockMismatch=payload.serverDate>new Date(todayMs()).toISOString().slice(0,10);
       if(changed){statsCache={};dataRevision++;automaticTargetSignature='';update();}
       save();
     }catch(e){liveBorderError=true;}finally{clearTimeout(timer);if(abortRequest)controller.signal.removeEventListener('abort',abortRequest);liveBorderBusy=false;liveBorderController=null;renderBorderSyncStatus();if(borderLoadShown){borderLoadShown=false;syncTargetInputs(false);update();}if(liveBorderRetry){liveBorderRetry=false;if(navigator.onLine!==false)syncLiveBorders(true);}}
