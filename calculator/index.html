@@ -3333,6 +3333,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     var a=Date.parse(known.last_attempt),b=Date.parse(next.last_attempt);
     return Number.isFinite(a)&&Number.isFinite(b)&&b<a;
   }
+  // Routine checks run every 5 minutes; after a failed check, returning to the page retries after 30 seconds instead of keeping the error for up to 5 minutes.
+  function borderCheckDue(now,last,failed){var gap=now-last;return !(gap>=0&&gap<(failed?30000:300000));}
   // END LIVE BORDER MERGE
   var borderPreviousDayMissing=false;
   function renderBorderSyncStatus(){
@@ -3354,7 +3356,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   }
   async function syncLiveBorders(force){
     if(navigator.onLine===false){renderBorderSyncStatus();return;}
-    if(liveBorderBusy||!force&&Date.now()-liveBorderAttempt>=0&&Date.now()-liveBorderAttempt<300000)return;
+    if(liveBorderBusy||!force&&!borderCheckDue(Date.now(),liveBorderAttempt,liveBorderError))return;
     liveBorderBusy=true;liveBorderAttempt=Date.now();renderBorderSyncStatus();if(!liveBorderInfo&&automaticDataMissing){syncTargetInputs(false);update();}
     var controller=new AbortController(),timer,abortRequest;liveBorderController=controller;
     try{
