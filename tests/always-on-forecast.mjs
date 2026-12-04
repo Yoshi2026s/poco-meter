@@ -288,4 +288,25 @@ assert.ok(!html.includes('class="mini-target-actions"'), 'ボタンだけの行�
   const el = page.element('miniForecast');
   assert.ok(el && el.hidden === false && /^予想 /.test(el.textContent), '起動時に目標値の下へ予想の行を出す（記録が無ければ「予想 —」）');
 }
+// 予想カード：基準値の説明は実際の計算（前日まで最大42日）に合わせる。予想データが36時間以上前ならカードにも出す。
+// 予想を出さない設定（E帯など）へ切り替えたとき、前の上げ下げの色を残さない。
+{
+  const at = Date.parse('2026-11-12T14:00:00+09:00');
+  const r = engine('2026-11-12T14:00:00+09:00');
+  Object.assign(r, {forecastData: null, forecastError: '', forecastLoading: false, liveBorderBusy: false, alwaysOnForecastKey: '', AO_BORDERS: ['±0', '+1', '+2']});
+  r.document.createElement = () => ({}); r.element('aoReasons').appendChild = () => {};
+  r.LOG = () => log; r.state.rank = 'S2'; r.state.deadline = '00:00';
+  r.renderAlwaysOnForecast(at);
+  assert.equal(r.element('aoTrend').textContent, '過去の記録からの基準値（曜日・イベントの補正なし）');
+  assert.match(r.element('aoForecastNote').textContent, /基準 100K（前日までの最大42日の記録から。直近14日は10日分）。/);
+  r.forecastData = {generatedAt: '2026-11-10T00:00:00Z', model: {'24': {S: {useWeekday: true, weekday: {'木': 5}}}}, days: {}};
+  r.renderAlwaysOnForecast(at);
+  assert.equal(r.element('aoTrend').className, 'ao-trend up');
+  assert.match(r.element('aoForecastNote').textContent, /作成から36時間以上たっています/);
+  r.forecastData = {...r.forecastData, generatedAt: '2026-11-12T03:00:00Z'};
+  r.renderAlwaysOnForecast(at);
+  assert.doesNotMatch(r.element('aoForecastNote').textContent, /36時間/);
+  r.state.rank = 'E'; r.renderAlwaysOnForecast(at);
+  assert.equal(r.element('aoTrend').className, 'ao-trend', 'E帯へ切り替えたら上げ下げの色を外す');
+}
 console.log('always-on-forecast ok');
