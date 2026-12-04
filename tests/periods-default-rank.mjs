@@ -62,3 +62,12 @@ test('Only the previous standard preset moves to S2; the current rank and saved 
   assert.equal(saved(page({goalDefaultsVersion:4,goalDefaults:old})).goalDefaults.rank,'S1');
   assert.equal(saved(page({goalDefaultsVersion:2,goalDefaults:{...old,rank:'S2'}})).goalDefaults.rank,'S2');
 });
+test('The calculation-methods page explains every period choice and where legacy values are excluded',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const methods=await readFile(new URL('../calculator/calculation-methods.html',import.meta.url),'utf8');
+  const section=methods.match(/<h2>集計する記録の範囲<\/h2>(.*?)<\/section>/s)[1];
+  const markup=html.match(/<select id="pickPeriod"[^>]*>(.*?)<\/select>/)[1];
+  for(const [,label] of markup.matchAll(/<option value="[^"]+">([^<]+)<\/option>/g))assert.ok(section.includes(label),label);
+  // Legacy values are excluded for every recent window (前日〜直近30日), kept for month-based periods.
+  assert.match(section,/旧版参考値は前日〜直近30日の計算では除外し、当月・先月・3か月・全期間では含めます/);
+});
