@@ -123,7 +123,7 @@ test('Calendar range markers restore from preferences and distinguish a range fr
  assert.equal(p.nodes.get('month').value,'2026-10');assert.equal(calendarButtons(p).filter(n=>n.getAttribute('aria-pressed')==='true').length,0);
  for(const date of ['2026-10-02','2026-10-03','2026-10-04'])assert.equal(calendarDay(p,date).classList.contains('in-range'),true);
  for(const date of ['2026-10-01','2026-10-05'])assert.equal(calendarDay(p,date).classList.contains('in-range'),false);
- assert.match(p.nodes.get('calendarStatus').textContent,/2026-10-02.*2026-10-04/);calendarDay(p,'2026-10-03').dispatch('click');assert.equal(calendarDay(p,'2026-10-02').classList.contains('in-range'),false);assert.equal(calendarDay(p,'2026-10-03').getAttribute('aria-pressed'),'true');calculatorUnchanged(p);
+ assert.match(p.nodes.get('calendarStatus').textContent,/2026\/10\/02.*2026\/10\/04/);assert.match(p.nodes.get('scope').children.find(n=>n.getAttribute('aria-label')?.includes('〜')).textContent,/^2026\/10\/02〜2026\/10\/04/);calendarDay(p,'2026-10-03').dispatch('click');assert.equal(calendarDay(p,'2026-10-02').classList.contains('in-range'),false);assert.equal(calendarDay(p,'2026-10-03').getAttribute('aria-pressed'),'true');calculatorUnchanged(p);
 });
 
 test('Calendar rerender preserves focus on the newly rendered button for the same date',()=>{
@@ -402,7 +402,7 @@ const calById=(p,id)=>walk(p.nodes.get('calendarResults'),n=>n.id===id)[0];
 test('Calendar view opens by default and shows each day, the tapped day exact triples, units, cutoffs and months without calculator writes',()=>{
  const p=setup({view:'calendar'});assert.equal(p.nodes.get('view').value,'calendar');assert.equal(p.nodes.get('calendarResults').hidden,false);assert.equal(p.nodes.get('results').hidden,true);assert.equal(p.nodes.get('tableResults').hidden,true);
  p.input('start','2026-10-01');p.input('end','2026-10-31');assert.equal(calById(p,'calLabel').textContent,'2026年10月');
- const day=calDay(p,'2026-10-03');assert.ok(day);assert.equal(day.disabled,false);assert.match(day.getAttribute('aria-label'),/22時〆 ±0 1・\+1 2・\+2 3/);assert.deepEqual(walk(day,n=>/\bcal-val\b/.test(n.className||'')).map(n=>n.textContent),['1','2','3']);day.dispatch('click');
+ const day=calDay(p,'2026-10-03');assert.ok(day);assert.equal(day.disabled,false);assert.match(day.getAttribute('aria-label'),/^2026年10月3日 .*22時〆 ±0 1・\+1 2・\+2 3/);assert.deepEqual(walk(day,n=>/\bcal-val\b/.test(n.className||'')).map(n=>n.textContent),['1','2','3']);day.dispatch('click');
  assert.equal(calDay(p,'2026-10-03').getAttribute('aria-pressed'),'true');assert.deepEqual(walk(calDetail(p),n=>n.tagName==='DD').map(n=>n.textContent),['1','2','3']);
  p.input('units','K');assert.deepEqual(walk(calDetail(p),n=>n.tagName==='DD').map(n=>n.textContent),['0K','0K','0K']);
  p.input('close','');assert.match(calDay(p,'2026-10-03').getAttribute('aria-label'),/22時〆/);
