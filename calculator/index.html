@@ -4677,6 +4677,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   }
   function forecastTrend(pct){return Math.abs(pct)<1?'普段どおり':pct>0?(pct>=3?'高め ↑':'やや高め ↑'):(pct<=-3?'低め ↓':'やや低め ↓');}
   function aoK(n,unit){return fmtK(Math.round(n/unit)*unit);}
+  // 目安の幅：D帯など小さい値を1,000単位で丸めると上下が同じ数字（2K〜2K）になるため、2万未満は100単位で丸める。
+  function aoRangeText(f,sep){var unit=f.value<20000?100:1000;return aoK(f.low,unit)+sep+aoK(f.high,unit);}
   function aoSet(id,text){var el=$(id);if(el&&el.textContent!==text)el.textContent=text;}
   function aoCleanTitle(s){return String(s||'').replace(/\p{Extended_Pictographic}|️|‍/gu,'').replace(/[＼／]/g,' ').replace(/\s+/g,' ').trim();}
   // イベントの名前：収集時に整えた名前（見出しの決まり文句・末尾の「開催期間」等を除いたもの）を優先し、無いときは記事タイトル。
@@ -5262,7 +5264,7 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
     if(f.status!=='ok'&&liveBorderBusy){aoSet('aoForecast','読込中…');aoSet('aoRange','');aoSet('aoTrend','');aoSet('aoForecastNote','過去のボーダーを読み込み中です。読み込みが終わると予想を表示します。');return;}
     if(f.status!=='ok'){aoSet('aoForecast','—');aoSet('aoRange','');aoSet('aoTrend','');aoSet('aoForecastNote','直近14日のうち前日までの記録が'+(f.n||0)+'日分しかないため、予想を出していません（5日分以上で表示）。');return;}
     aoSet('aoForecast','約 '+aoK(f.value,100));
-    aoSet('aoRange',f.low!==null?'目安の幅 '+aoK(f.low,1000)+' 〜 '+aoK(f.high,1000)+'（過去は2回に1回この幅）':'');
+    aoSet('aoRange',f.low!==null?'目安の幅 '+aoRangeText(f,' 〜 ')+'（過去は2回に1回この幅）':'');
     var acc=forecastAccuracy(forecastData,close,rank,idx),stars=forecastStars(acc,f);
     aoSet('aoTrend',forecastData?'普段比 '+(f.pct>0?'+':'')+f.pct+'%　'+forecastTrend(f.pct)+'\n自信度 '+'★★★★★★★★★★'.slice(0,stars)+'☆☆☆☆☆☆☆☆☆☆'.slice(stars)+' '+stars+'/10':'過去の記録からの基準値（曜日・イベントの補正なし）');
     aoSet('aoAccuracy',acc?'過去の的中率 ±10%以内 '+acc.within10+'%・誤差の中央値 '+acc.medianAbsErr+'%\n（'+aoSpan(acc.from,acc.to)+(acc.days?'・'+acc.days+'日':'')+(acc.scope==='series'?'':'・'+rank.charAt(0)+'帯全体')+'）':'');
@@ -5372,7 +5374,7 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
     else{var f=meterForecast(LOG(),dateISO,rank,idx,close,forecastData);
       if(f.status!=='ok'){text=(liveBorderBusy||forecastLoading&&!forecastData)?'予想 読込中…':'予想 —';title=head+'：'+(text==='予想 —'?'直近14日の記録が足りないため予想を出していません':'読み込み中です');}
       else{var acc=forecastAccuracy(forecastData,close,rank,idx),s=forecastStars(acc,f);text='予想 約'+aoK(f.value,100);if(forecastData)stars='★'+s;
-        title=head+'の予想 約'+aoK(f.value,100)+(f.low!==null?'（目安 '+aoK(f.low,1000)+'〜'+aoK(f.high,1000)+'）':'')+(forecastData?'、普段比 '+(f.pct>0?'+':'')+f.pct+'%、自信度 '+s+'/10':'');}}
+        title=head+'の予想 約'+aoK(f.value,100)+(f.low!==null?'（目安 '+aoRangeText(f,'〜')+'）':'')+(forecastData?'、普段比 '+(f.pct>0?'+':'')+f.pct+'%、自信度 '+s+'/10':'');}}
     el.textContent=text;if(stars){var sp=document.createElement('span');sp.className='mini-forecast-stars';sp.textContent=stars;el.appendChild(sp);}
     if(stale){var old=document.createElement('span');old.className='mini-forecast-old';old.textContent='※古';el.appendChild(old);title+='（予想データが36時間以上前のものです。通信できる状態で開き直すと更新します）';}
     title+='。タップで予想の詳細へ移動します';
