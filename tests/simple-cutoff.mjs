@@ -30,3 +30,10 @@ test('Custom cutoff input stays visible while passing through a preset time',()=
  input.value='22:00';input.dispatchEvent(new Event('input'));assert.equal(card.hidden,false);
  input.blur();assert.equal(card.hidden,true);assert.equal(p.element('closeSel').value,'22:00');assert.equal(JSON.parse(p.stored.get(key)).deadline,'22:00');
 });
+test('Clearing the custom cutoff and leaving restores the cutoff in use',()=>{
+ const p=pageEngine({...config(),deadline:'13:30'},{navigator:{onLine:false}});const input=p.element('deadline');
+ input.focus();input.value='';input.dispatchEvent(new Event('input'));assert.equal(input.getAttribute('aria-invalid'),'true');
+ assert.equal(JSON.parse(p.stored.get(key)).deadline,'13:30');
+ input.blur();assert.equal(input.value,'13:30');assert.notEqual(input.getAttribute('aria-invalid'),'true');
+ assert.equal(JSON.parse(p.stored.get(key)).deadline,'13:30');assert.equal(p.element('closeSel').value,'custom');
+});

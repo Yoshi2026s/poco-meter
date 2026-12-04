@@ -4302,7 +4302,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   function commitMiniClose(){commitClose(this.value);}
   $('miniClose').addEventListener('input',commitMiniClose);$('miniClose').addEventListener('change',commitMiniClose);$('miniClose').addEventListener('blur',function(){if(this.value!==state.deadline&&this.value!=='custom')commitMiniClose.call(this);syncClose();});
   // 手入力中に13:00・22:00・00:00を経由しても入力欄を隠さない（離れたときに選択肢へ戻す）。
-  $('deadline').addEventListener('input',function(){if(toMins(this.value)!==null)pendingCloseCustom=false;syncClose();});$('deadline').addEventListener('blur',syncClose);
+  // 空欄・不正な時刻のまま離れたときは、使われている締め時刻に表示を戻す（締め時刻は変えない）。
+  $('deadline').addEventListener('input',function(){if(toMins(this.value)!==null)pendingCloseCustom=false;syncClose();});$('deadline').addEventListener('blur',function(){if(toMins(this.value)===null){this.value=state.deadline||'22:00';flagInput(this,'');}syncClose();});
   // 起動時は常に折りたたみ、同じ画面での操作・明示的な移動で開く。
   if(!isRecord(state.collapsed))state.collapsed={};
   function setSectionCollapsed(sec,collapsed){
