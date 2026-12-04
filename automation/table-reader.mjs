@@ -4,6 +4,7 @@
 // clear margin AND the image reads all of its already-known cells exactly.
 // Nothing here guesses: unclear cells are left out.
 import {inflateSync} from 'node:zlib';
+import {validTriple} from '../lib/border-source.mjs';
 
 export const MIN_MARGIN = 8;          // misreads seen so far scored 0.44; correct reads >= 12
 const DARK = 120, GW = 12, GH = 16, MAX_SAMPLES_PER_DIGIT_PER_IMAGE = 60;
@@ -221,7 +222,8 @@ export function readTables(tables, known, {minMargin = MIN_MARGIN, minKnownCells
   return {results, images};
 }
 
-// Groups accepted cell values into rows; a rank is kept only with all three values confident and rising.
+// Groups accepted cell values into rows; a rank is kept only with all three values confident and rising
+// (and within the saved-data limits, so one misread huge number cannot stop the whole save).
 export function rowsFromResults(results, sourceURLFor) {
   const byKey = new Map();
   for (const r of results) {
@@ -231,7 +233,7 @@ export function rowsFromResults(results, sourceURLFor) {
   const rows = new Map(), rejected = [];
   for (const e of byKey.values()) {
     const v = e.vals;
-    if (v.some(x => x === null || x === undefined) || !(v[0] > 0 && v[0] <= v[1] && v[1] <= v[2])) { rejected.push({date: e.date, close: e.close, rank: e.rank, vals: v}); continue; }
+    if (!validTriple(v)) { rejected.push({date: e.date, close: e.close, rank: e.rank, vals: v}); continue; }
     const key = e.date + '|' + e.close, row = rows.get(key) ?? {date: e.date, close: e.close, ranks: {}, sourceURL: sourceURLFor(e.date, e.close), images: new Set()};
     row.ranks[e.rank] = v; e.images.forEach(i => row.images.add(i)); rows.set(key, row);
   }
