@@ -591,6 +591,27 @@ test('49b unsaved help/history pages opened offline explain the situation and li
   assert.match(await (await event.response).text(), /pococha-help/);
 });
 
+test('49c help/history pages opened online replace the stale saved copy; invalid pages do not', async () => {
+  const key = new URL('/border-history', HOME).href;
+  const fresh = () => new FakeResponse('<!doctype html><meta name="pococha-history" content="border-history-v1"><main>fresh</main>',
+    { url: key, type: 'basic', headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const h = harness({ seed: { [CACHE]: { [key]: assetResponse('/border-history') } }, fetch: async () => fresh() });
+  const online = h.dispatch('fetch', { request: request('/border-history') });
+  assert.match(await (await online.response).text(), /fresh/);
+  await lifetime(online);
+  assert.match(await h.cached(key).clone().text(), /fresh/);
+  // A login page or error page served at the same path must not replace the saved table.
+  h.setFetch(async () => new FakeResponse('<!doctype html><main>login</main>',
+    { url: key, type: 'basic', headers: { 'Content-Type': 'text/html' } }));
+  const wrong = h.dispatch('fetch', { request: request('/border-history') });
+  assert.match(await (await wrong.response).text(), /login/);
+  await lifetime(wrong);
+  assert.match(await h.cached(key).clone().text(), /fresh/);
+  h.setFetch(async () => { throw new Error('offline'); });
+  const offline = h.dispatch('fetch', { request: request('/border-history') });
+  assert.match(await (await offline.response).text(), /fresh/);
+});
+
 test('50 fetch handler bypasses query, API, external and non-GET asset requests', () => {
   const h = harness();
   for (const req of [request(`${ASSETS[0]}?token=private`), request('/api/records'), request('/?token=private'),
