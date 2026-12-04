@@ -2839,7 +2839,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   // END COMPACT HISTORY STORAGE
   var loadWarning=false,storageFailed=false,storageConflict=false,hasSavedGoalMode=false,raw,lastSavedRaw=null;
   try{raw=localStorage.getItem(KEY);}catch(e){storageFailed=true;}
-  lastSavedRaw=raw||null;
+  // 空文字が残っていても「別の画面で変更」と誤判定して保存を止めないよう、読んだ値そのものを基準にする。
+  lastSavedRaw=typeof raw==='string'?raw:null;
   try{if(raw){var s=JSON.parse(raw);if(isRecord(s)){try{s=unpackStoredState(s);}catch(e){s=recoverStoredState(s);loadWarning=true;}hasSavedGoalMode=Object.prototype.hasOwnProperty.call(s,'pick')&&(s.pick===''||/^[012]$/.test(String(s.pick)));Object.keys(state).concat(['log13','log24','seedVer13','coreCount','collapsed','currentSavedAt']).forEach(function(k){if(s[k]!==undefined&&s[k]!==null)state[k]=s[k];});}else loadWarning=true;}}catch(e){loadWarning=true;}
   ['log','log13','log24'].forEach(function(k){var clean=cleanLog(state[k],false);if(state[k]!==undefined&&JSON.stringify(clean)!==JSON.stringify(state[k]))loadWarning=true;state[k]=clean;});
   ['items','presets'].forEach(function(k){var clean=cleanList(state[k],false);if(JSON.stringify(clean)!==JSON.stringify(state[k]))loadWarning=true;state[k]=clean;});
@@ -2891,9 +2892,10 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if(!isRecord(state.collapsed))state.collapsed={};
   if(!Number.isFinite(state.currentSavedAt)||state.currentSavedAt<=0||state.currentSavedAt>Date.now())state.currentSavedAt=Date.now();
   // Retain malformed input before normalization so it can still be recovered.
-  if(loadWarning&&raw){try{localStorage.setItem(KEY+'-recovery',raw);}catch(e){}}
+  var recoveryNotKept=false;
+  if(loadWarning&&raw){try{localStorage.setItem(KEY+'-recovery',raw);}catch(e){recoveryNotKept=true;}}
   // 保存に一度失敗した後で保存できたときは、失敗の案内を起動時の読込警告へ戻す。
-  var LOAD_WARNING_TEXT='保存データの形式が一部正しくなかったため、有効な記録だけ読み込みました。内容をご確認ください。';
+  var LOAD_WARNING_TEXT='保存データの形式が一部正しくなかったため、有効な記録だけ読み込みました。内容をご確認ください。'+(recoveryNotKept?'修復前のデータを端末に控えられなかったため、この画面を閉じる前に「バックアップ・CSV出力」で「修復前の保存データ（復旧用）」を保存してください。':'');
   function markStorageConflict(cleared){storageConflict=true;storageFailed=true;var status=document.getElementById('storageStatus');if(status){status.hidden=false;status.textContent=cleared?'保存データが別の画面で削除されました。この画面からは戻しません。必要な内容をバックアップしてから再読み込みしてください。':'別の画面で保存データが変更されました。この画面からは上書きしません。ここでの変更をバックアップしてから再読み込みしてください。';}if(typeof offlineReady==='boolean')renderOfflineStatus();}
   function save(){if(storageConflict){storageFailed=true;return false;}try{
     var existing=localStorage.getItem(KEY);if(existing!==lastSavedRaw){markStorageConflict(existing===null);return false;}
