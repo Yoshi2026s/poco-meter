@@ -6,7 +6,8 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tools="${POCOCHA_TEST_TOOLS:-${TMPDIR:-/tmp}/poco-meter-test-tools}"
-log="${TMPDIR:-/tmp}/poco-meter-check"
+# ログと生成物の控えは作業フォルダーごとに分ける（複数のworktreeで同時に実行すると控えが混ざり、別フォルダーの index.html 等で上書きされるため）
+log="${TMPDIR:-/tmp}/poco-meter-check-$(pwd -P | cksum | cut -d' ' -f1)"
 mkdir -p "$log"
 if [[ ! -d "$tools/node_modules/acorn" ]]; then
   npm install --prefix "$tools" --no-save --no-audit --no-fund --ignore-scripts acorn@8.15.0 >/dev/null 2>&1 || { echo "NG: acorn を準備できません"; exit 1; }
@@ -26,6 +27,8 @@ run pages-build node scripts/build-pages.mjs --out="$log/_site"
 # 生成物（過去ボーダー・E帯・メーター画面に書き写したイベント読み取り部品）が元ファイルと一致するか。不一致なら元に戻して知らせる。
 gen=(calculator/border-history.html calculator/e-border.html calculator/index.html)
 for f in "${gen[@]}"; do cp "$f" "$log/$(basename "$f").bak"; done
+# 途中で中断（Ctrl+C など）しても生成物を控えから戻す
+trap 'for f in "${gen[@]}"; do cp "$log/$(basename "$f").bak" "$f"; done; exit 130' INT TERM
 if node scripts/prepare-event-parse.mjs >"$log/prepare.log" 2>&1 && node scripts/prepare-event-calendar.mjs >>"$log/prepare.log" 2>&1 && node scripts/prepare-e-border.mjs >>"$log/prepare.log" 2>&1 && node scripts/prepare-history-page.mjs >>"$log/prepare.log" 2>&1; then
   stale=0
   for f in "${gen[@]}"; do cmp -s "$f" "$log/$(basename "$f").bak" || stale=1; cp "$log/$(basename "$f").bak" "$f"; done
@@ -34,6 +37,7 @@ else
   for f in "${gen[@]}"; do cp "$log/$(basename "$f").bak" "$f"; done
   echo "NG  generated-pages"; tail -n 20 "$log/prepare.log"; failed=1
 fi
+trap - INT TERM
 # ツール本体を変えたのに版が同じなら知らせる（既定ブランチとの差分で判定）
 base=$(git merge-base HEAD 'origin/(root)' 2>/dev/null || true)
 if [[ -n "$base" ]] && [[ -n "$(git diff --name-only "$base" -- calculator/)" ]] && ! git diff "$base" -- scripts/build-pages.mjs | grep -q '^+export const PAGES_VERSION'; then
