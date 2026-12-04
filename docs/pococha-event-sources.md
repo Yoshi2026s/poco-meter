@@ -8,6 +8,26 @@
 
 ## 2026-12-04（日本時間）
 
+### 参考・12時前後の再照合
+
+- 12/4 11:58開始回。前回保存PR214・2f6ac7e9ac8ba55c5505d0766713d19d62ffffc9（12/4 00:04頃日本時間）の24時間前まで重ねて検索。公式noteトップ・POCO LAND・Rain Tree・SKE48・SML・LIVESTAR・321・個人note・EMBERを照合。新規公式開催期間・日程変更・中止の確定0件。新しい事実のない開催を公式入力へ重複登録しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/taiseisan/n/n09c74c37ca82
+- 本日16:00からA1〜A3・B1〜B3・VoiceB1〜S6の20Stars受付開始予定（12/11 01:59:59締切、開催12/12 12:00〜12/16 23:59:59）。明日12/5 16:00はS1〜S3・S4〜S6受付開始予定（12/12 01:59:59締切、開催12/13 12:00〜12/17 23:59:59）。C・D・VoiceC/D受付は12/10 01:59:59までという既存公式条件のまま。https://report.pococha.com/n/nbf2c1188a729
+- SMLは12/5 23:59まで開催・所属D2以上・HP掲載特典という事務所本文のまま。Rain Treeは12/4〜18リレー配信、開始時刻の追加確定なし。SKE48は本日20:30北川愛乃・佐藤佳穂、明日19:00石黒友月・倉島杏実・坂本真凛、終了時刻保留。LIVESTARは12/15 23:59まで開催・受付。個人noteは11/29更新のままで独立した公式根拠に数えない。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://dena.com/jp/news/5484/ ・ https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://note.com/taiseisan/n/n09c74c37ca82
+- EMBERは12/3 22:17版127件のまま。前回追加した本日開始候補5件は公開データに維持、申込方法・締切・プライズ詳細の公式確定なし。明日開始のKimono MUSE準決勝は既存公開行あり（12/5 18:00〜12/11 20:59、掲載E1〜S6）。Music Pocochaワンコーラスは公開生成データに行がなかったため下表で補足。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+
+### 第三者カレンダーで確認した候補
+
+出典本文： https://yotei.ember-w.com/events/2026-12/ （12/3 22:17版）。同名別開催と既存入力を照合し、12/5開始の1件を補足。公式未確認、申込・プライズ詳細は保留。
+
+| 名前 | 開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| Music Pococha! ワンコーラスオリジナル楽曲 for vocals | 12/5 12:00〜12/9 23:59 | D1〜B3 |
+
+### 未確認・保留（参考・取得継続）
+
+- Rain Tree公式LPは今回も取得不可、ウォッチパーティー視聴対象変更は公式本文確認に至らず保留。321誕生日専用サイトも取得不可で前回の締切矛盾を解消したとはしない。アプリ内限定条件、SNS直接本文、未取得画像・動画説明欄は繰越。HAISHIN LAB不使用。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
+
+
 ### 参考・新着と開始日の照合
 
 - 12/4 00:00開始回。直近保存PR212・8ddc7d8daf79aadbe87020dc57a93db0ed4f4674（12/3 12:05頃日本時間）の24時間前まで重ねて検索。公式noteトップ・POCO LAND・Rain Tree・SKE48・SML・LIVESTAR・321・個人note・EMBERを照合。新規Pococha公式開催期間・日程変更・中止の確定0件。検索要約だけの変更案内は保留。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://ske48.co.jp/news/detail/60709 ・ https://note.com/taiseisan/n/n09c74c37ca82
