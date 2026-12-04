@@ -165,7 +165,7 @@ $('restore').onchange=async e=>{
  try{
   if(file.size>2000000)throw Error('ファイルは2MB以下にしてください。');const text=await file.text();if(id!==importId)return;if(busy||saving)throw Error('処理完了後にファイルを選び直してください。');
   if(/\.csv$/i.test(file.name)){const rows=eReadCSV(text);if(!rows.length)throw Error('記録がありません。');addBatch(rows,{label:'CSV取込'});}
-  else if(JSON.parse(text.replace(/^\uFEFF/,''))?.schema==='pococha-e-drafts-v1'){
+  else if((()=>{try{return JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw Error('JSON\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093\u3002CSV\u306F\u62E1\u5F35\u5B50\u300C.csv\u300D\u306E\u307E\u307E\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002');}})()?.schema==='pococha-e-drafts-v1'){
    const rows=eDraftDecode(text.replace(/^\uFEFF/,''));if(!rows.length)throw Error('下書きがありません。');const plan=eDraftPlan(draftRows(),rows,drafts.length);importNote=' 同じ内容の下書き '+plan.duplicates+'件を省略しました。';
    for(const r of plan.rows)addDraft(r,null,{original:r.original||null,restored:true});
   }else{const rows=eBackup(text),state=eState(text);addBatch(rows,{fullState:state,label:'JSONバックアップ取込'});}
@@ -205,7 +205,7 @@ $('chooseImages').onclick=()=>$('images').click();
 $('cancel').onclick=()=>{abortOCR?.abort();status('読取を中止しています。読取途中の内容も候補として残します。');if(worker){terminateWorker(worker);worker=null;}};
 $('images').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';if(busy||saving||!files.length)return;
- if(files.length>30||drafts.length+files.length>100)return status('画像は一度に30枚まで、候補は合計100件までです。'+(drafts.length?'今の候補は'+drafts.length+'件のため、あと'+Math.max(0,100-drafts.length)+'枚まで選べます。':''),true);
+ if(files.length>30||drafts.length+files.length>100)return status('画像は一度に30枚まで、候補は合計100件までです。'+(drafts.length?'今の候補は'+drafts.length+'件のため、あと'+Math.max(0,Math.min(30,100-drafts.length))+'枚まで選べます。':''),true);
  if(files.some(f=>!f.size||f.size>12000000||!(['image/jpeg','image/png','image/webp'].includes(f.type)||(!f.type&&/\.(png|jpe?g|webp)$/i.test(f.name)))))return status('JPEG・PNG・WebPの12MB以下の画像を選んでください。空ファイル・HEIC等は読み取れません。',true);
  if(files.reduce((n,f)=>n+f.size,0)>60000000)return status('画像の合計は60MB以下にしてください。少ない枚数で分けて選べます。',true);
  const id=++runId,controller=new AbortController(),signal=controller.signal;abortOCR=controller;busy=true;toggleBusy();$('ocrProgress').max=files.length*10;$('ocrProgress').value=0;
