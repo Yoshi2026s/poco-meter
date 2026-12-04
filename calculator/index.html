@@ -3380,10 +3380,10 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   var borderLoadShown=false;
   function borderFirstLoad(){return liveBorderBusy&&!liveBorderInfo;}
   var METHOD_LABELS={mean:'平均値',median:'中央値',p75:'上位25％の境界値',max:'期間内の最大値',min:'期間内の最小値'};
-  function recentWindow(ms,period){
+  function recentWindow(ms,period,ignoreAsOf){
     var spec=RECENT_PERIODS[period||'30d']||RECENT_PERIODS['30d'],now=jstNow(ms),yesterday=Date.UTC(now.y,now.m-1,now.d)-864e5;
     // The custom last day (集計最終日) applies to the 30-day window only.
-    var end=(period||'30d')==='30d'&&state.asOfDate&&validDate(state.asOfDate)?Date.parse(state.asOfDate+'T00:00:00Z'):yesterday;end=Math.min(end,yesterday)-spec.back*864e5;
+    var end=!ignoreAsOf&&(period||'30d')==='30d'&&state.asOfDate&&validDate(state.asOfDate)?Date.parse(state.asOfDate+'T00:00:00Z'):yesterday;end=Math.min(end,yesterday)-spec.back*864e5;
     var dates=[];for(var i=spec.days-1;i>=0;i--)dates.push(new Date(end-i*864e5).toISOString().slice(0,10));return {start:dates[0],end:dates[dates.length-1],dates:dates};
   }
   function recentStats(rank,idx){
@@ -3585,7 +3585,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     var a=avgFor(rank,last30());return a?{v:a.v,n:a.n,src:'昨日までの30日内の保存済み記録'}:null;
   }
   function recordDay(d){return validDate(d)&&Date.parse(d+'T00:00:00Z')<todayMs();}
-  function last30(){var win=recentWindow(),f=function(d){return validDate(d)&&d>=win.start&&d<=win.end;};f.recent=true;return f;}
+  // The border reference rows and their 30日を目標に button (which clears 集計最終日) both use the window ending yesterday.
+  function last30(){var win=recentWindow(undefined,'30d',true),f=function(d){return validDate(d)&&d>=win.start&&d<=win.end;};f.recent=true;return f;}
   function periodFilter(){var win=analysisWindow(state.rank),filter=function(d){return validDate(d)&&d>=win.start&&d<=win.end;};filter.recent=win.excludeLegacy;return filter;}
   function periodName(){return PERIOD_LABELS[state.period]||(state.period==='est'?'推定対象記録':'全記録');}
   function rangeFor(rank,idx,filterYM){
@@ -3616,7 +3617,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     return cnt?{v:sums.map(function(x){return Number((x*2n+BigInt(cnt))/(BigInt(cnt)*2n));}),n:cnt}:null;
   }
   function renderBorders(cur,baseMins,over){
-    var signature=JSON.stringify([state.rank,closeKey(),state.coreCount,cur,baseMins<1?Math.ceil(baseMins*60):Math.floor(baseMins),dataRevision,recentWindow().end,jstYM()]);if(signature===borderSignature)return;borderSignature=signature;
+    var signature=JSON.stringify([state.rank,closeKey(),state.coreCount,cur,baseMins<1?Math.ceil(baseMins*60):Math.floor(baseMins),dataRevision,recentWindow(undefined,'30d',true).end,jstYM()]);if(signature===borderSignature)return;borderSignature=signature;
     var el=$('borders');el.innerHTML='';
     var es=estimate(state.rank),ym=jstYM(),mon=avgFor(state.rank,ym),pv=avgFor(state.rank,prevYM()),m3=avgFor(state.rank,last3YM()),all=avgFor(state.rank,null);
     if(!all){el.innerHTML='<div class="empty">このランクの記録がありません。「記録の編集・バックアップ」から追加できます。</div>';$('avgNote').textContent='';return;}

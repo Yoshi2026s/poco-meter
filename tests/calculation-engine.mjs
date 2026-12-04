@@ -388,3 +388,24 @@ test('border max/min report the latest tied day regardless of save order, with t
   assert.equal(e.rangeDayLabel(`${year}-09-07`), '09/07');
   assert.equal(e.rangeDayLabel(`${year - 1}-09-07`), `${year - 1}/09/07`, 'An earlier-year day keeps its year');
 });
+
+test('border 30-day reference matches its 「30日を目標に」 target even when 集計最終日 is set', () => {
+  const e = engine();
+  e.state.deadline = '22:00';
+  e.state.log = {
+    '2026-09-03': { S2: [100, 200, 300] },
+    '2026-10-02': { S2: [300, 400, 500] },
+  };
+  e.state.provenance = {};
+  e.state.period = '30d';
+  e.state.asOfDate = '2026-09-03';
+  assert.equal(e.selectedStats('S2', 0).n, 1, 'The analysis window still honours 集計最終日');
+  const reference = e.estimate('S2');
+  assert.deepEqual(plain(reference.v), [200, 300, 400], 'Reference row uses the 30 days ending yesterday');
+  assert.equal(reference.n, 2);
+  assert.ok(e.useReferenceTargetMode('30日', 0));
+  assert.equal(e.state.asOfDate, '', 'The reference button clears 集計最終日');
+  const stats = e.selectedStats('S2', 0);
+  assert.equal(e.targetCalc(stats, e.state.targetMethod, e.state.bufferPct, e.state.roundUnit).target, reference.v[0],
+    'The button sets the value that was shown');
+});
