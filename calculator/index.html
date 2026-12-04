@@ -3574,15 +3574,18 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   function periodName(){return PERIOD_LABELS[state.period]||(state.period==='est'?'推定対象記録':'全記録');}
   function rangeFor(rank,idx,filterYM){
     var analysisRecords=analysisLog(rank),r=null;
-    Object.keys(analysisRecords).forEach(function(d){
+    // Sorted so that a tie reports the most recent day, whatever order the records were saved in.
+    Object.keys(analysisRecords).sort().forEach(function(d){
       if(!recordDay(d))return;
       if(filterYM){if(typeof filterYM==='function'){if(!filterYM(d))return;}else{var ym=d.slice(0,7);if(Array.isArray(filterYM)?filterYM.indexOf(ym)<0:ym!==filterYM)return;}}
       var v=analysisRecords[d][rank];if(!validTriple(v)||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;var x=v[idx];
       if(!r)r={max:x,maxD:d,min:x,minD:d,n:0};
-      if(x>r.max){r.max=x;r.maxD=d;} if(x<r.min){r.min=x;r.minD=d;} r.n++;
+      if(x>=r.max){r.max=x;r.maxD=d;} if(x<=r.min){r.min=x;r.minD=d;} r.n++;
     });
     return r;
   }
+  // 全期間 can span years: show the year when the day is not in the current JST year.
+  function rangeDayLabel(d){return (+d.slice(0,4)===jstNow().y?d.slice(5):d).replace(/-/g,'/');}
   function last3YM(){var n=jstNow(),out=[];for(var i=0;i<3;i++){var y=n.y,m=n.m-i;while(m<1){m+=12;y--;}out.push(y+'-'+String(m).padStart(2,'0'));}return out;}
   function jstYM(){var n=jstNow();return n.y+'-'+String(n.m).padStart(2,'0');}
   function avgFor(rank,filterYM){
@@ -3618,7 +3621,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       });
       var rg=rangeFor(state.rank,i,null);
       if(rg){var mm=document.createElement('div');mm.className='bline';
-        mm.innerHTML='<em>最大/最低</em><span class="v">'+fmt(rg.max)+' ／ '+fmt(rg.min)+'</span><span class="d">全'+rg.n+'日の記録から（最大 '+rg.maxD.slice(5).replace('-','/')+'・最低 '+rg.minD.slice(5).replace('-','/')+'）</span>';
+        mm.innerHTML='<em>最大/最低</em><span class="v">'+fmt(rg.max)+' ／ '+fmt(rg.min)+'</span><span class="d">全'+rg.n+'日の記録から（最大 '+rangeDayLabel(rg.maxD)+'・最低 '+rangeDayLabel(rg.minD)+'）</span>';
         r.appendChild(mm);}
       r.dataset.vals=sets.filter(function(p){return p[1];}).map(function(p){return String(p[1].v[i]);}).join(',');
       var bt=document.createElement('div');bt.className='btns';
