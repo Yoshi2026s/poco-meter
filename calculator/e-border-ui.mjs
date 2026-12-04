@@ -48,7 +48,7 @@ function render(){
 function recordBox(r){
   const box=node('article',undefined,'record');box.append(node('strong',r.date+' · '+eRankLabel(r.rank)+' · '+r.close+'時締め'));
   const values=node('div',undefined,'values');r.values.forEach((v,i)=>{const col=node('span',['±0','＋1','＋2'][i]);col.append(node('b',v));values.append(col);});box.append(values,node('div',r.source+'／画面表示値'+(r.values.some(v=>eValue(v).approx)?'（K・Mは概数）':''),'small'));
-  const actions=node('div',undefined,'actions');actions.append(button('編集',()=>{if(busy||saving)return status('処理完了後に編集してください。',true);if(drafts.some(d=>d.original&&eKey(d.original)===eKey(r)))return status('この記録はすでに編集候補にあります。',true);addDraft({...r,source:'端末で確認した画面表示値'},null,{original:r});}),button('コピー',event=>copyText(recordText([r]),event.currentTarget)),button('削除',async()=>{if(busy||saving)return status('処理完了後に削除してください。',true);if(!confirm(r.date+' '+eRankLabel(r.rank)+' '+r.close+'時の記録をごみ箱へ移しますか？'))return;try{const warning=await persist(eRemove(app,eKey(r)));render();status('ごみ箱へ移しました。ごみ箱から取り消せます。'+warning);}catch(e){status('削除できません：'+e.message,true);}},'danger'));box.append(actions);return box;
+  const actions=node('div',undefined,'actions');actions.append(button('編集',()=>{if(busy||saving)return status('処理完了後に編集してください。',true);const editing=drafts.find(d=>d.original&&eKey(d.original)===eKey(r));if(editing){editing.focus();return status('この記録はすでに編集候補にあります。候補を表示しました。',true);}addDraft({...r,source:'端末で確認した画面表示値'},null,{original:r});}),button('コピー',event=>copyText(recordText([r]),event.currentTarget)),button('削除',async()=>{if(busy||saving)return status('処理完了後に削除してください。',true);if(!confirm(r.date+' '+eRankLabel(r.rank)+' '+r.close+'時の記録をごみ箱へ移しますか？'))return;try{const warning=await persist(eRemove(app,eKey(r)));render();status('ごみ箱へ移しました。ごみ箱から取り消せます。'+warning);}catch(e){status('削除できません：'+e.message,true);}},'danger'));box.append(actions);return box;
 }
 function renderTrash(){
  $('trashCount').textContent='('+app.trash.length+'件)';$('trash').replaceChildren();if(!$('trashPanel').open)return;
@@ -154,7 +154,7 @@ async function copyText(text,trigger){
   $('copyText').select();
  }
 }
-$('copy').onclick=event=>{try{copyText(recordText(filtered()),event.currentTarget);}catch(e){resetCopyFeedback();$('copyStatus').textContent=e.message;}};
+$('copy').onclick=event=>{try{const rows=filtered();if(!rows.length)throw Error('条件に合う記録がありません。');copyText(recordText(rows),event.currentTarget);}catch(e){resetCopyFeedback();$('copyStatus').textContent=e.message;}};
 $('closeCopy').onclick=()=>{copyTrigger?.focus();$('copyFallback').hidden=true;$('copyStatus').textContent='';};
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'})),a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 $('export').onclick=()=>{try{if(storageBlocked)throw Error('保存内容を読み込めないため、復旧欄の「現在の保存内容をそのまま保存」を使ってください。');const snapshot=readStorage().state;flushDrafts();download('pococha-E-backup-'+eToday()+'.json',JSON.stringify({...JSON.parse(eEncode(snapshot)),exportedAt:new Date().toISOString()},null,2));status('端末に保存されている最新の全記録のバックアップ保存を開始しました。入力中の下書きは別のファイル保存を使ってください。');}catch(e){status('バックアップできません：'+e.message,true);}};
