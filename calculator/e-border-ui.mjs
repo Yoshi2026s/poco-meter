@@ -166,7 +166,7 @@ $('restore').onchange=async e=>{
   if(file.size>2000000)throw Error('ファイルは2MB以下にしてください。');const text=await file.text();if(id!==importId)return;if(busy||saving)throw Error('処理完了後にファイルを選び直してください。');
   if(/\.csv$/i.test(file.name)){const rows=eReadCSV(text);if(!rows.length)throw Error('記録がありません。');addBatch(rows,{label:'CSV取込'});}
   else if((()=>{try{return JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw Error('JSON\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093\u3002CSV\u306F\u62E1\u5F35\u5B50\u300C.csv\u300D\u306E\u307E\u307E\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002');}})()?.schema==='pococha-e-drafts-v1'){
-   const rows=eDraftDecode(text.replace(/^\uFEFF/,''));if(!rows.length)throw Error('下書きがありません。');const plan=eDraftPlan(draftRows(),rows,drafts.length);importNote=' 同じ内容の下書き '+plan.duplicates+'件を省略しました。';
+   const rows=eDraftDecode(text.replace(/^\uFEFF/,''));if(!rows.length)throw Error('下書きがありません。');const plan=eDraftPlan(draftRows(),rows,drafts.length);if(!plan.rows.length){status('取り込んだ下書き '+plan.duplicates+'件は、すべて入力中の候補と同じ内容のため追加していません。');return;}if(plan.duplicates)importNote=' 同じ内容の下書き '+plan.duplicates+'件を省略しました。';
    for(const r of plan.rows)addDraft(r,null,{original:r.original||null,restored:true});
   }else{const rows=eBackup(text),state=eState(text);addBatch(rows,{fullState:state,label:'JSONバックアップ取込'});}
   status('ファイルを検証しました。候補の内容を確認して保存してください。'+importNote);$('review').scrollIntoView({block:'start'});
