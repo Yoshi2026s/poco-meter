@@ -50,6 +50,17 @@ test('a single decodable image (no templates from other images) is left untruste
   assert.deepEqual(results, []);
 });
 
+test('an image without a table layout is left untrusted without stopping the other images', () => {
+  const blank = {key: 'blank', url: 'blank', sha256: 'blank', month: '2026-08', close: '22', group: 'S1-S6', img: {width: 200, height: 200, px: () => 255}};
+  const {results, images} = readTables([...tables(), blank], knownUpTo(7), {wanted: d => d > dateOf(7)});
+  const bad = images.find(i => i.key === 'blank');
+  assert.equal(bad.trusted, false);
+  assert.match(bad.knownCells, /^layout: /);
+  assert.ok(images.filter(i => i.key !== 'blank').every(i => i.trusted), JSON.stringify(images));
+  const {rows} = rowsFromResults(results, () => 'https://one-carat.com/campus/archives/1');
+  assert.deepEqual(rows.map(r => r.date).sort(), [dateOf(9), dateOf(10)]);
+});
+
 test('PNG data that inflates shorter or longer than the declared size is rejected', async () => {
   const {deflateSync} = await import('node:zlib');
   const chunk = (kind, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length, 0); b.write(kind, 4, 'ascii'); data.copy(b, 8); return b; };
