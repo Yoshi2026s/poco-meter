@@ -446,6 +446,36 @@
     "confirmed": "2026-11-28"
   },
   {
+    "name": "イベント限定アイテム あなたとともに きらぷるバタフライ Gothic編",
+    "date": "2026-12-06",
+    "end": "2026-12-08",
+    "startTime": "12:00",
+    "endTime": "23:59",
+    "rankRange": "D1〜S6",
+    "url": "https://yotei.ember-w.com/events/2026-12/",
+    "confirmed": "2026-12-05"
+  },
+  {
+    "name": "シマエナガがぴょっこりかくれんぼ もちエナガプロフィール",
+    "date": "2026-12-06",
+    "end": "2026-12-08",
+    "startTime": "12:00",
+    "endTime": "23:59",
+    "rankRange": "D1〜S6",
+    "url": "https://yotei.ember-w.com/events/2026-12/",
+    "confirmed": "2026-12-05"
+  },
+  {
+    "name": "配信の幅を広げよう Yamaha人気配信機材 AG01",
+    "date": "2026-12-06",
+    "end": "2026-12-10",
+    "startTime": "12:00",
+    "endTime": "23:59",
+    "rankRange": "D3〜S6",
+    "url": "https://yotei.ember-w.com/events/2026-12/",
+    "confirmed": "2026-12-05"
+  },
+  {
     "name": "Kimono MUSE 創刊号 専属モデル出演権 #3 決勝",
     "date": "2026-12-16",
     "end": "2026-12-20",
