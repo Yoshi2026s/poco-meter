@@ -6,6 +6,19 @@
 > 第三者掲載のイベント（半日・1日・複数日）は、表「| 名前 | 開催期間（日本時間） | 掲載ランク |」の行（例 `| ポコリンミニ シャイニー | 11/25 12:00〜23:59 | D3〜S6 |`、`| WINGプロフィール | 11/24 12:00〜11/26 23:59 | D1〜S6 |`）か、箇条書き「11/24の第三者掲載はA（12:00〜23:59、D3〜S6）、B（12:00〜11/26 23:59、D1〜S6）。」の形で書くと、「公式未確認」の印つきでメイン画面（開催中・本日のイベラス・明日開始）とイベントカレンダーに出ます（見出しに「参考」があっても読みます。→ data/calendar-event-candidates.json）。掲載元URLは表の直前の行に書きます。公式の行と同じ名前で期間が重なれば公式の方だけを出します。
 > 公式で確認できた行は「### 公式本文で確認」、一部が未確認・中止・延期のものは「### 未確認・保留」、第三者のサイトで見つけたものは「### 第三者カレンダーで確認した候補」の下に書きます。
 
+## 2026-12-06（日本時間）
+
+### 参考・0時台の横断照合
+
+- 12/6 00:01〜00:08確認。全イベントの直近保存PR222・784b050fbe9376e0f64bdf9f723045ff4a2c5529（12/5 12:08日本時間）の24時間前まで重ねて検索。公式noteトップ・POCO LAND・アイテムカレンダー、DeNA、SKE48、SML、LIVESTAR、321一覧、個人note、EMBER本文を再確認。新しい公式開催期間・日程変更・中止の確定0件。同じ開催回は再入力しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n803868883e7d ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/taiseisan/n/n09c74c37ca82
+- SML公式HPイベントは既存告知12/4 00:00〜12/5 23:59の終了時刻経過。所属D2以上・上位3名HP2か月掲載という本文条件のまま、結果確定とは区別する。20StarsはS1〜S3／S4〜S6の受付開始予定時刻12/5 16:00を経過、締切12/12 01:59:59、開催12/13 12:00〜12/17 23:59:59という既存日程。アプリ内エントリー実操作は確認していない。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://report.pococha.com/n/nbf2c1188a729
+- 本日19:00のSKE48は竹下茉莉花・中尾楓華・矢島凪。終了時刻は本文に記載なし、アーカイブなしの案内を維持。Rain Treeの12/4〜18リレー配信、LIVESTARクリスマス配信応援12/13 00:00〜12/22 23:59（同時刻申込締切・12/8時点B以上・4時間配信・フォーム等）の既存条件に変化なし。https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/
+- EMBERは12/5 13:46版127件へ表示更新。前回追加した本日12:00開始のきらぷるバタフライGothic編・もちエナガプロフィール（12/8 23:59まで、D1〜S6）・Yamaha AG01（12/10 23:59まで、D3〜S6）は同日程で公開event-daysにも3件を維持。本日23:59終了のPococha Profile CollectionとTEAM CUP、開催中のワンコーラス楽曲・Kimono MUSE準決勝等も既存掲載として照合。127件は非公式一覧の掲載行数であり、公式ID127開催を確定した件数ではない。参加方法・締切・プライズ詳細は追加確定なし。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+
+### 未確認・保留（参考・繰越）
+
+- X・Instagram・YouTubeを日付・企画名で検索したが、直接SNS本文・動画説明欄の取得確認には至らない。検索ミラーや抜粋だけで公式確定にしない。Rain Tree公式LPと321誕生日リンク先は取得不可で前回の視聴対象変更・締切矛盾は保留。アプリ限定条件、未取得告知画像・動画説明欄は繰越。公式アイテムカレンダーは本文取得したが月別具体的日程を抽出できず、別日程の根拠にしない。HAISHIN LABは使用しない。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december ・ https://x.com/pococha_jp ・ https://www.instagram.com/pococha_jp/ ・ https://www.youtube.com/@pococha
+
 ## 2026-12-05（日本時間）
 
 ### 参考・12時台の再照合
