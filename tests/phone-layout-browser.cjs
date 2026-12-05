@@ -1,5 +1,8 @@
 const assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+// file:// URL は pathToFileURL で作る。'file://'+パス だと Windows では C:\… の \ が CSS の url() でエスケープ扱いになり、
+// 空白入りのパスも壊れて Noto Sans JP が読めず、代替フォントで寸法を測ってしまう（エラーにならず気づけない）。
+const fileUrl=p=>pathToFileURL(p).href.replace(/[()'"]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..'),OUT=process.argv[2];
 if(!OUT)throw new Error('Pass a scratch output directory');
@@ -22,10 +25,12 @@ async function open(width,file,config={}){
  await p.clock.pauseAt(frozenAt);
  if(config.savedState)await p.addInitScript(state=>localStorage.setItem('pococha-meter-calc-v1',JSON.stringify(state)),config.savedState);
  if(config.virtualViewport)await p.addInitScript(()=>{const viewport=new EventTarget();Object.assign(viewport,{height:844,offsetTop:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:viewport});});
- await p.goto('file://'+file,{waitUntil:'domcontentloaded',timeout:15000});
- const css=fs.readFileSync(font,'utf8').replaceAll('url(./files/','url(file://'+path.dirname(font)+'/files/');
+ await p.goto(fileUrl(file),{waitUntil:'domcontentloaded',timeout:15000});
+ const css=fs.readFileSync(font,'utf8').replaceAll('url(./files/','url('+fileUrl(path.dirname(font))+'/files/');
  await p.addStyleTag({content:css+'body{font-family:"Noto Sans JP",sans-serif!important}'+(config.scale===2?'html{font-size:32px}':'')});
  await p.evaluate(()=>document.fonts.ready);
+ // 測定用フォントが実際に読めたか確かめる（読めないまま代替フォントで合否を出さない）
+ assert.ok(await p.evaluate(()=>[...document.fonts].some(f=>f.family.replace(/["']/g,'')==='Noto Sans JP'&&f.status==='loaded')),'Noto Sans JP could not be loaded from '+font);
  await p.evaluate(c=>{for(const [id,value] of [['screenTheme',c.theme||'dark'],['textWeight',c.weight||'bold']]){const e=document.getElementById(id);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}));}},config);
  if(config.defaultsOnly)return {context,p,errors};
  await fill(p,'#coreCountItems','40');await p.locator('#coreCountItems').press('Enter');await fill(p,'#targetMini','500K');await p.locator('#targetMini').press('Enter');await fill(p,'#currentMini','125K');
