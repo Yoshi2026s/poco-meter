@@ -96,3 +96,28 @@ test('上位25％の境界値 equals the maximum for 3 days or fewer, and 1-day 
   e.state.log={'2026-10-02':{S2:[700,800,900]}};e.state.period='d1';const one=e.selectedStats('S2',0);
   for(const m of ['mean','median','p75','max','min'])assert.equal(e.targetCalc(one,m,0,1).target,700,m);
 });
+test('The calculation-methods examples, labels and limits match the real calculation',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const methods=await readFile(new URL('../calculator/calculation-methods.html',import.meta.url),'utf8');
+  // Table of contents uses the same method names as the 算出方法 dropdown.
+  const options=[...html.match(/<select id="targetMethod"[^>]*>(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map(m=>[m[1],m[2]]);
+  const nav=[...methods.match(/<nav aria-label="算出方法の目次">(.*?)<\/nav>/)[1].matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(m=>[m[1],m[2]]);
+  assert.deepEqual(nav,options);
+  // Comparison table: 100・200・300・400・1,000 pt.
+  const e=engine();e.state.provenance={};
+  e.state.log=Object.fromEntries([100,200,300,400,1000].map((v,i)=>['2026-09-2'+i,{S2:[v,v+1,v+2]}]));
+  e.state.period='all';const stats=e.selectedStats('S2',0);
+  const table=Object.fromEntries([...methods.match(/<h2>5つの方法を同じ記録で比較<\/h2>(.*?)<\/section>/s)[1].matchAll(/<th scope="row">([^<]+)<\/th><td>([\d,]+) pt<\/td>/g)].map(m=>[m[1],Number(m[2].replace(/,/g,''))]));
+  for(const [value,label] of options)assert.equal(e.targetCalc(stats,value,0,1).target,table[label],label);
+  // 上乗せ・切り上げの例：平均400 pt → 10％上乗せ → 100 pt単位 → 500 pt。
+  assert.match(methods,/平均400 pt → 10％上乗せで440 pt<br>100 pt単位で切り上げ → <strong>目標500 pt<\/strong>/);
+  assert.equal(e.targetCalc(stats,'mean',10,100).target,500);
+  // Over the input limit gives no candidate.
+  assert.match(methods,/上乗せ・切り上げ後の値が入力上限を超える場合は、目標候補を出しません/);
+  const max=Math.floor(Number.MAX_SAFE_INTEGER/25);
+  e.state.log={'2026-09-20':{S2:[max,max,max]}};const big=e.selectedStats('S2',0);
+  assert.equal(e.targetCalc(big,'max',0,1).target,max);assert.equal(e.targetCalc(big,'max',10,1),null);
+  // 集計最終日 must be yesterday or earlier.
+  assert.match(methods,/集計最終日は昨日以前の日付だけ選べ/);
+  assert.match(html,/集計最終日は昨日以前の日付を選んでください。/);
+});
