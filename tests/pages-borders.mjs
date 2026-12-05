@@ -135,6 +135,22 @@ test('the committed data file is valid', async () => {
   assert.ok(data.records.length >= 1951);
 });
 
+test('validation refuses data the page would reject as a whole (serverDate, status, stamps, unpublished day)', () => {
+  const base = () => ({records: [{date: '2026-10-02', close: '22', ranks: {S1: [1, 2, 3]}, sourceURL: 'https://one-carat.com/campus/archives/1', checkedAt: '2026-10-02T00:00:00.000Z'}],
+    sync: {last_attempt: '2026-10-03T00:00:00.000Z', last_success: '', status: 'ok', message: ''}, serverDate: '2026-10-03'});
+  assert.doesNotThrow(() => validateData(base()));
+  const broken = [
+    d => { delete d.serverDate; },
+    d => { d.serverDate = '2026-02-30'; },
+    d => { d.sync.status = 'done'; },
+    d => { d.records[0].date = '2026-10-03'; },
+    d => { d.records[0].checkedAt = '2026-10-02 00:00:00'; },
+    d => { d.records[0].checkedAt = 'Oct 2 2026'; },
+    d => { d.sync.last_attempt = '2026-10-03T00:00:00.1234Z'; },
+  ];
+  for (const breakIt of broken) { const d = base(); breakIt(d); assert.throws(() => validateData(d), breakIt.toString()); }
+});
+
 test('the Pages build contains no Sites API, tracker or admin link, and its CSP covers every script', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'pages-'));
   try {
@@ -193,13 +209,14 @@ test('sudden changes against the recent median are reported, not blocked', () =>
   const url = 'https://one-carat.com/campus/archives/89496';
   const day = i => '2026-11-' + String(i + 1).padStart(2, '0');
   const records = Array.from({length: 10}, (_, i) => ({date: day(i), close: '22', ranks: {S2: [300000 + i * 1000, 600000, 900000], A1: [100000, 200000, 300000]}, sourceURL: url}));
-  const base = validateData({records, sync: {last_attempt: '', last_success: '', status: 'ok', message: ''}, serverDate: '2026-11-10'});
+  const base = validateData({records, sync: {last_attempt: '', last_success: '', status: 'ok', message: ''}, serverDate: '2026-11-11'});
+  const LATER = new Date('2026-11-13T00:00:00Z'); // 取込は対象日より後（本番と同じ日付関係）
   // 桁の読み違い（S2の3段とも10倍、A1の±0が1/3以下）
   const rows = [
     {date: '2026-11-11', close: '22', ranks: {S2: [3100000, 6100000, 9050000], A1: [101000, 199000, 301000]}, sourceURL: url},
     {date: '2026-11-12', close: '22', ranks: {S2: [320000, 650000, 950000], A1: [30000, 200000, 300000]}, sourceURL: url},
   ];
-  const merged = mergeBorders(base, {rows, partial: false}, NOW);
+  const merged = mergeBorders(base, {rows, partial: false}, LATER);
   assert.deepEqual(merged.touched, ['2026-11-11|22', '2026-11-12|22']);
   const found = detectSuddenChanges(merged.data, merged.touched);
   assert.deepEqual(found.map(f => [f.date, f.rank, f.tier]), [['2026-11-11', 'S2', '±0'], ['2026-11-11', 'S2', '+1'], ['2026-11-11', 'S2', '+2'], ['2026-11-12', 'A1', '±0']]);
@@ -208,5 +225,5 @@ test('sudden changes against the recent median are reported, not blocked', () =>
   assert.deepEqual(detectSuddenChanges(merged.data, []), []);
   assert.equal(merged.data.records.length, 12);
   // 再確認で同じ値なら touched に入らない
-  assert.deepEqual(mergeBorders(merged.data, {rows, partial: false}, NOW).touched, []);
+  assert.deepEqual(mergeBorders(merged.data, {rows, partial: false}, LATER).touched, []);
 });
