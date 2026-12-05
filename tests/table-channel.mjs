@@ -3,7 +3,7 @@
 // (tests/fixtures/table-2026-09-22-*.png): day 8 is blank, and one digit (9/10 S3 +1) is smudged.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile, writeFile, mkdtemp, rm} from 'node:fs/promises';
+import {readFile, writeFile, mkdtemp, rm, chmod} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {decodePNG, readTables, rowsFromResults, GROUPS} from '../automation/table-reader.mjs';
@@ -202,6 +202,34 @@ test('a broken provenance file stops the table channel and is never overwritten'
     assert.equal(await readFile(provenanceFile, 'utf8'), broken, 'earlier provenance entries are kept');
     assert.ok(!net.calls.some(u => u.includes('fixture-')), 'no table image is downloaded');
   } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
+});
+
+test('a table image path that climbs out of the uploads folder is never fetched', async () => {
+  const sneaky = 'https://one-carat.com/campus/wp-content/uploads/../../x.png';
+  const html = articleHTML.replace(IMG('D1-C3'), sneaky);
+  const net = site({[ARTICLE]: () => new Response(html, {headers: {'Content-Type': 'text/html'}})});
+  await assert.rejects(collectFromTables({fetch: net.fetch, now: NOW, data: baseData(), indexHTML, lookbackDays: 40}), e => e.code === 'image-url-not-allowed');
+  assert.ok(!net.calls.includes(sneaky));
+});
+
+test('table rows are not saved when their provenance cannot be recorded', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'table-'));
+  const file = join(dir, 'borders.json'), provenanceFile = join(dir, 'border-provenance.json');
+  try {
+    await writeFile(file, JSON.stringify(baseData()));
+    await writeFile(provenanceFile, '[]\n');
+    await chmod(provenanceFile, 0o444);
+    try { await writeFile(provenanceFile, '[]\n'); t.skip('read-only files are still writable here'); return; } catch { /* expected: the write is refused */ }
+    const net = site({[SOURCE_INDEX]: () => new Response(indexHTML, {headers: {'Content-Type': 'text/html'}})});
+    const report = await updateBordersFile({file, fetch: net.fetch, now: NOW, provenanceFile});
+    assert.equal(report.table.status, 'stopped');
+    assert.ok(net.calls.some(u => u.includes('fixture-')), 'the table images were read');
+    const saved = JSON.parse(await readFile(file, 'utf8'));
+    assert.ok(!saved.records.some(r => r.date === dateOf(9) || r.date === dateOf(10)), 'image-read days without provenance are not saved');
+  } finally {
+    await chmod(provenanceFile, 0o644).catch(() => {});
     await rm(dir, {recursive: true, force: true});
   }
 });
