@@ -1,6 +1,9 @@
 export const HISTORY_RANKS=['S6','S5','S4','S3','S2','S1','A3','A2','A1','B3','B2','B1','C3','C2','C1','D3','D2','D1','E'];
 export const HISTORY_CLOSES=['13','22','24'];
 export const HISTORY_RESPONSE_MAX_BYTES=8*1024*1024;
+// 日付×締め時間の件数上限。1日3件ずつ増えるため旧上限5000件では約2年で公開データ全体が読めなくなる。
+// 実際の大きさは HISTORY_RESPONSE_MAX_BYTES（8MB）で抑える。
+export const HISTORY_MAX_RECORDS=20000;
 // Count bytes delivered by Fetch (after content decoding), before UTF-8 decoding.
 // Content-Length alone cannot bound a compressed or incorrectly declared body.
 export async function readHistoryResponse(response,signal){
@@ -59,7 +62,7 @@ export function validHistoryDate(v){return typeof v==='string'&&/^20\d{2}-\d{2}-
 export function validHistoryTriple(v){return Array.isArray(v)&&v.length===3&&v.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=MAX)&&v[0]<=v[1]&&v[1]<=v[2];}
 export function historySource(v){if(typeof v!=='string')return '';try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname==='one-carat.com'&&/^\/campus\/archives\/\d+$/.test(u.pathname)&&!u.search&&!u.hash?u.href:'';}catch{return '';}}
 export function normalizeHistoryRows(rows,origin='archive'){
- if(!Array.isArray(rows)||rows.length>5000)throw Error('記録の件数・形式が正しくありません。');
+ if(!Array.isArray(rows)||rows.length>HISTORY_MAX_RECORDS)throw Error('記録の件数・形式が正しくありません。');
  return rows.flatMap(row=>{
   if(!isObject(row)||!validHistoryDate(row.date)||!HISTORY_CLOSES.includes(String(row.close))||!isObject(row.ranks))return [];
   return Object.entries(row.ranks).flatMap(([rank,values])=>HISTORY_RANKS.includes(rank)&&validHistoryTriple(values)?[{date:row.date,close:String(row.close),rank,values:values.slice(),origin,source:historySource(row.sourceURL),checkedAt:typeof row.checkedAt==='string'?row.checkedAt.slice(0,40):''}]:[]);
