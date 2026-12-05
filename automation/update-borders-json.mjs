@@ -191,20 +191,33 @@ export async function collectFromSource({fetch, now = new Date(), htmlCache = ne
   return {rows, partial: ['13', '22', '24'].some(c => !closes.has(c)), log, articles, indexHTML};
 }
 
+// The page (mergeLiveBorders/cleanBorderSync in calculator/index.html) rejects the whole file when any
+// of these rules fail, so every reader would keep showing "取得・検証失敗". Check the same rules here,
+// so the update or the Pages build stops instead of publishing data that no browser accepts.
+const SYNC_STATUSES = ['ok', 'partial', 'unavailable', 'pending'];
+const isoStamp = v => {
+  if (typeof v !== 'string' || v.length > 40) return false;
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(v);
+  if (!m || !validDate(m[1]) || +m[2] > 23 || +m[3] > 59 || +m[4] > 59) return false;
+  if (m[5] !== 'Z' && (+m[5].slice(1, 3) > 23 || +m[5].slice(4) > 59)) return false;
+  return Number.isFinite(Date.parse(v));
+};
 export function validateData(data) {
-  if (!data || !Array.isArray(data.records) || typeof data.sync !== 'object' || data.sync === null) throw new Error('Invalid borders data');
+  if (!data || !Array.isArray(data.records) || data.records.length > 5000 || typeof data.sync !== 'object' || data.sync === null) throw new Error('Invalid borders data');
+  if (!validDate(data.serverDate) || !SYNC_STATUSES.includes(data.sync.status)) throw new Error('Invalid borders serverDate or sync status');
   const seen = new Set();
   for (const r of data.records) {
     const key = r?.date + '|' + r?.close;
-    if (!validDate(r?.date) || !['13', '22', '24'].includes(r?.close) || !sourceUrl(r?.sourceURL) || seen.has(key)) throw new Error('Invalid border record ' + key);
+    // A day on or after serverDate is not published yet; the page refuses such a file.
+    if (!validDate(r?.date) || r.date >= data.serverDate || !['13', '22', '24'].includes(r?.close) || !sourceUrl(r?.sourceURL) || seen.has(key)) throw new Error('Invalid border record ' + key);
     const ranks = Object.entries(r.ranks ?? {});
     if (ranks.length < 1 || ranks.length > 18 || ranks.some(([rank, v]) => !RANKS.includes(rank) || !validTriple(v))) throw new Error('Invalid border ranks ' + key);
-    if (r.checkedAt !== undefined && !Number.isFinite(Date.parse(r.checkedAt))) throw new Error('Invalid checkedAt ' + key);
+    if (r.checkedAt !== undefined && !isoStamp(r.checkedAt)) throw new Error('Invalid checkedAt ' + key);
     seen.add(key);
   }
   for (const field of ['last_attempt', 'last_success']) {
     const v = data.sync[field];
-    if (v !== '' && v !== undefined && !Number.isFinite(Date.parse(v))) throw new Error('Invalid sync ' + field);
+    if (v !== '' && v !== undefined && v !== null && !isoStamp(v)) throw new Error('Invalid sync ' + field);
   }
   return data;
 }
