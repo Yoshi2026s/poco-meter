@@ -4033,7 +4033,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     renderStudio();
     var editKey=closeKey()+'|'+state.rank+'|'+$('editDate').value;if(editKey!==editorContext)loadEditor();
     var itemListSignature=JSON.stringify(state.items)+':'+tgt+':'+remain;if(listSignatures.items!==itemListSignature){listSignatures.items=itemListSignature;renderList($('items'),state.items,tgt?remain:null);}
-    var stale=cur>0&&meterWindow(state.currentSavedAt).end!==period.end;
+    // 入力時刻は端末時計で保存するため、サーバー時刻で同期中は同じ時計の差を足して締めと比べる。
+    var stale=cur>0&&meterWindow(state.currentSavedAt+(nowMs-Date.now())).end!==period.end;
     $('periodNotice').hidden=!stale;$('periodNoticeActions').hidden=!stale;$('miniPeriodReview').hidden=!stale;$('periodNotice').textContent=stale?'締め時刻を過ぎ、新しいメーター期間になっています。現在値は前の入力を保持しています。Pocochaの現在値を確認して入力するか、0にリセットしてください。':'';
     renderNextMove({tgt:tgt,remain:remain,done:done,period:period,nowMs:nowMs,stale:stale,borderLoading:borderLoading});
 

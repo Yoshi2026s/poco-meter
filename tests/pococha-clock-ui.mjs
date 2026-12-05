@@ -310,3 +310,18 @@ test('Unavailable monotonic clocks leave a usable and honestly labeled device-cl
   page.element('currentTop').value = '1000'; page.element('currentTop').dispatchEvent(new Event('input'));
   assert.equal(page.element('remain').textContent, '99K');
 });
+
+for (const [device, server, label] of [
+  ['2026-10-03T22:00:30+09:00', '2026-10-03T21:59:58+09:00', 'device clock ahead, before the server cutoff'],
+  ['2026-10-03T21:59:40+09:00', '2026-10-03T22:00:10+09:00', 'device clock behind, after the server cutoff'],
+]) test('A current value entered near the cutoff is judged by the synchronized clock (' + label + ')', async () => {
+  const c = await clockPage({ deadline: '22:00', current: '0' });
+  c.page.setNow(device);
+  await c.reply(sample(server));
+  assert.equal(sourceLabel(c.page), 'Pocochaサーバー時刻');
+  const input = c.page.element('currentMini');
+  input.value = '1200'; input.dispatchEvent(new Event('input'));
+  c.page.tick(1000);
+  for (const id of ['periodNotice', 'periodNoticeActions', 'miniPeriodReview'])
+    assert.equal(c.page.element(id).hidden, true, id + ' must stay hidden for a value entered in the current period');
+});
