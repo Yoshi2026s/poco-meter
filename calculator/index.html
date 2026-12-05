@@ -2278,6 +2278,15 @@ html:root body .history-portal-arrow{font-size:1.4rem!important;line-height:1}
   html:root body #mini.main-screen #itemsWindowTitle{white-space:nowrap!important}
   html:root body #mini.main-screen #coreCountItems{width:80px!important;min-width:0!important;padding-left:6px!important;padding-right:6px!important}
 }
+/* 389px以下：下のボタン「残りポイントをコピー」が「…をコ／ピー」と語の途中で2行に折れ、隣の「常時表示モード」より10px高くなっていた → 文字を少し詰めて1行に（2つのボタンは同じ大きさで揃える） */
+@media (max-width:389px){
+  html:root body #mini.main-screen .main-tools :is(#copyRemaining,#alwaysOnOpen){font-size:13px!important;letter-spacing:-.02em;padding-left:4px!important;padding-right:4px!important}
+}
+@media (max-width:339px){
+  html:root body #mini.main-screen .main-tools :is(#copyRemaining,#alwaysOnOpen){font-size:12px!important}
+}
+/* 時計の下の「標準時との差 未確認（端末時刻）」が「端／末時刻」と語の途中で折れていた → 空白・かっこの位置でだけ折り返す（入りきらない長さのときだけ従来どおり折る） */
+html:root body #mini.main-screen #miniClockAccuracy{word-break:keep-all;overflow-wrap:anywhere}
 /* 2026-11-14 見た目の手直し（2回目）
    ・補助メニューの中の小見出し（既定の目標設定・保存済み記録など）：下に浮いた線だけで開閉できると分からなかった → 線を消し、換算条件と同じ ▸／▾ の印を付ける
    ・中身が空のときに出ていた枠（算出方法の比較の下の空の帯）・空の一覧の余白を出さない
