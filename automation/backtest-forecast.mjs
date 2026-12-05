@@ -124,7 +124,7 @@ function stats(rows, predict) {
     n: rows.length, days: new Set(rows.map(r => r.date)).size,
     medianAbsErr: r1(abs[abs.length >> 1] * 100), meanAbsErr: r1(abs.reduce((s, x) => s + x, 0) / abs.length * 100),
     within5: share(x => near(x.e, 0.05)), within10: share(x => near(x.e, 0.10)), within20: share(x => near(x.e, 0.20)),
-    inRange: share(x => x.r.inRange), baseMedianAbsErr: r1(babs[babs.length >> 1] * 100), baseWithin10: share(x => Math.abs(x.b) <= 0.10),
+    inRange: share(x => x.r.inRange), baseMedianAbsErr: r1(babs[babs.length >> 1] * 100), baseWithin10: share(x => near(x.b, 0.10)), // 補正ありと同じ丸めで比べる（ちょうど±10%の扱いをそろえる）
   };
 }
 
