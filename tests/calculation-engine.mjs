@@ -409,3 +409,13 @@ test('border 30-day reference matches its 「30日を目標に」 target even wh
   assert.equal(e.targetCalc(stats, e.state.targetMethod, e.state.bufferPct, e.state.roundUnit).target, reference.v[0],
     'The button sets the value that was shown');
 });
+
+test('on the 1st of a month the empty 当月 window is not captioned as a reversed date range', () => {
+  const baseline = plain(engine().state);
+  const page = pageEngine({ ...baseline, period: 'month' });
+  assert.equal(page.element('analysisCaption').textContent, '2026-10-01〜2026-10-02 / 22時締め / S2（3つのボーダー）');
+  page.setNow('2026-11-01T12:00:00+09:00');
+  page.tick(1000);
+  assert.equal(page.element('scopeLine').textContent, '当月 · 完了した対象日なし · 22時締め · S2 ±0');
+  assert.equal(page.element('analysisCaption').textContent, '完了した対象日なし / 22時締め / S2（3つのボーダー）');
+});
