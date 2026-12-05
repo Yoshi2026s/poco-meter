@@ -78,6 +78,8 @@ export function recordForecasts({borders, events, factors, backtest, html, log, 
     if (!ranks) continue;
     // 欠損（0）は null にして答え合わせから外す
     const fresh = Object.fromEntries(Object.entries(ranks).filter(([r]) => e.forecasts[r]).map(([r, v]) => [r, (Array.isArray(v) ? v : []).map(x => (x > 0 ? x : null))]));
+    // 予想したランクに実際の値が1つも無い日（全部欠損・E帯だけの記録）は、まだ答え合わせしない（答え合わせ済みの日数・記録開始日に数えない）
+    if (!e.actual && !Object.values(fresh).some(v => v.some(x => x !== null))) continue;
     if (!e.actual) { e.actual = fresh; e.checkedAt = new Date(now).toISOString(); checked.push(key); continue; }
     // 答え合わせの時点で欠損（null・未取得のランク）だった所に後から値が入ったら、その所だけ書き足す（入っている実際の値は書き換えない）
     let filled = false;

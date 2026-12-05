@@ -130,6 +130,9 @@ assert.equal(e.aoRangeText({value: 100000, low: 90500, high: 105400}, ' 〜 '), 
   assert.ok(w.period.from < '2026-01-01' && w.period.to === '2026-01-20', '前年（2025年12月）分も答え合わせに入る');
   assert.ok(w.overall.n > r.overall.n);
   assert.deepEqual(Object.keys(w.byYear), ['2025', '2026']);
+  // 補正（目安の幅）を作る前の初めの月は、目安の幅に入った割合（inRange）の外れに数えない
+  assert.equal(w.byYear['2025'].inRange, null);
+  assert.equal(w.byYear['2026'].inRange, 100);
   assert.equal(w.evalModel, undefined, '全期間の答え合わせは月ごとの補正を使う（単一の評価用補正は持たない）');
   // 日ごとの答え合わせ（的中率カレンダー用）：日付の並びにそろえた誤差（0.1%単位の整数）。一定値の系列なので誤差0。
   const {lastHistory} = await import('../automation/backtest-forecast.mjs');
