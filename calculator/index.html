@@ -2203,6 +2203,14 @@ html.always-on-mode body #mini.main-screen #miniNowTime{font-size:clamp(18px,5.5
   html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-actions{flex:1 0 100%!important;justify-content:flex-start!important}
   html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-row{row-gap:2px!important;min-height:0!important}
 }
+/* 360px以上の詰め表示：見出し行の「戻す」が幅31pxと、359px以下（32px）より押しにくかった → 最小幅36pxに（見出し行には余白がある） */
+@media (min-width:360px) and (max-width:559px),(min-width:560px) and (max-height:500px){
+  html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-actions .mini-action{min-width:36px!important}
+}
+/* 指で操作する560px以上の画面（詰め表示でない縦長の画面）：見出し行のボタンが高さ32pxのままだった → 見出し行（44px）いっぱいの44pxに。行の高さは変わらない */
+@media (pointer:coarse) and (min-width:560px) and (min-height:501px){
+  html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-actions .mini-action{min-height:44px!important;height:44px!important}
+}
 @media (min-width:360px) and (max-width:379px),(min-width:560px) and (max-width:699px) and (max-height:500px){
   html:root body #mini.main-screen .main-card .ao-fvalue{font-size:26px!important}
 }
