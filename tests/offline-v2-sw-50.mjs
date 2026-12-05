@@ -756,3 +756,22 @@ test('A timed-out clock sample releases the worker so the next page can measure'
   await h.advance(10000);
   await lifetime(second);
 });
+
+test('One failed clock sample keeps the other samples instead of discarding the measurement', async () => {
+  let count = 0;
+  const h = harness({fetch: async () => {
+    count += 1;
+    if (count === 2) throw new TypeError('network blip');
+    return new FakeResponse('', {headers:{Date:new Date(EPOCH).toUTCString()}});
+  }});
+  const replies = [];
+  const event = h.dispatch('message', {source:client(), data:{type:'POCOCHA_CLOCK_MEASURE'},
+    ports:[{postMessage:value=>replies.push(value),close(){}}]});
+  await flush();
+  for (let i = 0; i < 3; i++) await h.advance(260);
+  await lifetime(event);
+  assert.equal(h.calls.length, 4);
+  assert.equal(replies.length, 1);
+  assert.ok(replies[0] && Number.isFinite(replies[0].lo) && replies[0].lo <= replies[0].hi);
+  assert.equal(h.timers.size, 0);
+});

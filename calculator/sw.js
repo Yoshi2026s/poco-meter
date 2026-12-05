@@ -221,10 +221,12 @@ async function sampleClock() {
     for (let i = 0; i < 4 && !controller.signal.aborted; i++) {
       const started = Date.now(), url = new URL('meter.webmanifest', HOME);
       url.searchParams.set('clock', started);
+      // One dropped sample on a shaky line must not discard the good ones.
       const response = await fetch(url.href, { method: 'HEAD', cache: 'no-store', mode: 'same-origin',
-        credentials: 'omit', redirect: 'error', signal: controller.signal });
-      const received = Date.now(), server = Date.parse(response.headers.get('date') || '');
-      if (response.ok && Number.isFinite(server) && received >= started && received - started <= 3000) {
+        credentials: 'omit', redirect: 'error', signal: controller.signal }).catch(() => null);
+      if (controller.signal.aborted) break;
+      const received = Date.now(), server = Date.parse(response?.headers.get('date') || '');
+      if (response?.ok && Number.isFinite(server) && received >= started && received - started <= 3000) {
         // HTTP Date has one-second resolution. Intersect the bounds from each sample.
         lo = Math.max(lo, started - server - 1000);
         hi = Math.min(hi, received - server);
