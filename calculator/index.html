@@ -5259,8 +5259,8 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   // 予想データのイベントに貼り付けのものを足す（同じ名前・同じ開始日は足さない）
   function aoMergeEvents(base,extra){var seen={},key=function(x){return aoEventName(x)+'|'+x.start;};base.forEach(function(x){seen[key(x)]=1;});return base.concat(extra.filter(function(x){if(seen[key(x)])return false;seen[key(x)]=1;return true;}));}
   function aoEventName(e){var t=aoCleanTitle(e.title),l=aoCleanTitle(String(e.label||'').replace(/\s*(開催期間|イベント期間|開催日程|開催日時|キャンペーン期間)$/,''));if(!l||l.length<2)return t;
-    // 「準決勝」「予選」など段階名だけのときは、記事タイトル（【】や記号を除いた先頭20字）を前に付ける
-    if(/^(予選|準決勝|決勝|本戦|本選|準々決勝|第d+(弾|回|ステージ|日程)|ステージd*|リーグ|前半|後半|DAYd+)/.test(l)&&l.length<=12){var q=t.match(/[『「]([^』」]{2,30})[』」]/);return (q?q[1]:t.replace(/【[^】]*】|[＼／]/g,'').trim().slice(0,20))+' '+l;}
+    // 「準決勝」「第2弾」「DAY1」など段階名だけのときは、記事タイトル（【】や記号を除いた先頭20字）を前に付ける（イベントカレンダーの eventCalendarName と同じ条件）
+    if(/^(予選|準決勝|決勝|本戦|本選|準々決勝|第\d+(弾|回|ステージ|日程)|ステージ\d*|リーグ|前半|後半|DAY\d+)/.test(l)&&l.length<=12){var q=t.match(/[『「]([^』」]{2,30})[』」]/);return (q?q[1]:t.replace(/【[^】]*】|[＼／]/g,'').trim().slice(0,20))+' '+l;}
     return l;}
   // 種類と対象（内容の手がかり）
   function aoEventKind(e){var k={big:'大型イベント',event:'イベント',collab:'コラボ・出演権',newcomer:'新規ライバー向け',mission:'ミッション',item:'アイテム',notice:'お知らせ'}[e.type]||'';var a=(e.audience||[]).filter(function(x){return k.indexOf(x)<0;});return (k?'・'+k:'')+(a.length?'・'+a.join('・'):'')+(e.sns?'・公式X/インスタ':'')+(e.candidate?'・公式未確認（第三者カレンダー掲載'+(e.rankRange?'・'+e.rankRange:'')+'）':'');}
