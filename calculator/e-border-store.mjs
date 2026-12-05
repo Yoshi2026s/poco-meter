@@ -7,8 +7,9 @@ export function eState(raw){
  const rows=eBackup(raw),seedKeys=new Set(E_SEEDS.map(eKey)),hidden=b.hiddenSeeds??[],trash=b.trash??[];
  if(!Array.isArray(hidden)||hidden.length>10||hidden.some(k=>typeof k!=='string'||!seedKeys.has(k))||new Set(hidden).size!==hidden.length)throw Error('初期記録の削除情報を確認できません。');
  if(!Array.isArray(trash)||trash.length>100)throw Error('ごみ箱の形式を確認できません。');
- if(new Set(trash.map(t=>t?.row&&eKey(t.row))).size!==trash.length)throw Error('ごみ箱内で同じ条件の記録が重複しています。');
  const cleanTrash=trash.map(t=>{if(!t||typeof t!=='object'||typeof t.removedAt!=='string'||!Number.isFinite(Date.parse(t.removedAt)))throw Error('ごみ箱の日時を確認できません。');return {row:eRow(t.row),removedAt:t.removedAt};});
+ // 形式を確かめてから重複を数える（壊れた項目を「重複」と誤って案内しない）。
+ if(new Set(cleanTrash.map(t=>eKey(t.row))).size!==cleanTrash.length)throw Error('ごみ箱内で同じ条件の記録が重複しています。');
  const lastChangedAt=typeof b.lastChangedAt==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(b.lastChangedAt)&&Number.isFinite(Date.parse(b.lastChangedAt))&&b.lastChangedAt.length<40?b.lastChangedAt:'';
  return {records:eMerge(E_SEEDS.filter(r=>!hidden.includes(eKey(r))),rows,true).rows,hiddenSeeds:hidden.slice(),trash:cleanTrash,lastChangedAt};
 }

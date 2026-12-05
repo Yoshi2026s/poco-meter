@@ -52,6 +52,9 @@ for(const raw of ['{','null','[]','{"rank":"E9"}','{"month":"2026-13"}']){const 
 {
  const memory=new Map([[E_KEY,'broken'],[E_RECOVERY_KEY,'healthy-copy']]),store={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};assert.throws(()=>eWrite(store,seed,'broken'),/上書きを停止/);assert.equal(memory.get(E_KEY),'broken');assert.equal(memory.get(E_RECOVERY_KEY),'healthy-copy');
 }
+// Broken trash items are reported as broken, not as duplicates.
+assert.throws(()=>eState(JSON.stringify({schema:E_SCHEMA,records:[],trash:[{removedAt:'2026-10-01T00:00:00Z'},{removedAt:'2026-10-01T00:00:00Z'}]})),e=>!/重複/.test(e.message));
+assert.throws(()=>eState(JSON.stringify({schema:E_SCHEMA,records:[],trash:[{row,removedAt:'2026-10-01T00:00:00Z'},{row:{...row,rank:'E'},removedAt:'2026-10-02T00:00:00Z'}]})),/重複/);
 
 {
  const h=eHarness();try{h.eval('for(let i=0;i<95;i++)addDraft({date:"",rank:"E1",close:"24",values:["","",""]})');await h.click('fillMissing');assert.equal(h.eval('drafts.length'),95);assert.ok(h.get('status').textContent.includes('空きが不足'));h.eval('busy=true');await h.click('fillMissing');assert.equal(h.eval('drafts.length'),95);}finally{h.close();}
