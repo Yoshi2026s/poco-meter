@@ -4107,7 +4107,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   $('deadline').value=state.deadline||'22:00';
   var inputErrors={};
   function flagInput(el,error){
-    el.setCustomValidity(error||'');el.setAttribute('aria-invalid',String(!!error));el.setAttribute('aria-describedby',el.id==='target'?'manualTargetHelp inputStatus':el.id==='coreCountItems'?'coreCountItemsError inputStatus':el.id==='coreCountTop'?'coreBonusTop coreInputError inputStatus':el.id==='quickBufferPct'?'quickBufferError inputStatus':el.id==='currentMini'?'currentMiniError inputStatus':el.id==='targetMini'?'targetMiniError inputStatus':'inputStatus');
+    el.setCustomValidity(error||'');el.setAttribute('aria-invalid',String(!!error));el.setAttribute('aria-describedby',el.id==='target'?'manualTargetHelp inputStatus':el.id==='coreCountItems'?'coreCountItemsError inputStatus':el.id==='coreCountTop'?'coreBonusTop coreInputError inputStatus':el.id==='quickBufferPct'?'quickBufferError inputStatus':el.id==='currentMini'?'currentMiniError inputStatus':el.id==='targetMini'?'targetMiniError targetUpdateNote inputStatus':'inputStatus');
     var localError=el.id==='coreCountItems'?$('coreCountItemsError'):el.id==='coreCountTop'?$('coreInputError'):el.id==='quickBufferPct'?$('quickBufferError'):el.id==='currentMini'?$('currentMiniError'):el.id==='targetMini'?$('targetMiniError'):null;
     if(localError){localError.hidden=!error;localError.textContent=error?((el.id==='coreCountTop'||el.id==='coreCountItems')?'0〜1000の整数':el.id==='currentMini'?'入力を確認してください。直前の現在値で計算しています。':el.id==='targetMini'?'目標値は1以上の数値を入力してください。直前の目標値で計算しています。':'0〜50％・小数1桁まで'):'';}
     if(el.id==='quickBufferPct')syncMiniBufferValidation();
