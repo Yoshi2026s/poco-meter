@@ -3633,7 +3633,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       var v=analysisRecords[d][rank];if(!validTriple(v)||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;
       sums[0]+=BigInt(v[0]);sums[1]+=BigInt(v[1]);sums[2]+=BigInt(v[2]);cnt++;
     });
-    return cnt?{v:sums.map(function(x){return Number((x*2n+BigInt(cnt))/(BigInt(cnt)*2n));}),n:cnt}:null;
+    // Rounded up like targetCalc (buffer 0, 1pt unit), so each 「〜を目標に」 button sets exactly the value shown and 到達済み never appears below the average.
+    return cnt?{v:sums.map(function(x){return Number((x+BigInt(cnt)-1n)/BigInt(cnt));}),n:cnt}:null;
   }
   function renderBorders(cur,baseMins,over){
     var signature=JSON.stringify([state.rank,closeKey(),state.coreCount,cur,baseMins<1?Math.ceil(baseMins*60):Math.floor(baseMins),dataRevision,recentWindow(undefined,'30d',true).end,jstYM()]);if(signature===borderSignature)return;borderSignature=signature;
@@ -3670,7 +3671,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       });
       r.appendChild(bt);el.appendChild(r);
     });
-    $('avgNote').textContent='30日は昨日までの30暦日の有効な日別記録です。他の期間は保存済み記録の単純平均（旧版参考値を含む）。未来日は除外。期間の違うデータを自動で30日に混ぜません。';
+    $('avgNote').textContent='30日は昨日までの30暦日の有効な日別記録です。他の期間は保存済み記録の単純平均（旧版参考値を含む）。平均の端数は切り上げ（「〜を目標に」で入る目標と同じ値）。未来日は除外。期間の違うデータを自動で30日に混ぜません。';
   }
   var historyLimit=30,historySignature='',historyIndex=[],historyIndexRevision=-1;
   function setHistoryView(mode){var period=mode==='period';$('dailyControls').hidden=period;$('dailyTable').hidden=period;$('historySearch').hidden=!period;$('historyDateView').setAttribute('aria-pressed',String(!period));$('historyPeriodView').setAttribute('aria-pressed',String(period));if(period){$('historySearch').open=true;renderHistorySearch();}}
