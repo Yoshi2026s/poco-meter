@@ -69,7 +69,9 @@ async function getSource(url, fetch, log) {
 
 // Binary GET for table images: same host rule, 403 never retried, PNG only, size-limited.
 async function getImage(url, fetch, log) {
-  if (!url.startsWith(IMAGE_PREFIX) || !/\.png$/i.test(new URL(url).pathname)) throw new StopError('image-url-not-allowed', {url});
+  // Checked after URL normalisation: a src such as uploads/../../x.png must not leave the uploads folder.
+  let parsed; try { parsed = new URL(url); } catch { throw new StopError('image-url-not-allowed', {url}); }
+  if (!(parsed.origin + parsed.pathname).startsWith(IMAGE_PREFIX) || !/\.png$/i.test(parsed.pathname)) throw new StopError('image-url-not-allowed', {url});
   for (let attempt = 1; attempt <= 2; attempt++) {
     const entry = {url, attempt};
     let response;
@@ -302,13 +304,15 @@ export async function updateBordersFile({file, fetch, now = new Date(), tables =
         const skip = new Set((await readProvenance(provenanceFile)).filter(e => e.status === 'not-in-source').map(e => e.date + '|' + e.close));
         const t = await collectFromTables({fetch, now, data: result, indexHTML: collected.indexHTML, htmlCache, skip});
         const filled = addMissingRows(result, t.rows, now);
-        result = filled.data;
-        touched.push(...filled.added.map(r => r.date + "|" + r.close));
         report.table = {status: t.status, missingBefore: t.missing ?? 0, added: filled.added.map(r => r.date + '|' + r.close + ' (' + Object.keys(r.ranks).length + ' ranks)'), blankInSource: (t.blanks ?? []).map(b => b.date + '|' + b.close), images: t.images, rejected: t.rejected, skipped: t.skipped, log: t.log};
         await appendProvenance(provenanceFile, [
           ...filled.added.map(r => ({date: r.date, close: r.close, channel: 'onecarat-table-image', status: 'added', ranks: Object.keys(r.ranks).length, sourceURL: r.sourceURL, images: r.images, addedAt: now.toISOString()})),
           ...(t.blanks ?? []).map(b => ({date: b.date, close: b.close, channel: 'onecarat-table-image', status: 'not-in-source', checkedAt: now.toISOString()})),
         ]);
+        // Table rows are kept only once their source images are recorded, so a failed provenance
+        // write never leaves image-read days in the data without a record of where they came from.
+        result = filled.data;
+        touched.push(...filled.added.map(r => r.date + "|" + r.close));
       } catch (error) {
         report.table = {status: 'stopped', stop: error instanceof StopError ? {code: error.code, ...error.detail} : {code: 'unexpected', message: String(error?.message ?? '').slice(0, 160)}};
       }
