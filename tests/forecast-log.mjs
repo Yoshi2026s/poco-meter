@@ -60,6 +60,19 @@ assert.deepEqual(second.log.entries['2026-11-12|22'].actual.S2, [110000, null, 2
 // 形式の違う・壊れた記録は空の記録で上書きせずに止める（これまでの答え合わせを消さない）
 for (const bad of [{schema: 'other', entries: {}}, {entries: {}}, {schema: LOG_SCHEMA}]) assert.throws(() => recordForecasts({borders: next, events: null, factors, backtest: null, html, log: bad, now: Date.parse('2026-11-13T17:00:00+09:00')}), /上書きせずに止めます/);
 
+// 予想したランクの実際の値が1つも無い日（全部欠損・E帯だけ）は答え合わせ済みにしない（日数・記録開始日に数えない）。値が入れば答え合わせする。
+{
+  const emptyDay = {records: [...records, {date: '2026-11-12', close: '22', ranks: {S2: [0, 0, 0], E: [10, 20, 30]}}]};
+  const none = recordForecasts({borders: emptyDay, events: null, factors, backtest: null, html, log: first.log, now: Date.parse('2026-11-13T05:00:00+09:00')});
+  assert.deepEqual(none.checked, []);
+  assert.equal(none.log.entries['2026-11-12|22'].actual, null);
+  assert.equal(none.log.summary.checkedDays, 0);
+  assert.equal(none.log.summary.firstDate, null);
+  const later = recordForecasts({borders: next, events: null, factors, backtest: null, html, log: none.log, now: Date.parse('2026-11-13T17:00:00+09:00')});
+  assert.deepEqual(later.checked, ['2026-11-12|22']);
+  assert.deepEqual(later.log.entries['2026-11-12|22'].actual.S2, [110000, null, 270000]);
+}
+
 // 変化が無ければ答え合わせし直さない
 assert.deepEqual(recordForecasts({borders: next, events: null, factors, backtest: null, html, log: second.log, now: Date.parse('2026-11-13T17:00:00+09:00')}).checked, []);
 

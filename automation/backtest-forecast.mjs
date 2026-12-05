@@ -120,11 +120,13 @@ function stats(rows, predict) {
   const errs = rows.map(r => ({e: predict(r) / r.actual - 1, b: r.base / r.actual - 1, r}));
   const abs = errs.map(x => Math.abs(x.e)).sort((a, b) => a - b), babs = errs.map(x => Math.abs(x.b)).sort((a, b) => a - b);
   const share = f => Math.round(errs.filter(f).length / errs.length * 1000) / 10, r1 = x => Math.round(x * 10) / 10;
+  const ranged = errs.filter(x => x.r.inRange != null);
   return {
     n: rows.length, days: new Set(rows.map(r => r.date)).size,
     medianAbsErr: r1(abs[abs.length >> 1] * 100), meanAbsErr: r1(abs.reduce((s, x) => s + x, 0) / abs.length * 100),
     within5: share(x => near(x.e, 0.05)), within10: share(x => near(x.e, 0.10)), within20: share(x => near(x.e, 0.20)),
-    inRange: share(x => x.r.inRange), baseMedianAbsErr: r1(babs[babs.length >> 1] * 100), baseWithin10: share(x => near(x.b, 0.10)), // 補正ありと同じ丸めで比べる（ちょうど±10%の扱いをそろえる）
+    // 目安の幅が無い行（補正を作る前の初めの月など）は外れに数えず、幅のあった行だけで割合を出す（日々の記録と同じ）。幅のある行が無ければ null。
+    inRange: ranged.length ? r1(ranged.filter(x => x.r.inRange).length / ranged.length * 100) : null, baseMedianAbsErr: r1(babs[babs.length >> 1] * 100), baseWithin10: share(x => near(x.b, 0.10)), // 補正ありと同じ丸めで比べる（ちょうど±10%の扱いをそろえる）
   };
 }
 
@@ -176,7 +178,7 @@ export function backtest(borders, events, html, {from = null} = {}) {
   const predict = r => { const m = modelOf(r)?.[r.close]?.[r.band]; if (!m) return r.base;
     const parts = {weekday: m.weekday || {}, calendar: m.calendar || {}, event: m.event || {}};
     return r.base * applyParts(r, parts, {weekday: m.useWeekday, calendar: m.useCalendar, event: m.useEvent}); };
-  for (const r of test) { const m = modelOf(r)?.[r.close]?.[r.band], p = predict(r); r.inRange = m ? p * (1 + m.p25 / 100) <= r.actual && r.actual <= p * (1 + m.p75 / 100) : false; }
+  for (const r of test) { const m = modelOf(r)?.[r.close]?.[r.band], p = predict(r); r.inRange = m ? p * (1 + m.p25 / 100) <= r.actual && r.actual <= p * (1 + m.p75 / 100) : null; }
   const by = key => Object.fromEntries([...new Set(test.map(key))].sort().map(k => [k, stats(test.filter(r => key(r) === k), predict)]));
   const testFrom = test.length ? test.map(r => r.date).sort()[0] : from;
   history = forecastHistory(test, predict, testFrom, to);
