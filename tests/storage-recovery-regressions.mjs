@@ -89,3 +89,23 @@ test('Valid saved data opens without a repair notice or recovery copy',()=>{
   assert.equal(p.stored.has(KEY+'-recovery'),false);
   assert.doesNotMatch(p.element('storageStatus').textContent||'',/有効な記録/);
 });
+
+test('Unreadable saved data is not described as partly loaded, and the raw text stays recoverable',()=>{
+  for(const raw of ['{"target":"2000",','[1,2]','"text"']){
+    const map=new Map([[KEY,raw]]);
+    const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+    const p=pageEngine(undefined,{navigator:{onLine:false},localStorage:storage});
+    assert.equal(map.get(KEY+'-recovery'),raw);
+    assert.match(p.element('storageStatus').textContent,/読み取れなかったため、初期状態で開きました/);
+    assert.doesNotMatch(p.element('storageStatus').textContent,/有効な記録だけ/);
+  }
+});
+
+test('A non-numeric seed version does not silently skip the bundled known records',()=>{
+  const base=pageEngine({},{navigator:{onLine:false}}),expected=plain(e.unpackStoredState(JSON.parse(base.stored.get(KEY))));
+  const p=pageEngine({seedVer:'x',seedVer13:'x'},{navigator:{onLine:false}}),actual=plain(e.unpackStoredState(JSON.parse(p.stored.get(KEY))));
+  assert.deepEqual(Object.keys(actual.log).sort(),Object.keys(expected.log).sort());
+  assert.deepEqual(Object.keys(actual.log13).sort(),Object.keys(expected.log13).sort());
+  assert.deepEqual(Object.keys(actual.log24).sort(),Object.keys(expected.log24).sort());
+  assert.equal(actual.seedVer,3);assert.equal(actual.seedVer13,1);
+});
