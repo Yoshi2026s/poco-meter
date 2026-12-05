@@ -2894,12 +2894,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   var openDeadline=(state.goalDefaults.applyOnLoad||phoneDefaultsOnOpen)?state.goalDefaults.deadline:state.deadline;
   var keepAlwaysOnCurrent=false;
   try{keepAlwaysOnCurrent=phoneDefaultsOnOpen&&location.hash==='#always-on'&&Number(state.currentSavedAt)>0&&Number(state.currentSavedAt)<=Date.now()&&meterWindow(Number(state.currentSavedAt),openDeadline).end===meterWindow(Date.now(),openDeadline).end;}catch(e){keepAlwaysOnCurrent=false;}
+  // 空き容量不足で別キーへ控えられなくても、この画面では「戻す」を出す（控えの失敗で前回入力を捨てない）。
   // スマホで0から始める前に、同じ締めまでの前回入力を別キーに残し、「前回値に戻す」で1タップで戻せるようにする（保存形式は変えない）。
   var CURRENT_RESTORE_KEY='pococha-meter-current-restore-v1',openCurrentRestore=null;
   function sameMeterPeriod(ms){return Number.isFinite(ms)&&ms>0&&ms<=Date.now()&&meterWindow(ms,openDeadline).end===meterWindow(Date.now(),openDeadline).end;}
   if(phoneDefaultsOnOpen&&!keepAlwaysOnCurrent){try{
     var lastCurrent=parseNum(state.current),lastSavedAt=Number(state.currentSavedAt);
-    if(lastCurrent>0&&sameMeterPeriod(lastSavedAt)){openCurrentRestore={value:String(lastCurrent),savedAt:lastSavedAt};localStorage.setItem(CURRENT_RESTORE_KEY,JSON.stringify({version:1,value:openCurrentRestore.value,savedAt:lastSavedAt}));}
+    if(lastCurrent>0&&sameMeterPeriod(lastSavedAt)){openCurrentRestore={value:String(lastCurrent),savedAt:lastSavedAt};try{localStorage.setItem(CURRENT_RESTORE_KEY,JSON.stringify({version:1,value:openCurrentRestore.value,savedAt:lastSavedAt}));}catch(e){}}
     else{var kept=JSON.parse(localStorage.getItem(CURRENT_RESTORE_KEY)||'null');if(isRecord(kept)&&kept.version===1&&/^[1-9][0-9]*$/.test(String(kept.value))&&+kept.value<=MAX_VALUE&&sameMeterPeriod(Number(kept.savedAt)))openCurrentRestore={value:String(kept.value),savedAt:Number(kept.savedAt)};}
   }catch(e){openCurrentRestore=null;}}
   if(phoneDefaultsOnOpen){state.target='';if(!keepAlwaysOnCurrent){state.current='0';state.currentSavedAt=Date.now();}}

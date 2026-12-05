@@ -72,3 +72,12 @@ test('R08 既定の締め時間では前の区切りになる値は戻す候補�
   assert.equal(p.element('miniActionMsg').textContent, '');
   assert.equal(p.element('miniUndoCurrent').disabled, true);
 });
+test('R09 端末の空き容量不足で控えを書けなくても、この画面では前回入力を戻せる', () => {
+  const m = new Map([[KEY, JSON.stringify(saved(at - 30 * 60e3 + 30e3))]]);
+  const localStorage = { getItem: k => m.get(k) ?? null, setItem: (k, v) => { if (k === RESTORE) throw new Error('QuotaExceededError'); m.set(k, v); } };
+  const p = pageEngine(undefined, { ...phone, localStorage });
+  assert.equal(m.has(RESTORE), false);
+  assert.match(p.element('miniActionMsg').textContent, /^前回 160,000 pt（20:30入力）/);
+  restoreButton(p).onclick();
+  assert.equal(JSON.parse(m.get(KEY)).current, '160000');
+});
