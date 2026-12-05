@@ -68,3 +68,12 @@ for(const raw of ['{','null','[]','{"rank":"E9"}','{"month":"2026-13"}']){const 
  try{assert.equal(h.eval('drafts.length'),1);h.get('restore').files=[{name:'drafts.json',size:draft.length,text:async()=>draft}];await h.get('restore').dispatch('change');assert.equal(h.eval('drafts.length'),1);assert.match(h.get('status').textContent,/すべて入力中の候補と同じ内容/);
  const other=eDraftEncode([{...row,date:'2026-08-03',values:['1','','']}]);h.get('restore').files=[{name:'other.json',size:other.length,text:async()=>other}];await h.get('restore').dispatch('change');assert.equal(h.eval('drafts.length'),2);assert.doesNotMatch(h.get('status').textContent,/0件を省略/);}finally{h.close();}
 }
+// Missing-day fill: no "0日分は省略" noise, and a second press says nothing was added instead of "0日分を追加".
+{
+ const h=eHarness();try{await h.click('fillMissing');const added=h.eval('drafts.length');assert.ok(added>0);assert.doesNotMatch(h.get('status').textContent,/ 0日分/);await h.click('fillMissing');assert.equal(h.eval('drafts.length'),added);assert.match(h.get('status').textContent,/すべて入力中・取込候補にあります/);assert.doesNotMatch(h.get('status').textContent,/0日分の入力欄を追加/);}finally{h.close();}
+}
+// Cancelling the "discard all" confirmation keeps a file read that is still in progress.
+{
+ const h=eHarness();let resolve;
+ try{await h.click('manual');h.get('restore').files=[{name:'slow.json',size:100,text:()=>new Promise(r=>resolve=r)}];const slow=h.get('restore').dispatch('change');h.eval('confirm=()=>false');await h.click('discard');resolve(eEncode(seed));await slow;assert.equal(h.eval('drafts.length'),2);}finally{h.close();}
+}
