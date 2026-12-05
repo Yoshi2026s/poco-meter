@@ -69,6 +69,16 @@ test('a differing observation for the same day replaces it and is counted as cha
   assert.equal(result.data.records.length, 3);
 });
 
+test('the same values listed in a different rank order are confirmed, not counted as changed', async () => {
+  const {rows} = await collectFromSource({fetch: source().fetch, now: NOW});
+  const first = mergeBorders(empty(), {rows, partial: false}, NOW).data;
+  const reordered = rows.map(r => ({...r, ranks: Object.fromEntries(Object.entries(r.ranks).reverse())}));
+  const result = mergeBorders(first, {rows: reordered, partial: false}, NOW);
+  assert.equal(result.changed, 0);
+  assert.equal(result.confirmed, 3);
+  assert.deepEqual(result.touched, []);
+});
+
 test('partial collection is marked partial; no rows keeps every record and the last success', async () => {
   const {rows} = await collectFromSource({fetch: source().fetch, now: NOW});
   const partial = mergeBorders(empty(), {rows: rows.slice(0, 2), partial: true}, NOW);

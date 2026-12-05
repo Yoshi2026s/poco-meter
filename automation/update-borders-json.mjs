@@ -209,6 +209,10 @@ export function validateData(data) {
   return data;
 }
 
+// Same values per rank regardless of key order (a saved record and a parsed article may list ranks
+// in different orders; that alone must not count as a change or trigger the sudden-change check).
+const sameRanks = (a = {}, b = {}) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+
 // Collected rows are the latest verified observation for their (date, close):
 // they are added, or replace a differing saved day (as the former server did).
 // Days that were not collected are never touched; missing days stay missing.
@@ -223,7 +227,7 @@ export function mergeBorders(data, collected, now = new Date()) {
     const next = {date: row.date, close: row.close, ranks: row.ranks, sourceURL: row.sourceURL, checkedAt: stamp};
     if (!index.has(key)) { index.set(key, records.push(next) - 1); added++; touched.push(key); continue; }
     const old = records[index.get(key)];
-    const same = JSON.stringify(old.ranks) === JSON.stringify(row.ranks) && old.sourceURL === row.sourceURL;
+    const same = sameRanks(old.ranks, row.ranks) && old.sourceURL === row.sourceURL;
     records[index.get(key)] = next;
     if (same) confirmed++; else { changed++; touched.push(key); }
   }
