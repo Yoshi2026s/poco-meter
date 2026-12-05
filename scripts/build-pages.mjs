@@ -172,12 +172,18 @@ function assertClean(html, name) {
   }
   // CSP の meta の script-src（最後の指令で末尾に ; が無くてもよい）を語単位で照合する。
   const policy = html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i)?.[1] ?? '';
-  const declared = (policy.match(/(?:^|;)\s*script-src\s+([^;]+)/i)?.[1] ?? '').trim().split(/\s+/);
+  // script-src が無ければ default-src がスクリプトにも効くため、そちらを照合する。
+  const declared = (policy.match(/(?:^|;)\s*script-src\s+([^;]+)/i)?.[1] ?? policy.match(/(?:^|;)\s*default-src\s+([^;]+)/i)?.[1] ?? '').trim().split(/\s+/);
   // 手書きCSP（算出方法ページ）は封印を通らないため、インライン全許可・eval・ワイルドカード・スキーム全許可や、
   // script-src より優先されて作り直したハッシュを効かなくする script-src-elem / script-src-attr が紛れたら公開前に止める。
   if (/(?:^|;)\s*script-src-(?:elem|attr)\b/i.test(policy)) throw new Error('Pages build: ' + name + ' CSP must not use script-src-elem/attr');
-  const loose = declared.find(token => /^(?:'unsafe-inline'|'unsafe-eval'|'unsafe-hashes'|'strict-dynamic'|https?:|data:|blob:)$/i.test(token) || /^(?:https?:\/\/)?\*/.test(token));
+  // スキームだけの指定（https:・data:・blob:・filesystem: など）と暗号化なしの http:// ホストも止める。
+  const loose = declared.find(token => /^(?:'unsafe-inline'|'unsafe-eval'|'unsafe-hashes'|'strict-dynamic'|[a-z][a-z0-9+.-]*:)$/i.test(token) || /^(?:https?:\/\/)?\*/.test(token) || /^http:\/\//i.test(token));
   if (loose) throw new Error('Pages build: ' + name + ' CSP script-src allows ' + loose);
+  // ハッシュ方式のCSPでは onclick= などのインライン属性は実行されず、ボタンが黙って効かなくなるため公開前に止める。
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const inlineHandler = markup.match(/<[a-z][^<>]*?\son[a-z]+\s*=/i);
+  if (inlineHandler) throw new Error('Pages build: ' + name + ' has an inline event handler: ' + inlineHandler[0].slice(0, 80));
   for (const hash of scriptSources(html).split(' ').filter(Boolean)) {
     if (!declared.includes(hash)) throw new Error('Pages build: ' + name + ' CSP misses a script hash');
   }
