@@ -176,17 +176,19 @@ async function refreshAsset(response, path, url) {
 async function assetRequest(request, url, event) {
   let timer;
   const network = fetch(request, { cache: 'no-store' });
+  const path = new URL(url).pathname;
+  // The history page is large. On a slow line the saved copy is shown after three
+  // seconds, but the page still arriving afterwards must refresh that copy;
+  // otherwise slow connections keep showing the same old table indefinitely.
+  if (event && (path === METHOD_PATH || path === HISTORY_PATH)) {
+    event.waitUntil(network.then(response => response.status === 200
+      ? refreshAsset(response.clone(), path, url) : undefined).catch(() => {}));
+  }
   try {
     const response = await Promise.race([network, new Promise(resolve => {
       timer = setTimeout(() => resolve(null), 3000);
     })]);
-    if (response && response.status < 500) {
-      const path = new URL(url).pathname;
-      if (event && response.status === 200 && (path === METHOD_PATH || path === HISTORY_PATH)) {
-        event.waitUntil(refreshAsset(response.clone(), path, url).catch(() => {}));
-      }
-      return response;
-    }
+    if (response && response.status < 500) return response;
     try {
       const cache = await caches.open(CACHE_NAME), cached = await cache.match(url);
       if (await validAsset(cached, new URL(url).pathname)) return cached;
