@@ -27,6 +27,7 @@ import {paydayOf, calendarTags, buildFactors} from '../automation/build-meter-fa
   assert.deepEqual(ka('開催期間：10月9日 12:00—10月13日 23:59'), want, '全角ダッシュの区切りを読む');
   assert.deepEqual(ka('10月9日(金)21時半から開催'), [['2026-10-09', '21:30', null, null]]);
   assert.deepEqual(ka('開催期間：10月9日 12:00〜3時間限定'), [], '「3時間」を時刻にしない');
+  assert.doesNotMatch(readFileSync(new URL('../calculator/event-parse.mjs', import.meta.url), 'utf8'), /\(\?<[=!]/, '後読みは Safari 16.3 以前で画面全体の構文エラーになるので使わない');
   const after = findPeriods('10月9日から10月13日までが応募受付期間です', '2026-10-01');
   assert.deepEqual(after.map(p => [p.start, p.end, p.isEntry, p.kind]), [['2026-10-09', '2026-10-13', true, 'entry']], '期間の後ろに「応募受付」とあれば開催期間にしない');
   assert.equal(findPeriods('10月9日から10月13日まで開催', '2026-10-01')[0].isEntry, false);

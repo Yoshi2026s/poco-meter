@@ -272,7 +272,8 @@ export function rankText(ranks) {
 export function snsEvent(text, {posted, url = ''} = {}) {
   // 名前：「」『』の名前 → 飾りだけの行（＼本日開催／・【告知】など）・URL・ハッシュタグを除いた最初の行
   // ＼／の飾りは外すが、「12/5」「１２／５」の日付の区切りは残す（名前から日付として外せるように）
-  const lines = String(text || '').split('\n').map(x => cleanLabel(x.replace(/https?:\S+|#\S+/g, ' ').replace(/[＼\\]|(?<![\d０-９])[／/]|[／/](?![\d０-９])/g, ' '))).filter(x => x && !SNS_DECOR.test(x));
+  // 正規表現の後読みは Safari 16.3 以前で構文エラーになり画面全体が止まるため使わない
+  const lines = String(text || '').split('\n').map(x => cleanLabel(x.replace(/https?:\S+|#\S+/g, ' ').replace(/[＼\\]/g, ' ').replace(/[／/]/g, (m, i, s) => /[\d０-９]/.test(s[i - 1] || '') && /[\d０-９]/.test(s[i + 1] || '') ? m : ' '))).filter(x => x && !SNS_DECOR.test(x));
   const quoted = String(text || '').match(/[『「]([^』」\n]{2,40})[』」]/);
   const title = (quoted ? quoted[1] : snsName(lines[0] || '') || snsName(lines.join(' ')) || '公式Xの告知').slice(0, 80);
   const ev = eventFrom(SNS_SOURCE, url || `sns:${posted}`, {title, published: posted, modified: posted}, snsText(text, posted), {sns: true});

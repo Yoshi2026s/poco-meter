@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-WC2i7v+6IJ0NHvgTSkX8iM0lWIgKRbPgQK4/EmMIdc4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-8s6c6laPaZ6TZ9lb0HOsVlKS6JyC9H3rsbFfRhDIFs8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -4962,11 +4962,12 @@ function newsItems(html) {
 // 「共有用の1行」（投稿日｜名前｜開催期間：…｜対象：…｜URL）にする。本文は保存しない。画面の端末保存と data/sns-events.txt はこの1行の形で持つ。
 const SNS_DECOR = /^(?:【[^】]{0,8}】)?\s*(?:本日|今日|今夜|明日|まもなく)?\s*(?:開催|スタート|開始|告知|お知らせ|速報|START|NEW|予告|開催決定|ついに)?[!！]*$/i;
 // 1行の告知（「本日21時〜24時 夜の部ランキング開催！対象：S1〜S6」）から名前だけを残す：日付・時刻・期間の語・対象・「開催！」などを外す
+// 対象ランクは findRanks と同じく「S1ランク〜S6ランク」「S1—S6」の書き方も外す
 function snsName(line) {
   return cleanLabel(toFull(String(line || ''))
-    .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6]\s*[〜~～\-–ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
+    .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6](?:ランク)?\s*[〜~～\-–—―−ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
     .replace(/(?:\d{4}(?:年|\/))?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
-    .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–]/g, ' ')
+    .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–—―−]/g, ' ')
     .replace(/(?:を|が)?(?:開催|スタート|開始|開幕)(?:決定|します|中)?[!！]*/g, ' ').replace(/[!！。、]+/g, ' ')).replace(/^の\s*/, '').trim();
 }
 const SNS_SOURCE = {id: 'pococha-official-sns', kind: 'official'};
@@ -4994,10 +4995,15 @@ function rankText(ranks) {
 // 投稿文 → イベント（期間ごと）。posted は投稿日（YYYY-MM-DD）。
 function snsEvent(text, {posted, url = ''} = {}) {
   // 名前：「」『』の名前 → 飾りだけの行（＼本日開催／・【告知】など）・URL・ハッシュタグを除いた最初の行
-  const lines = String(text || '').split('\n').map(x => cleanLabel(x.replace(/[＼／\\/]/g, ' ').replace(/https?:\S+|#\S+/g, ' '))).filter(x => x && !SNS_DECOR.test(x));
+  // ＼／の飾りは外すが、「12/5」「１２／５」の日付の区切りは残す（名前から日付として外せるように）
+  // 正規表現の後読みは Safari 16.3 以前で構文エラーになり画面全体が止まるため使わない
+  const lines = String(text || '').split('\n').map(x => cleanLabel(x.replace(/https?:\S+|#\S+/g, ' ').replace(/[＼\\]/g, ' ').replace(/[／/]/g, (m, i, s) => /[\d０-９]/.test(s[i - 1] || '') && /[\d０-９]/.test(s[i + 1] || '') ? m : ' '))).filter(x => x && !SNS_DECOR.test(x));
   const quoted = String(text || '').match(/[『「]([^』」\n]{2,40})[』」]/);
   const title = (quoted ? quoted[1] : snsName(lines[0] || '') || snsName(lines.join(' ')) || '公式Xの告知').slice(0, 80);
-  return eventFrom(SNS_SOURCE, url || `sns:${posted}`, {title, published: posted, modified: posted}, snsText(text, posted), {sns: true});
+  const ev = eventFrom(SNS_SOURCE, url || `sns:${posted}`, {title, published: posted, modified: posted}, snsText(text, posted), {sns: true});
+  // 期間ごとの名前も、行の前置き（「夜の部ランキング S1〜S6 本日21時〜24時」）に残る日付・時刻・対象ランクを外す。名前の頭だけ残ったときは名前全体にする
+  const tidy = l => { const n = snsName(l || ''); return !n || n.length < 2 || title.length > n.length && title.startsWith(n) ? title : n; };
+  return {...ev, periods: ev.periods.map(p => ({...p, label: tidy(p.label)}))};
 }
 // イベント → 共有用の1行（期間ごと）。
 function snsLines(ev, {posted, url = ''} = {}) {
