@@ -137,9 +137,12 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
     const nav = el('div', undefined, 'evc-nav'), prev = el('button', '‹ 前月', 'evc-btn'), next = el('button', '翌月 ›', 'evc-btn'), label = el('strong', Number(model.month.slice(0, 4)) + '年' + Number(model.month.slice(5, 7)) + '月');
     prev.type = next.type = 'button'; prev.id = 'evcPrev'; next.id = 'evcNext'; label.id = 'evcLabel';
     prev.setAttribute('aria-label', 'イベントカレンダーの前の月'); next.setAttribute('aria-label', 'イベントカレンダーの次の月');
+    // 描き直し後にフォーカスを戻したとき、表示中の年月も読み上げる（表全体は読み上げ領域にしない）
+    prev.setAttribute('aria-describedby', 'evcLabel'); next.setAttribute('aria-describedby', 'evcLabel');
     prev.disabled = !eventMonthRange(model.month, -1) || !!model.from && model.month <= model.from.slice(0, 7);
     next.disabled = !eventMonthRange(model.month, 1) || !!model.to && model.month >= model.to.slice(0, 7);
-    for (const [b, d] of [[prev, -1], [next, 1]]) b.addEventListener('click', () => { const r = eventMonthRange(model.month, d); if (!r) return; month = r.month; selected = ''; render(); find(d < 0 ? 'evcPrev' : 'evcNext')?.focus?.({preventScroll: true}); });
+    // 端の月で押したボタンが無効になったら、反対側のボタンへフォーカスを移す（無効なボタンに戻してページ先頭へ飛ばさない）
+    for (const [b, d] of [[prev, -1], [next, 1]]) b.addEventListener('click', () => { const r = eventMonthRange(model.month, d); if (!r) return; month = r.month; selected = ''; render(); const same = find(d < 0 ? 'evcPrev' : 'evcNext'), other = find(d < 0 ? 'evcNext' : 'evcPrev'); (same && !same.disabled ? same : other && !other.disabled ? other : same)?.focus?.({preventScroll: true}); });
     nav.appendChild(prev); nav.appendChild(label); nav.appendChild(next); box.appendChild(nav);
     const rankRow = el('div', undefined, 'evc-rank'), rankLabel = el('label', '対象ランク'), rankSelect = el('select');
     rankSelect.id = 'evcRank'; rankLabel.htmlFor = 'evcRank';
@@ -168,7 +171,7 @@ export function createEventCalendar(box, {load, today = () => new Date(Date.now(
       grid.appendChild(b);
     }
     box.appendChild(grid);
-    const detail = el('div', undefined, 'evc-detail'); detail.id = 'evcDetail'; detail.setAttribute('aria-live', 'polite');
+    const detail = el('div', undefined, 'evc-detail'); detail.id = 'evcDetail';
     const cell = model.cells.find(c => c && c.date === selected);
     if (cell) {
       detail.appendChild(el('h4', cell.date.replaceAll('-', '/') + 'のイベント（' + cell.items.length + '件）'));
