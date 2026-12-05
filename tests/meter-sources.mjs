@@ -159,6 +159,11 @@ assert.equal(titleNameOf('「ヒーロー戦隊」アイテム登場!'), 'ヒー
   const one = snsEvent('本日21時〜24時 夜の部ランキング開催！対象：S1〜S6', {posted: '2026-11-13'});
   assert.equal(one.title, '夜の部ランキング'); assert.deepEqual(one.ranks, ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']);
   assert.equal(snsEvent('11/20 12時〜23時59分 「ハロウィン前夜祭」開催決定！', {posted: '2026-11-13'}).title, 'ハロウィン前夜祭');
+  // 「S1ランク〜S6ランク」「S1—S6」・スラッシュの日付（12/5・１２／５）も名前と期間ごとの名前に残さない
+  for (const t of ['夜の部ランキング S1ランク〜S6ランク 本日21時〜24時', '夜の部ランキング S1—S6 本日21時〜24時', '夜の部ランキング S1〜S6 本日21時〜24時', '夜の部ランキング 12/5 21:00—24:00 開催', '＼本日開催／\n夜の部ランキング １２／５ 21:00〜24:00']) {
+    const e = snsEvent(t, {posted: '2026-12-05'});
+    assert.deepEqual([e.title, e.periods.map(p => [p.label, p.start, p.startTime, p.endTime])], ['夜の部ランキング', [['夜の部ランキング', '2026-12-05', '21:00', '24:00']]], t);
+  }
   const b = snsEvent('明日12時から24時まで、B帯限定のランキングを開催します', {posted: '2026-11-13'});
   assert.deepEqual(b.periods.map(p => [p.start, p.startTime, p.endTime]), [['2026-11-14', '12:00', '24:00']]); assert.deepEqual(b.ranks, ['B1', 'B2', 'B3']);
   assert.equal(rankText(['A1', 'A2', 'A3', 'S1']), 'A1〜S1'); assert.equal(rankText(['B1', 'B3']), 'B1、B3');
