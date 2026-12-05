@@ -64,6 +64,9 @@ test('the methods page is refused when its hand-written script-src is loosened',
     ["script-src 'sha256-", "script-src https: 'sha256-", /allows https:/],
     ["script-src 'sha256-", "script-src https://*.example.com 'sha256-", /allows https:\/\/\*/],
     ["default-src 'none';", "default-src 'none'; script-src-elem 'self';", /script-src-elem\/attr/],
+    ["script-src 'sha256-", "script-src http://cdn.example.com 'sha256-", /allows http:\/\/cdn/],
+    ["script-src 'sha256-", "script-src filesystem: 'sha256-", /allows filesystem:/],
+    ['<main', '<main onclick="go()"', /inline event handler/],
   ]) {
     const changed = source.replace(from, to);
     assert.notEqual(changed, source);
