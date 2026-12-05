@@ -325,4 +325,15 @@ assert.ok(!html.includes('class="mini-target-actions"'), 'ボタンだけの行�
   r.state.rank = 'E'; r.renderAlwaysOnForecast(at);
   assert.equal(r.element('aoTrend').className, 'ao-trend', 'E帯へ切り替えたら上げ下げの色を外す');
 }
+// 目標値の下の予想の行：記録不足（no-base）は予想データの読込では直らないため、予想データの取得中でも「読込中」にしない
+// （取れない端末では1分ごとの再取得のたびに「予想 —」と「読込中」が切り替わって点滅していた）。ボーダー読込中だけ「読込中」。
+{
+  const r = engine('2026-11-12T14:00:00+09:00');
+  Object.assign(r, {forecastData: null, forecastLoading: true, liveBorderBusy: false, mainForecastKey: '', AO_BORDERS: ['±0', '+1', '+2']});
+  r.LOG = () => ({}); r.state.rank = 'S2'; r.state.deadline = '00:00';
+  r.renderMainForecast();
+  assert.equal(r.element('miniForecast').textContent, '予想 —');
+  Object.assign(r, {liveBorderBusy: true}); r.renderMainForecast();
+  assert.equal(r.element('miniForecast').textContent, '予想 読込中…');
+}
 console.log('always-on-forecast ok');
