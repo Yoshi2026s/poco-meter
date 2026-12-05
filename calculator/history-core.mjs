@@ -145,8 +145,15 @@ export function historyPage(rows,page=1,size=30){if(!Number.isInteger(size)||siz
 export function historyNumber(value,units='pt'){if(!Number.isSafeInteger(value)||value<0)return '—';if(units==='K'){const remainder=value%1000,rounded=(value-remainder)/1000+(remainder>=500?1:0);return rounded.toLocaleString('ja-JP')+'K';}return value.toLocaleString('ja-JP');}
 export function historyRowNumber(row,i,units='pt'){return row.displayValues?String(row.displayValues[i]):historyNumber(row.values[i],units);}
 export function historyOriginLabel(origin){return {archive:'掲載資料',verified:'掲載資料',remote:'取得記録',manual:'手入力',import:'CSV・貼り付け',backup:'バックアップ',saved:'端末保存',legacy:'旧版参考値','e-display':'E帯画像の画面表示値（概数）'}[origin]||'出典未確認';}
+// 自動取得の確認日時は UTC（例 2026-12-05T03:08:00.000Z）で保存される。そのまま「T」を空白にすると9時間ずれた時刻を日本時間のように見せるため、
+// 時差付きの ISO 形式は日本時間（UTC+9）へ直して「YYYY-MM-DD HH:MM:SS」で返す。時差の無い・読めない文字は従来どおり先頭19文字。
+export function historyCheckedText(value){
+ if(typeof value!=='string'||!value)return '';
+ if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)){const time=Date.parse(value);if(Number.isFinite(time)){const jst=new Date(time+9*3600000).toISOString();return jst.slice(0,10)+' '+jst.slice(11,19);}}
+ return value.replace('T',' ').slice(0,19);
+}
 export function historyCardText(row,units='pt'){
- const suffix=units==='K'?'':' pt',checked=row.checkedAt?'確認 '+row.checkedAt.replace('T',' ').slice(0,19):'確認日時なし';
+ const suffix=units==='K'?'':' pt',checked=row.checkedAt?'確認 '+historyCheckedText(row.checkedAt):'確認日時なし';
  const lines=['【過去のボーダー｜ポコメーター番長】',row.date.replaceAll('-','/')+' '+row.rank+' '+row.close+'時〆'];
  row.values.forEach((value,i)=>lines.push(['±0','+1','+2'][i]+'：'+historyRowNumber(row,i,units)+(row.displayValues?'（画面表示値・概数）':suffix)));
  lines.push('記録：'+historyOriginLabel(row.origin)+' · '+checked);
