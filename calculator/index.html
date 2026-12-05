@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-WC2i7v+6IJ0NHvgTSkX8iM0lWIgKRbPgQK4/EmMIdc4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-8s6c6laPaZ6TZ9lb0HOsVlKS6JyC9H3rsbFfRhDIFs8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -2203,6 +2203,14 @@ html.always-on-mode body #mini.main-screen #miniNowTime{font-size:clamp(18px,5.5
   html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-actions{flex:1 0 100%!important;justify-content:flex-start!important}
   html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-row{row-gap:2px!important;min-height:0!important}
 }
+/* 360px以上の詰め表示：見出し行の「戻す」が幅31pxと、359px以下（32px）より押しにくかった → 最小幅36pxに（見出し行には余白がある） */
+@media (min-width:360px) and (max-width:559px),(min-width:560px) and (max-height:500px){
+  html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-actions .mini-action{min-width:36px!important}
+}
+/* 指で操作する560px以上の画面（詰め表示でない縦長の画面）：見出し行のボタンが高さ32pxのままだった → 見出し行（44px）いっぱいの44pxに。行の高さは変わらない */
+@media (pointer:coarse) and (min-width:560px) and (min-height:501px){
+  html:root body #mini.main-screen :is(#miniTargetField,#miniCurrentField) .mini-label-actions .mini-action{min-height:44px!important;height:44px!important}
+}
 @media (min-width:360px) and (max-width:379px),(min-width:560px) and (max-width:699px) and (max-height:500px){
   html:root body #mini.main-screen .main-card .ao-fvalue{font-size:26px!important}
 }
@@ -2433,7 +2441,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
 <small id="miniBufferError" hidden role="status" aria-live="polite"></small>
 <!-- phone-current:end -->
 <section id="itemsWindow" aria-labelledby="itemsWindowTitle"><div class="items-window-head"><h2 id="itemsWindowTitle">残りアイテムの目安</h2><div class="items-core"><label for="coreCountItems">現コア数</label><input id="coreCountItems" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="0" aria-label="現コア数（0〜1000人）" aria-describedby="coreCountItemsError inputStatus" value="0"></div></div><small id="coreCountItemsError" class="items-core-error" hidden></small><div id="itemsWindowRow"></div></section>
-<a class="main-history-link" id="mainHistoryLink" href="/border-history"><span class="mhl-icon" aria-hidden="true">📋</span><span class="mhl-text"><b>過去のボーダー表</b><small>カレンダーで日ごとの±0・+1・+2</small></span><span class="mhl-arrow" aria-hidden="true">›</span></a><details class="event-cal-panel" id="eventCalendarPanel"><summary><span class="evc-title">📅 Pocochaイベントカレンダー</span><small>開催中・最終日のイベントを日ごとに表示</small></summary><div id="eventCalendar" class="evc" aria-live="polite"></div></details>
+<a class="main-history-link" id="mainHistoryLink" href="/border-history"><span class="mhl-icon" aria-hidden="true">📋</span><span class="mhl-text"><b>過去のボーダー表</b><small>カレンダーで日ごとの±0・+1・+2</small></span><span class="mhl-arrow" aria-hidden="true">›</span></a><details class="event-cal-panel" id="eventCalendarPanel"><summary><span class="evc-title">📅 Pocochaイベントカレンダー</span><small>開催中・最終日のイベントを日ごとに表示</small></summary><div id="eventCalendar" class="evc"></div></details>
 <section class="main-card main-forecast-card" id="mainForecastCard" aria-labelledby="aoRankHead"><h2 class="main-card-head" id="aoRankHead" tabindex="-1">設定ランクの予想</h2><div class="ao-fvalue num" id="aoForecast"></div><div class="ao-frange num" id="aoRange"></div><div class="ao-trend" id="aoTrend"></div><p class="ao-accuracy" id="aoAccuracy"></p><p class="ao-accuracy ao-record" id="aoRecord"></p><div class="ao-history" id="aoHistoryBox" hidden><button type="button" class="ao-history-toggle" id="aoHistoryToggle" aria-expanded="false" aria-controls="aoHistory"><span class="ao-history-mark" aria-hidden="true">▸</span> <span id="aoHistorySummary">直近の答え合わせ</span></button><ul id="aoHistory" hidden></ul></div><ul class="ao-reasons" id="aoReasons"></ul><p class="ao-note" id="aoForecastNote"></p><details class="ao-calendar" id="hitCalendar"><summary>📅 的中率カレンダー（日ごとの答え合わせ）</summary><div class="ao-cal-body"><div class="ao-cal-pick" role="group" aria-label="カレンダーで見るランク帯・ボーダー・締め時間"><label>ランク<select id="hitCalRank" aria-label="カレンダーで見るランク帯"></select></label><label>ボーダー<select id="hitCalBorder" aria-label="カレンダーで見るボーダー"></select></label><label>締め<select id="hitCalClose" aria-label="カレンダーで見る締め時間"><option value="13">13時</option><option value="22">22時</option><option value="24">24時</option></select></label></div><div class="ao-cal-nav"><button type="button" id="hitCalPrev" aria-label="前の月">◀</button><b id="hitCalMonth" aria-live="polite"></b><button type="button" id="hitCalNext" aria-label="次の月">▶</button></div><p class="ao-cal-sum" id="hitCalSummary"></p><div class="ao-cal-grid" id="hitCalGrid"></div><p class="ao-cal-detail" id="hitCalDetail" role="status" aria-live="polite"></p><p class="ao-note" id="hitCalNote">上の「ランク・ボーダー・締め」でメイン画面の設定を変えずに切り替えて見られます（メイン画面の設定を変えると、それに合わせ直します）。緑は±10%以内、橙は±10%超。その日より前のデータだけで作った予想と実際のボーダーの比較です（補正は月ごとに作り直し）。下線は毎日の自動記録の予想。●は設定ランクが対象の大型イベント、◆はイベラス（その日が最終日のイベント）がある日。日付をタップすると、その日のイベントも表示します（イベラスは橙、開催中は青の文字）。</p></div></details></section>
 <section class="main-card main-events-card" id="mainEventsCard" aria-labelledby="aoEventsHead"><h2 class="main-card-head ao-last-head" id="aoLastHead">本日<span id="aoLastDate"></span>のイベラス（最終日）</h2><ul class="ao-list ao-last" id="aoLast"></ul><p class="ao-note" id="aoLastNote"></p><h2 class="main-card-head" id="aoEventsHead">今日の開催イベント</h2><ul class="ao-list" id="aoEvents"></ul><h2 class="main-card-head ao-next-head" id="aoTomorrowHead" hidden>明日から</h2><ul class="ao-list" id="aoTomorrow"></ul><p class="ao-note" id="aoEventsNote"></p><details class="ao-calendar ao-sns" id="aoSns"><summary>公式X・インスタの告知を読み取る</summary><div class="ao-sns-body"><p class="ao-note">半日・時間限定のイベントは公式X（@pococha_jp）やインスタだけで告知されることがあります。X・インスタは規約で自動収集が禁止のため自動では取りに行きません。投稿文をコピーしてここに貼ると、期間・時間帯・対象ランクを読み取り、この端末の「今日の開催イベント」と的中率カレンダーに出します（本文は保存しません）。</p><label class="ao-sns-label" for="aoSnsText">投稿文</label><textarea id="aoSnsText" rows="4" placeholder="例：本日21時〜24時 夜の部ランキング開催！対象：S1〜S6"></textarea><div class="ao-sns-row"><label class="ao-sns-label" for="aoSnsDate">投稿日</label><input type="date" id="aoSnsDate"><label class="ao-sns-label" for="aoSnsUrl">投稿のURL（任意）</label><input type="url" id="aoSnsUrl" inputmode="url" placeholder="https://x.com/pococha_jp/status/…"></div><button type="button" class="ao-sns-btn" id="aoSnsRead">読み取って追加</button><p class="ao-sns-result" id="aoSnsResult" role="status" aria-live="polite"></p><ul class="ao-sns-list" id="aoSnsList"></ul></div></details></section>
 <section class="main-tools" id="mainTools" aria-label="目標の条件・コピー・換算"><p class="hint goal-context" id="appliedContext" tabindex="0" aria-label="目標設定時の条件"></p><p id="manualTargetMsg" class="toast" role="status"></p>
@@ -2488,7 +2496,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       <div hidden><label for="bufferPct">上乗せ率（％）</label><input id="bufferPct" type="text" inputmode="decimal" value="0" autocomplete="off"></div>
       <div><label for="roundUnit">目標を切り上げる単位</label><select id="roundUnit"><option value="1">1 pt</option><option value="100">100 pt</option><option value="1000">1,000 pt</option><option value="10000">10,000 pt</option></select></div>
     </div>
-    <div class="buffer-quick" aria-label="上乗せ率を選ぶ"><button data-buffer="0">上乗せなし</button><button data-buffer="5">＋5％</button><button data-buffer="10">＋10％</button><button data-buffer="20">＋20％</button></div>
+    <div class="buffer-quick" role="group" aria-label="上乗せ率を選ぶ"><button type="button" data-buffer="0">上乗せなし</button><button type="button" data-buffer="5">＋5％</button><button type="button" data-buffer="10">＋10％</button><button type="button" data-buffer="20">＋20％</button></div>
     
     <div class="analysis-controls"><label for="analysisBorder">選んだ期間の目標ボーダー</label><select id="analysisBorder" class="num"><option value="0">±0</option><option value="1">+1</option><option value="2">+2</option></select><p class="hint">±0・+1・+2の自動目標は、締め時間・期間・ランク・算出方法・上乗せ率・切り上げ単位の変更に即連動します。「手入力」は入力した目標を基準に残りを計算します。記録の保存・取り込み後も自動目標を再計算します。</p></div>
     <details class="goal-defaults" id="goalDefaultsPanel"><summary>既定の目標設定</summary>
@@ -2513,7 +2521,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
 
 <p class="hint" id="goalDefaultsSavedSummary"></p><p id="goalDefaultsStatus" class="toast" role="status" aria-live="polite"></p>
 </details>
-    <details class="method-details"><summary>5つの算出方法を比べる</summary><div class="method-comparison" id="methodComparison" aria-label="同じ上乗せ率・切り上げ単位で5つの目標候補を比較">
+    <details class="method-details"><summary>5つの算出方法を比べる</summary><div class="method-comparison" id="methodComparison" role="group" aria-label="同じ上乗せ率・切り上げ単位で5つの目標候補を比較">
       <button type="button" data-method="mean" aria-pressed="true"><span>平均値から</span><b class="num" id="compareMean">—</b><em>全日の影響を含む</em></button>
       <button type="button" data-method="median" aria-pressed="false"><span>中央値から</span><b class="num" id="compareMedian">—</b><em>極端な1日に左右されにくい</em></button>
       <button type="button" data-method="p75" aria-pressed="false"><span>上位25％の境界から</span><b class="num" id="compareP75">—</b><em>小さい順で75％地点</em></button>
@@ -2894,12 +2902,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   var openDeadline=(state.goalDefaults.applyOnLoad||phoneDefaultsOnOpen)?state.goalDefaults.deadline:state.deadline;
   var keepAlwaysOnCurrent=false;
   try{keepAlwaysOnCurrent=phoneDefaultsOnOpen&&location.hash==='#always-on'&&Number(state.currentSavedAt)>0&&Number(state.currentSavedAt)<=Date.now()&&meterWindow(Number(state.currentSavedAt),openDeadline).end===meterWindow(Date.now(),openDeadline).end;}catch(e){keepAlwaysOnCurrent=false;}
+  // 空き容量不足で別キーへ控えられなくても、この画面では「戻す」を出す（控えの失敗で前回入力を捨てない）。
   // スマホで0から始める前に、同じ締めまでの前回入力を別キーに残し、「前回値に戻す」で1タップで戻せるようにする（保存形式は変えない）。
   var CURRENT_RESTORE_KEY='pococha-meter-current-restore-v1',openCurrentRestore=null;
   function sameMeterPeriod(ms){return Number.isFinite(ms)&&ms>0&&ms<=Date.now()&&meterWindow(ms,openDeadline).end===meterWindow(Date.now(),openDeadline).end;}
   if(phoneDefaultsOnOpen&&!keepAlwaysOnCurrent){try{
     var lastCurrent=parseNum(state.current),lastSavedAt=Number(state.currentSavedAt);
-    if(lastCurrent>0&&sameMeterPeriod(lastSavedAt)){openCurrentRestore={value:String(lastCurrent),savedAt:lastSavedAt};localStorage.setItem(CURRENT_RESTORE_KEY,JSON.stringify({version:1,value:openCurrentRestore.value,savedAt:lastSavedAt}));}
+    if(lastCurrent>0&&sameMeterPeriod(lastSavedAt)){openCurrentRestore={value:String(lastCurrent),savedAt:lastSavedAt};try{localStorage.setItem(CURRENT_RESTORE_KEY,JSON.stringify({version:1,value:openCurrentRestore.value,savedAt:lastSavedAt}));}catch(e){}}
     else{var kept=JSON.parse(localStorage.getItem(CURRENT_RESTORE_KEY)||'null');if(isRecord(kept)&&kept.version===1&&/^[1-9][0-9]*$/.test(String(kept.value))&&+kept.value<=MAX_VALUE&&sameMeterPeriod(Number(kept.savedAt)))openCurrentRestore={value:String(kept.value),savedAt:Number(kept.savedAt)};}
   }catch(e){openCurrentRestore=null;}}
   if(phoneDefaultsOnOpen){state.target='';if(!keepAlwaysOnCurrent){state.current='0';state.currentSavedAt=Date.now();}}
@@ -3066,7 +3075,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   var fmtRemainingK=function(n){n=Math.max(0,Math.round(n));if(n<1000)return String(n);var fraction=n%1000;return String(Math.floor(n/1000))+(fraction?'.'+String(fraction).padStart(3,'0').replace(/0+$/,''):'')+'K';};
   function readNumber(v){
     if(typeof v!=='string'&&typeof v!=='number')return null;
-    var t=normText(String(v)).trim();if(!t)return 0;if(t.length>256)return null;
+    // 日本語キーボードの読点「、」「､」も3桁区切りとして読む（例 12、500）。
+    var t=normText(String(v)).trim().replace(/[、､]/g,',');if(!t)return 0;if(t.length>256)return null;
     var m=t.match(/^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)[ \t]*(万|[kKmM])?$/);if(!m)return null;
     var mult=m[2]==='万'?10000:/[kK]/.test(m[2]||'')?1000:/[mM]/.test(m[2]||'')?1000000:1;
     var mantissa=m[1].replace(/,/g,''),parts=mantissa.split('.'),fraction=parts[1]||'',denominator=10n**BigInt(fraction.length);
@@ -3208,7 +3218,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   function jstNow(ms){var d=new Date((ms===undefined?currentTimeMs():ms)+9*3600e3);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:d.getUTCDay(),mins:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60+d.getUTCMilliseconds()/60000};}
   function toMins(t){if(typeof t!=='string'||!/^\d{2}:\d{2}$/.test(t))return null;var p=t.split(':').map(Number);return p[0]<24&&p[1]<60?p[0]*60+p[1]:null;}
   function meterWindow(ms,deadline){var now=jstNow(ms),dl=toMins(deadline===undefined?state.deadline:deadline);if(dl===null)dl=22*60;var end=Date.UTC(now.y,now.m-1,now.d)+dl*60000-9*3600e3;if(end<=ms)end+=864e5;return {end:end,start:end-864e5,left:(end-ms)/60000};}
-  function hm(mins){if(mins>0&&mins<1)return Math.ceil(mins*60)+'秒';mins=Math.max(0,Math.floor(mins));var h=Math.floor(mins/60),m=mins%60;return h>0?h+'時間'+m+'分':m+'分';}
+  function hm(mins){if(mins>0&&mins<1){var sec=Math.ceil(mins*60);return sec<60?sec+'秒':'1分';}mins=Math.max(0,Math.floor(mins));var h=Math.floor(mins/60),m=mins%60;return h>0?h+'時間'+m+'分':m+'分';}
   function countdownTime(ms,fractional){var scale=fractional?10:1,ticks=Number.isFinite(ms)?Math.max(0,Math.ceil(ms/(1000/scale))):0,seconds=Math.floor(ticks/scale);return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+(fractional?'.'+ticks%10:'');}
   function countdownDescription(ms,fractional){var parts=countdownTime(ms,fractional).split(':');return '残り'+Number(parts[0])+'時間'+Number(parts[1])+'分'+Number(parts[2])+'秒。'+clockBasis().description;}
   // 締めの日時（0時締めは前日の「24:00」と表示）。
@@ -3633,7 +3643,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       var v=analysisRecords[d][rank];if(!validTriple(v)||filterYM&&filterYM.recent&&metaFor(closeKey(),d,rank).origin==='legacy')return;
       sums[0]+=BigInt(v[0]);sums[1]+=BigInt(v[1]);sums[2]+=BigInt(v[2]);cnt++;
     });
-    return cnt?{v:sums.map(function(x){return Number((x*2n+BigInt(cnt))/(BigInt(cnt)*2n));}),n:cnt}:null;
+    // Rounded up like targetCalc (buffer 0, 1pt unit), so each 「〜を目標に」 button sets exactly the value shown and 到達済み never appears below the average.
+    return cnt?{v:sums.map(function(x){return Number((x+BigInt(cnt)-1n)/BigInt(cnt));}),n:cnt}:null;
   }
   function renderBorders(cur,baseMins,over){
     var signature=JSON.stringify([state.rank,closeKey(),state.coreCount,cur,baseMins<1?Math.ceil(baseMins*60):Math.floor(baseMins),dataRevision,recentWindow(undefined,'30d',true).end,jstYM()]);if(signature===borderSignature)return;borderSignature=signature;
@@ -3670,7 +3681,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       });
       r.appendChild(bt);el.appendChild(r);
     });
-    $('avgNote').textContent='30日は昨日までの30暦日の有効な日別記録です。他の期間は保存済み記録の単純平均（旧版参考値を含む）。未来日は除外。期間の違うデータを自動で30日に混ぜません。';
+    $('avgNote').textContent='30日は昨日までの30暦日の有効な日別記録です。他の期間は保存済み記録の単純平均（旧版参考値を含む）。平均の端数は切り上げ（「〜を目標に」で入る目標と同じ値）。未来日は除外。期間の違うデータを自動で30日に混ぜません。';
   }
   var historyLimit=30,historySignature='',historyIndex=[],historyIndexRevision=-1;
   function setHistoryView(mode){var period=mode==='period';$('dailyControls').hidden=period;$('dailyTable').hidden=period;$('historySearch').hidden=!period;$('historyDateView').setAttribute('aria-pressed',String(!period));$('historyPeriodView').setAttribute('aria-pressed',String(period));if(period){$('historySearch').open=true;renderHistorySearch();}}
@@ -3852,8 +3863,10 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   function parseImports(text,defDate){
     requireImportSize(text);
     var untrimmed=normText(text).replace(/^\uFEFF/,''),raw=untrimmed.trim(),leadLines=(untrimmed.match(/^\s*/)[0].match(/\n/g)||[]).length;if(!raw)throw new Error('貼り付け欄が空です');var first=raw.split('\n')[0],out=[];
-    var plainFirst=first.replace(/"/g,''),csv=/^(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|date|日付|記録日)[,\t]/i.test(plainFirst)||/^\d{4}(?:\.\d{1,2}\.\d{1,2}|\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日)[,\t]/.test(plainFirst)&&plainFirst.split(plainFirst.indexOf('\t')>=0?'\t':',').length>=5;
-    if(csv){var rows=parseCSV(raw,first.indexOf('\t')>=0?'\t':','),header=/^(date|日付|記録日)$/i.test(rows[0][0]),indices=[0,1,2,3,4,5];
+    var plainFirst=first.replace(/"/g,''),headerCells=plainFirst.split(plainFirst.indexOf('\t')>=0?'\t':',').map(function(x){return x.trim();}),isDateHeader=function(x){return /^(date|日付|記録日)$/i.test(x);},
+      // A header is honored in any column order (e.g. "ランク,日付,±0,+1,+2"), not only when the date comes first.
+      csv=/^(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|date|日付|記録日)[,\t]/i.test(plainFirst)||headerCells.some(isDateHeader)&&headerCells.some(function(x){return /^(rank|ランク)$/i.test(x);})||/^\d{4}(?:\.\d{1,2}\.\d{1,2}|\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日)[,\t]/.test(plainFirst)&&plainFirst.split(plainFirst.indexOf('\t')>=0?'\t':',').length>=5;
+    if(csv){var rows=parseCSV(raw,first.indexOf('\t')>=0?'\t':','),header=rows[0].some(isDateHeader),indices=[0,1,2,3,4,5];
       if(header){var aliases=[['date','日付','記録日'],['rank','ランク'],['zero','±0','+0','0'],['plus1','+1'],['plus2','+2'],['close','締め時間','締め']];var h=rows.shift().map(function(x){return x.toLowerCase().replace(/\s+/g,'').replace(/[(\[](?:pt|ポイント)[)\]]$/,'');});indices=aliases.map(function(a){return h.findIndex(function(x){return a.indexOf(x)>=0;});});if(indices.slice(0,5).some(function(x){return x<0;}))throw new Error('CSVの見出しは日付・ランク・±0・+1・+2が必要です');}
       rows.forEach(function(row,i){var d=normalizeCSVDate(row[indices[0]]),r=row[indices[1]]&&row[indices[1]].replace(/\s+/g,'').toUpperCase(),v=[2,3,4].map(function(j){var cell=row[indices[j]];return readNumber(typeof cell==='string'?cell.replace(/\s*pt$/i,''):cell);}),c=indices[5]>=0?(row[indices[5]]||''):'';c=c.trim().replace(/\s*締め?$/,'').replace(/\s*時$/,'');var ch=c.match(/^(\d{1,2})(?::00)?$/);c=ch?String(+ch[1]===0?24:+ch[1]):c||closeKey();var badCols=[];if(!validDate(d))badCols.push('日付');if(RANKS.indexOf(r)<0)badCols.push('ランク');if(!validTriple(v))badCols.push('数値（±0・+1・+2は1以上で小さい順）');if(['13','22','24'].indexOf(c)<0)badCols.push('締め時間（13・22・24）');if(badCols.length)throw new Error('CSV '+(row.line+leadLines)+'行目の'+badCols.join('・')+'を確認してください');out.push({date:d,rank:r,vals:v,close:c});});
     }else{splitByDate(raw,defDate).forEach(function(part){var got=parseBorders(part.t),expected=[],m,re=/([SABCDsabcd])\s*([1-6])/g;while((m=re.exec(part.t))){var r=m[1].toUpperCase()+m[2];if(RANKS.indexOf(r)>=0&&expected.indexOf(r)<0)expected.push(r);}if(expected.some(function(r){return !got[r];}))throw new Error('±0・+1・+2をそろえ、1以上かつ小さい順で入力してください');Object.keys(got).forEach(function(r){if(!validDate(part.d))throw new Error('対象日を選んでください');out.push({date:part.d,rank:r,vals:got[r],close:closeKey()});});});}
@@ -3944,13 +3957,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
         ['deadline','endTime','rank','period','targetMethod','bufferPct','roundUnit','asOfDate'].forEach(function(k){next[k]=cfg[k];});next.target=cfg.target===''?'':String(readNumber(cfg.target));next.current=String(readNumber(cfg.current));next.pick=cfg.pick!==undefined&&cfg.pick!==''?+cfg.pick:'';next.analysisBorder=cfg.analysisBorder!==undefined?+cfg.analysisBorder:next.pick!==''?next.pick:0;if(cfg.coreCount!==undefined)next.coreCount=String(readCoreCount(cfg.coreCount));next.targetOrigin=cleanTargetOrigin(cfg.targetOrigin,true);next.currentSavedAt=Number.isFinite(cfg.currentSavedAt)&&cfg.currentSavedAt>0&&cfg.currentSavedAt<=Date.now()?cfg.currentSavedAt:Date.now();if(cfg.collapsed!==undefined)next.collapsed=Object.assign(cleanCollapsedPreferences(next.collapsed),cleanCollapsedPreferences(cfg.collapsed,true));}
       if(bk.settings&&bk.settings.goalDefaults!==undefined)next.goalDefaults=cleanGoalDefaults(bk.settings.goalDefaults);
       ['items','presets'].forEach(function(k){cleanList(next[k],true);});['log','log13','log24'].forEach(function(k){if(next[k]!==undefined)cleanLog(next[k],true);});
-      if(!found)throw new Error('復元する内容');Object.keys(next).forEach(function(k){state[k]=next[k];});statsCache={};dataRevision++;
+      if(!found)throw new Error('復元する記録や登録内容がありません');Object.keys(next).forEach(function(k){state[k]=next[k];});statsCache={};dataRevision++;
       clearTargetResetUndo();resetCurrentUndo();applyCollapsedPreferences();var recordsSaved=save(),displaySaved=true;
       if(recordsSaved){var importedDraftKeys=[];['log','log13','log24'].forEach(function(k){var c=k==='log13'?'13':k==='log24'?'24':'22';Object.keys(bk[k]||{}).forEach(function(d){Object.keys(bk[k][d]).forEach(function(r){importedDraftKeys.push(c+'|'+r+'|'+d);});});});discardEditorDrafts(importedDraftKeys);}
       if(bk.editorDrafts!==undefined){var importedDrafts=cleanEditorDraftPayload(bk.editorDrafts,true);Object.keys(importedDrafts.drafts).forEach(function(key){delete editorDrafts[key];editorDrafts[key]=importedDrafts.drafts[key];});if(importedDrafts.lastKey)lastDraftKey=importedDrafts.lastKey;if(recordsSaved)saveEditorDrafts();}
       if(bk.display!==undefined){displaySettings=cleanDisplaySettings(bk.display,true);displaySaved=saveDisplaySettings();}
       $('paste').value='';$('importPreview').hidden=true;msg.className=storageFailed?'toast err':'toast';msg.textContent=storageFailed?'画面には復元しましたが、端末に保存できません。閉じる前にバックアップを保存してください。':'バックアップを結合しました。既存データは保持しています。';if(!displaySaved||draftStorageFailed){msg.className='toast err';msg.textContent+=' 表示設定または下書きの保存を更新できません。内容を控えてください。';}syncAllInputs();syncGoalDefaultInputs(state.goalDefaults);if(lastDraftKey){var restoredParts=lastDraftKey.split('|');if(restoredParts[0]===closeKey()&&restoredParts[1]===state.rank)$('editDate').value=restoredParts[2];}loadEditor();update();return;
-      }catch(e){msg.className='toast err';msg.textContent='バックアップの形式が正しくありません。変更は保存していません。';return;}}
+      }catch(e){msg.className='toast err';msg.textContent='バックアップの形式が正しくありません'+(e&&!(e instanceof SyntaxError)&&e.message?'（'+e.message+'）':'')+'。変更は保存していません。';return;}}
     try{var rows=parseImports(raw,dd),summary=previewRows(rows);commitRows(rows);msg.className=storageFailed||draftStorageFailed?'toast err':'toast';msg.textContent=storageFailed?'画面には反映しましたが、端末に保存できません。閉じる前にバックアップを保存してください。':rows.length+'件を記録しました。'+summary+(draftStorageFailed?' 下書きの保存を更新できません。再起動時は内容を確認してください。':'');$('paste').value='';$('importPreview').hidden=true;loadEditor();}catch(e){msg.className='toast err';msg.textContent=e.message;}
   };
 
@@ -4124,13 +4137,13 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     ['target','targetMini'].forEach(function(id){var el=$(id);el.placeholder=automaticDataMissing?(borderFirstLoad()?'読込中…':'データ無し'):id==='targetMini'?'未設定':'例 500K / 50万';if(force){if(numericComposing)delete numericComposing[id];flagInput(el,'');}if(force||document.activeElement!==el&&!isNumericComposing(el)&&el.getAttribute('aria-invalid')!=='true')el.value=value;});
   }
   function pointInputError(value,key){
-    var text=normText(String(value)).trim(),pattern=/^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)[ \t]*(万|[kKmM])?$/,wellFormed=pattern.test(text),negative=/^[-ー][ \t]*[\d.]/.test(text)&&pattern.test(text.replace(/^[-ー][ \t]*/,'')),unit=/[ \t]*(?:pt|p|ポイント|ぽいんと)$/i,withUnit=unit.test(text)&&pattern.test(text.replace(unit,'')),manAndRest=/^\d+(?:\.\d+)?[ \t]*万[ \t]*\d/.test(text);
-    var reason=text.length>256?'入力が長すぎます。256文字以内で入力してください。':negative?'マイナスの値は入力できません。'+(key==='target'?'1':'0')+'以上の数値を入力してください。':wellFormed?'入力上限は '+fmt(MAX_VALUE)+' ptです。':withUnit?'「pt」などの単位は付けず、数値だけを入力してください（例 12500・12.5K・1.2万）。':manAndRest?'「1万2000」の形は読み取れません。「1.2万」か「12000」の形で入力してください。':'数値は「12500」「12.5K」「1.2万」の形式で入力してください。';
+    var text=normText(String(value)).trim().replace(/[、､]/g,','),pattern=/^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)[ \t]*(万|[kKmM])?$/,wellFormed=pattern.test(text),negative=/^[-ー‐‑‒﹣][ \t]*[\d.]/.test(text)&&pattern.test(text.replace(/^[-ー‐‑‒﹣][ \t]*/,'')),oku=/^\d+(?:\.\d+)?[ \t]*億$/.test(text),unit=/[ \t]*(?:pt|p|ポイント|ぽいんと)$/i,withUnit=unit.test(text)&&pattern.test(text.replace(unit,'')),manAndRest=/^\d+(?:\.\d+)?[ \t]*万[ \t]*\d/.test(text);
+    var reason=text.length>256?'入力が長すぎます。256文字以内で入力してください。':negative?'マイナスの値は入力できません。'+(key==='target'?'1':'0')+'以上の数値を入力してください。':wellFormed?'入力上限は '+fmt(MAX_VALUE)+' ptです。':withUnit?'「pt」などの単位は付けず、数値だけを入力してください（例 12500・12.5K・1.2万）。':manAndRest?'「1万2000」の形は読み取れません。「1.2万」か「12000」の形で入力してください。':oku?'「億」は読み取れません。「1.5億」は「15000万」の形で入力してください。':'数値は「12500」「12.5K」「1.2万」の形式で入力してください。';
     return reason+' 計算には直前の'+(key==='target'?'目標値 '+fmt(parseNum(state.target)):'現在値 '+fmt(parseNum(state.current)))+' ptを使用しています。';
   }
   var numericComposing={};
   function isNumericComposing(el,e){return !!(numericComposing&&numericComposing[el.id])||!!(e&&(e.isComposing||e.keyCode===229));}
-  function prepareNumericEdit(el){delete numericComposing[el.id];var text=el.value;if(readNumber(text)===null)return;var plain=text.replace(/[,，]/g,'');if(plain===text)return;var start=el.selectionStart,end=el.selectionEnd,direction=el.selectionDirection;el.value=plain;if(start!==null&&end!==null)el.setSelectionRange(text.slice(0,start).replace(/[,，]/g,'').length,text.slice(0,end).replace(/[,，]/g,'').length,direction||'none');}
+  function prepareNumericEdit(el){delete numericComposing[el.id];var text=el.value;if(readNumber(text)===null)return;var plain=text.replace(/[,，、､]/g,'');if(plain===text)return;var start=el.selectionStart,end=el.selectionEnd,direction=el.selectionDirection;el.value=plain;if(start!==null&&end!==null)el.setSelectionRange(text.slice(0,start).replace(/[,，、､]/g,'').length,text.slice(0,end).replace(/[,，、､]/g,'').length,direction||'none');}
   function numericInput(el,key){var n=readNumber(el.value);if(key==='target'&&(n===null||n<=0||String(n)!==state.target))$('manualTargetMsg').textContent='';if(n===null){flagInput(el,pointInputError(el.value,key));if(key==='target')refreshManualGoal();return;}if(key==='target'&&(el.value.trim()===''||n<=0)){flagInput(el,'目標値は1以上の数値を入力してください。設定済みの目標は保持しています。消去する場合はリセットを押してください。');refreshManualGoal();return;}flagInput(el,'');if(key==='current'){commitCurrent(n,{editElement:el});return;}if(String(n)===state.target){syncTargetInputs(false);refreshManualGoal();return;}clearTargetResetUndo();state[key]=String(n);clearPick();save();update();}
   function refreshManualGoal(){var source=document.activeElement===$('targetMini')?$('targetMini'):$('target'),text=source.value.trim(),n=readNumber(text),msg=$('manualTargetMsg');$('applyManualTarget').disabled=!!(numericComposing.target||numericComposing.targetMini)||!text||n===null||n<=0;$('manualTargetMode').textContent=inputErrors&&(inputErrors.target||inputErrors.targetMini)?'入力を確認':state.target===''?(automaticDataMissing?'データ無し':'未設定'):state.targetOrigin&&state.targetOrigin.kind==='reference'?'表から設定':state.pick===''?'手入力':'集計から設定';if(msg.textContent&&(msg.dataset.target!==state.target||state.pick!==''))msg.textContent='';}
   function numericActionMessage(id,text,persisted){var el=$(id),failed=persisted===false||storageFailed;el.className=failed?'toast err':'toast';el.textContent=text+(failed?' この画面のみの反映です。端末へ保存できていません。':'');}
@@ -4305,7 +4318,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
 
   update();
   var pendingCloseCustom=false;
-  function syncClose(){var d=state.deadline||'22:00',el=$('closeSel');var customCard=$('customDeadlineCard');if(customCard)customCard.hidden=!(pendingCloseCustom||document.activeElement===$('deadline')||['13:00','22:00','00:00'].indexOf(d)<0);if(document.activeElement!==el)el.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0)?d:'custom';var bc=$('borderClose');if(bc&&document.activeElement!==bc)bc.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');var mini=$('miniClose');if(mini.options.length&&document.activeElement!==mini)mini.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');el.title='締め時刻：'+(d==='00:00'?'24:00':d)+(pendingCloseCustom?'（手入力で変更中）':'');el.setAttribute('aria-label',el.title);}
+  function syncClose(){var d=state.deadline||'22:00',el=$('closeSel');var customCard=$('customDeadlineCard');if(customCard)customCard.hidden=!(pendingCloseCustom||document.activeElement===$('deadline')||['13:00','22:00','00:00'].indexOf(d)<0);if(document.activeElement!==el)el.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0)?d:'custom';var bc=$('borderClose');if(bc&&document.activeElement!==bc)bc.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');var mini=$('miniClose');if(mini.options.length&&document.activeElement!==mini)mini.value=pendingCloseCustom?'custom':(['13:00','22:00','00:00'].indexOf(d)>=0?d:'custom');el.title='締め時刻：'+(d==='00:00'?'24:00':d)+(pendingCloseCustom?'（手入力で変更中）':'');el.setAttribute('aria-label',el.title);mini.title=el.title;mini.setAttribute('aria-label',el.title);if(bc)bc.title=el.title;}
   $('closeSel').addEventListener('blur',function(){if(this.value!=='custom'&&this.value!==state.deadline)this.dispatchEvent(new Event('change',{bubbles:true}));syncClose();});
   function prepareCutoffTarget(value){
     if(value===state.deadline)return;
@@ -4949,11 +4962,12 @@ function newsItems(html) {
 // 「共有用の1行」（投稿日｜名前｜開催期間：…｜対象：…｜URL）にする。本文は保存しない。画面の端末保存と data/sns-events.txt はこの1行の形で持つ。
 const SNS_DECOR = /^(?:【[^】]{0,8}】)?\s*(?:本日|今日|今夜|明日|まもなく)?\s*(?:開催|スタート|開始|告知|お知らせ|速報|START|NEW|予告|開催決定|ついに)?[!！]*$/i;
 // 1行の告知（「本日21時〜24時 夜の部ランキング開催！対象：S1〜S6」）から名前だけを残す：日付・時刻・期間の語・対象・「開催！」などを外す
+// 対象ランクは findRanks と同じく「S1ランク〜S6ランク」「S1—S6」の書き方も外す
 function snsName(line) {
   return cleanLabel(toFull(String(line || ''))
-    .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6]\s*[〜~～\-–ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
+    .replace(/(?:対象|対象ランク)[:：]?\s*[^\s、。]*/g, ' ').replace(/[SABCDE][1-6](?:ランク)?\s*[〜~～\-–—―−ー]\s*[SABCDE][1-6](?:ランク)?|[SABCD](?:ランク|帯)(?:対象)?|全ランク(?:対象)?/g, ' ')
     .replace(/(?:\d{4}(?:年|\/))?\d{1,2}(?:月|\/)\d{1,2}日?\s*(?:[(（][^)）]{1,3}[)）])?/g, ' ').replace(/\d{1,2}(?::\d{2}|時(?!間)(?:\d{1,2}分|半)?)/g, ' ')
-    .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–]/g, ' ')
+    .replace(/本日|今日|今夜|今晩|明後日|明日|より|から|まで|限定|の?\d+時間|開催期間|期間|[〜~～\-–—―−]/g, ' ')
     .replace(/(?:を|が)?(?:開催|スタート|開始|開幕)(?:決定|します|中)?[!！]*/g, ' ').replace(/[!！。、]+/g, ' ')).replace(/^の\s*/, '').trim();
 }
 const SNS_SOURCE = {id: 'pococha-official-sns', kind: 'official'};
@@ -4981,10 +4995,15 @@ function rankText(ranks) {
 // 投稿文 → イベント（期間ごと）。posted は投稿日（YYYY-MM-DD）。
 function snsEvent(text, {posted, url = ''} = {}) {
   // 名前：「」『』の名前 → 飾りだけの行（＼本日開催／・【告知】など）・URL・ハッシュタグを除いた最初の行
-  const lines = String(text || '').split('\n').map(x => cleanLabel(x.replace(/[＼／\\/]/g, ' ').replace(/https?:\S+|#\S+/g, ' '))).filter(x => x && !SNS_DECOR.test(x));
+  // ＼／の飾りは外すが、「12/5」「１２／５」の日付の区切りは残す（名前から日付として外せるように）
+  // 正規表現の後読みは Safari 16.3 以前で構文エラーになり画面全体が止まるため使わない
+  const lines = String(text || '').split('\n').map(x => cleanLabel(x.replace(/https?:\S+|#\S+/g, ' ').replace(/[＼\\]/g, ' ').replace(/[／/]/g, (m, i, s) => /[\d０-９]/.test(s[i - 1] || '') && /[\d０-９]/.test(s[i + 1] || '') ? m : ' '))).filter(x => x && !SNS_DECOR.test(x));
   const quoted = String(text || '').match(/[『「]([^』」\n]{2,40})[』」]/);
   const title = (quoted ? quoted[1] : snsName(lines[0] || '') || snsName(lines.join(' ')) || '公式Xの告知').slice(0, 80);
-  return eventFrom(SNS_SOURCE, url || `sns:${posted}`, {title, published: posted, modified: posted}, snsText(text, posted), {sns: true});
+  const ev = eventFrom(SNS_SOURCE, url || `sns:${posted}`, {title, published: posted, modified: posted}, snsText(text, posted), {sns: true});
+  // 期間ごとの名前も、行の前置き（「夜の部ランキング S1〜S6 本日21時〜24時」）に残る日付・時刻・対象ランクを外す。名前の頭だけ残ったときは名前全体にする
+  const tidy = l => { const n = snsName(l || ''); return !n || n.length < 2 || title.length > n.length && title.startsWith(n) ? title : n; };
+  return {...ev, periods: ev.periods.map(p => ({...p, label: tidy(p.label)}))};
 }
 // イベント → 共有用の1行（期間ごと）。
 function snsLines(ev, {posted, url = ''} = {}) {
@@ -5169,9 +5188,12 @@ function createEventCalendar(box, {load, today = () => new Date(Date.now() + 9 *
     const nav = el('div', undefined, 'evc-nav'), prev = el('button', '‹ 前月', 'evc-btn'), next = el('button', '翌月 ›', 'evc-btn'), label = el('strong', Number(model.month.slice(0, 4)) + '年' + Number(model.month.slice(5, 7)) + '月');
     prev.type = next.type = 'button'; prev.id = 'evcPrev'; next.id = 'evcNext'; label.id = 'evcLabel';
     prev.setAttribute('aria-label', 'イベントカレンダーの前の月'); next.setAttribute('aria-label', 'イベントカレンダーの次の月');
+    // 描き直し後にフォーカスを戻したとき、表示中の年月も読み上げる（表全体は読み上げ領域にしない）
+    prev.setAttribute('aria-describedby', 'evcLabel'); next.setAttribute('aria-describedby', 'evcLabel');
     prev.disabled = !eventMonthRange(model.month, -1) || !!model.from && model.month <= model.from.slice(0, 7);
     next.disabled = !eventMonthRange(model.month, 1) || !!model.to && model.month >= model.to.slice(0, 7);
-    for (const [b, d] of [[prev, -1], [next, 1]]) b.addEventListener('click', () => { const r = eventMonthRange(model.month, d); if (!r) return; month = r.month; selected = ''; render(); find(d < 0 ? 'evcPrev' : 'evcNext')?.focus?.({preventScroll: true}); });
+    // 端の月で押したボタンが無効になったら、反対側のボタンへフォーカスを移す（無効なボタンに戻してページ先頭へ飛ばさない）
+    for (const [b, d] of [[prev, -1], [next, 1]]) b.addEventListener('click', () => { const r = eventMonthRange(model.month, d); if (!r) return; month = r.month; selected = ''; render(); const same = find(d < 0 ? 'evcPrev' : 'evcNext'), other = find(d < 0 ? 'evcNext' : 'evcPrev'); (same && !same.disabled ? same : other && !other.disabled ? other : same)?.focus?.({preventScroll: true}); });
     nav.appendChild(prev); nav.appendChild(label); nav.appendChild(next); box.appendChild(nav);
     const rankRow = el('div', undefined, 'evc-rank'), rankLabel = el('label', '対象ランク'), rankSelect = el('select');
     rankSelect.id = 'evcRank'; rankLabel.htmlFor = 'evcRank';
@@ -5200,7 +5222,7 @@ function createEventCalendar(box, {load, today = () => new Date(Date.now() + 9 *
       grid.appendChild(b);
     }
     box.appendChild(grid);
-    const detail = el('div', undefined, 'evc-detail'); detail.id = 'evcDetail'; detail.setAttribute('aria-live', 'polite');
+    const detail = el('div', undefined, 'evc-detail'); detail.id = 'evcDetail';
     const cell = model.cells.find(c => c && c.date === selected);
     if (cell) {
       detail.appendChild(el('h4', cell.date.replaceAll('-', '/') + 'のイベント（' + cell.items.length + '件）'));
@@ -5243,8 +5265,8 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   // 予想データのイベントに貼り付けのものを足す（同じ名前・同じ開始日は足さない）
   function aoMergeEvents(base,extra){var seen={},key=function(x){return aoEventName(x)+'|'+x.start;};base.forEach(function(x){seen[key(x)]=1;});return base.concat(extra.filter(function(x){if(seen[key(x)])return false;seen[key(x)]=1;return true;}));}
   function aoEventName(e){var t=aoCleanTitle(e.title),l=aoCleanTitle(String(e.label||'').replace(/\s*(開催期間|イベント期間|開催日程|開催日時|キャンペーン期間)$/,''));if(!l||l.length<2)return t;
-    // 「準決勝」「予選」など段階名だけのときは、記事タイトル（【】や記号を除いた先頭20字）を前に付ける
-    if(/^(予選|準決勝|決勝|本戦|本選|準々決勝|第d+(弾|回|ステージ|日程)|ステージd*|リーグ|前半|後半|DAYd+)/.test(l)&&l.length<=12){var q=t.match(/[『「]([^』」]{2,30})[』」]/);return (q?q[1]:t.replace(/【[^】]*】|[＼／]/g,'').trim().slice(0,20))+' '+l;}
+    // 「準決勝」「第2弾」「DAY1」など段階名だけのときは、記事タイトル（【】や記号を除いた先頭20字）を前に付ける（イベントカレンダーの eventCalendarName と同じ条件）
+    if(/^(予選|準決勝|決勝|本戦|本選|準々決勝|第\d+(弾|回|ステージ|日程)|ステージ\d*|リーグ|前半|後半|DAY\d+)/.test(l)&&l.length<=12){var q=t.match(/[『「]([^』」]{2,30})[』」]/);return (q?q[1]:t.replace(/【[^】]*】|[＼／]/g,'').trim().slice(0,20))+' '+l;}
     return l;}
   // 種類と対象（内容の手がかり）
   function aoEventKind(e){var k={big:'大型イベント',event:'イベント',collab:'コラボ・出演権',newcomer:'新規ライバー向け',mission:'ミッション',item:'アイテム',notice:'お知らせ'}[e.type]||'';var a=(e.audience||[]).filter(function(x){return k.indexOf(x)<0;});return (k?'・'+k:'')+(a.length?'・'+a.join('・'):'')+(e.sns?'・公式X/インスタ':'')+(e.candidate?'・公式未確認（第三者カレンダー掲載'+(e.rankRange?'・'+e.rankRange:'')+'）':'');}

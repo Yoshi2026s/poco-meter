@@ -130,6 +130,9 @@ assert.equal(e.aoRangeText({value: 100000, low: 90500, high: 105400}, ' 〜 '), 
   assert.ok(w.period.from < '2026-01-01' && w.period.to === '2026-01-20', '前年（2025年12月）分も答え合わせに入る');
   assert.ok(w.overall.n > r.overall.n);
   assert.deepEqual(Object.keys(w.byYear), ['2025', '2026']);
+  // 補正（目安の幅）を作る前の初めの月は、目安の幅に入った割合（inRange）の外れに数えない
+  assert.equal(w.byYear['2025'].inRange, null);
+  assert.equal(w.byYear['2026'].inRange, 100);
   assert.equal(w.evalModel, undefined, '全期間の答え合わせは月ごとの補正を使う（単一の評価用補正は持たない）');
   // 日ごとの答え合わせ（的中率カレンダー用）：日付の並びにそろえた誤差（0.1%単位の整数）。一定値の系列なので誤差0。
   const {lastHistory} = await import('../automation/backtest-forecast.mjs');
@@ -257,6 +260,11 @@ assert.equal(e.aoEventName({title: 'POCO LAND 10周年祭 開催決定！', labe
 assert.equal(e.aoEventName({title: 'POCO LAND 10周年祭 開催決定！', label: 'POCO LAND 10周年祭'}), 'POCO LAND 10周年祭');
 assert.match(e.aoEventName({title: '＼新規ライバー限定イベント／『Kimono MUSE』創刊号専属モデル選抜イベント#2', label: '準決勝'}), /^Kimono MUSE 準決勝$/);
 assert.match(e.aoEventName({title: '【予告】『ar』年間モデルオーディション', label: '決勝'}), /^ar 決勝$/);
+// 数字つきの段階名（第2弾・ステージ3・DAY1）も、イベントカレンダーと同じく記事タイトルを前に付ける
+assert.equal(e.aoEventName({title: '『ar』年間モデルオーディション', label: '第2弾'}), 'ar 第2弾');
+assert.equal(e.aoEventName({title: '『ar』年間モデルオーディション', label: 'ステージ3'}), 'ar ステージ3');
+assert.equal(e.aoEventName({title: '『ar』年間モデルオーディション', label: 'DAY1'}), 'ar DAY1');
+assert.equal(e.aoEventName({title: '『ar』年間モデルオーディション', label: 'DAYdream'}), 'DAYdream', '「DAY」の後が数字でなければ段階名扱いしない');
 assert.equal(e.aoEventKind({type: 'big', audience: ['ボイス']}), '・大型イベント・ボイス');
 assert.equal(e.aoEventKind({type: 'newcomer', audience: ['新規ライバー']}), '・新規ライバー向け');
 // 別の記事に載った同じイベント（名前と期間が同じ）は1件にまとめる

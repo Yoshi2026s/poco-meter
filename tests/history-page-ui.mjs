@@ -452,3 +452,7 @@ test('Shared links with a period open the calendar on that month, also after a h
  p.ctx.location.hash='#rank=S2&close=22&start=2026-08-01&end=2026-08-31&view=calendar';p.emitWindow('hashchange');assert.equal(calById(p,'calLabel').textContent,'2026年8月');
  p.ctx.location.hash='#rank=S2&close=22&start=&end=&view=calendar';p.emitWindow('hashchange');assert.notEqual(calById(p,'calLabel').textContent,'2026年8月');calculatorUnchanged(p);
 });
+test('Light theme (body.light) also switches the decorative panel frame colors',()=>{
+ // 過去ボーダー画面の明るい表示は body.light で切り替える。:root[data-theme] だけだと枠の影が暗い表示用のまま残る。
+ assert.match(template,/body\.light\{--frame-line:rgba\(41,134,255,\.55\);--frame-ring:rgba\(41,134,255,\.12\);--frame-drop:rgba\(15,60,120,\.18\)\}/);
+});

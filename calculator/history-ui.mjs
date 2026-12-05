@@ -46,7 +46,7 @@ function renderCalendar(f){
  $('prevMonth').disabled=!historyMonthRange(calendar.month,-1);$('nextMonth').disabled=!historyMonthRange(calendar.month,1);
  if(focusDate&&buttons.has(focusDate))buttons.get(focusDate).focus({preventScroll:true});
 }
-function sourceText(row){return historyOriginLabel(row.origin)+(row.sourceNote?' · '+row.sourceNote:'')+(row.checkedAt?' · 確認 '+row.checkedAt.replace('T',' ').slice(0,19):' · 確認日時なし');}
+function sourceText(row){return historyOriginLabel(row.origin)+(row.sourceNote?' · '+row.sourceNote:'')+(row.checkedAt?' · 確認 '+historyCheckedText(row.checkedAt):' · 確認日時なし');}
 function sourceNode(row){const el=node('details',undefined,'source');el.appendChild(node('summary',historyOriginLabel(row.origin)+'・出典情報'));el.appendChild(node('div',sourceText(row)));if(row.source){el.appendChild(document.createTextNode(' · '));const link=node('a','出典');link.href=row.source;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',row.date+' '+row.rank+' '+row.close+'時締めの出典');el.appendChild(link);}return el;}
 function cardCopyControls(row){
  const text=historyCardText(row,$('units').value),label=row.date+' '+row.rank+' '+row.close+'時締め',controls=node('div',undefined,'record-copy'),button=node('button','カードをコピー'),status=node('p','','record-copy-status'),fallback=node('div',undefined,'record-copy-fallback'),textarea=node('textarea'),close=node('button','閉じる');

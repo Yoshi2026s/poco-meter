@@ -52,6 +52,9 @@ for(const raw of ['{','null','[]','{"rank":"E9"}','{"month":"2026-13"}']){const 
 {
  const memory=new Map([[E_KEY,'broken'],[E_RECOVERY_KEY,'healthy-copy']]),store={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};assert.throws(()=>eWrite(store,seed,'broken'),/上書きを停止/);assert.equal(memory.get(E_KEY),'broken');assert.equal(memory.get(E_RECOVERY_KEY),'healthy-copy');
 }
+// Broken trash items are reported as broken, not as duplicates.
+assert.throws(()=>eState(JSON.stringify({schema:E_SCHEMA,records:[],trash:[{removedAt:'2026-10-01T00:00:00Z'},{removedAt:'2026-10-01T00:00:00Z'}]})),e=>!/重複/.test(e.message));
+assert.throws(()=>eState(JSON.stringify({schema:E_SCHEMA,records:[],trash:[{row,removedAt:'2026-10-01T00:00:00Z'},{row:{...row,rank:'E'},removedAt:'2026-10-02T00:00:00Z'}]})),/重複/);
 
 {
  const h=eHarness();try{h.eval('for(let i=0;i<95;i++)addDraft({date:"",rank:"E1",close:"24",values:["","",""]})');await h.click('fillMissing');assert.equal(h.eval('drafts.length'),95);assert.ok(h.get('status').textContent.includes('空きが不足'));h.eval('busy=true');await h.click('fillMissing');assert.equal(h.eval('drafts.length'),95);}finally{h.close();}
@@ -67,4 +70,13 @@ for(const raw of ['{','null','[]','{"rank":"E9"}','{"month":"2026-13"}']){const 
  const draft=eDraftEncode([{...row,values:['123','','2K']}]),h=eHarness({extras:{[E_DRAFT_KEY]:draft}});
  try{assert.equal(h.eval('drafts.length'),1);h.get('restore').files=[{name:'drafts.json',size:draft.length,text:async()=>draft}];await h.get('restore').dispatch('change');assert.equal(h.eval('drafts.length'),1);assert.match(h.get('status').textContent,/すべて入力中の候補と同じ内容/);
  const other=eDraftEncode([{...row,date:'2026-08-03',values:['1','','']}]);h.get('restore').files=[{name:'other.json',size:other.length,text:async()=>other}];await h.get('restore').dispatch('change');assert.equal(h.eval('drafts.length'),2);assert.doesNotMatch(h.get('status').textContent,/0件を省略/);}finally{h.close();}
+}
+// Missing-day fill: no "0日分は省略" noise, and a second press says nothing was added instead of "0日分を追加".
+{
+ const h=eHarness();try{await h.click('fillMissing');const added=h.eval('drafts.length');assert.ok(added>0);assert.doesNotMatch(h.get('status').textContent,/ 0日分/);await h.click('fillMissing');assert.equal(h.eval('drafts.length'),added);assert.match(h.get('status').textContent,/すべて入力中・取込候補にあります/);assert.doesNotMatch(h.get('status').textContent,/0日分の入力欄を追加/);}finally{h.close();}
+}
+// Cancelling the "discard all" confirmation keeps a file read that is still in progress.
+{
+ const h=eHarness();let resolve;
+ try{await h.click('manual');h.get('restore').files=[{name:'slow.json',size:100,text:()=>new Promise(r=>resolve=r)}];const slow=h.get('restore').dispatch('change');h.eval('confirm=()=>false');await h.click('discard');resolve(eEncode(seed));await slow;assert.equal(h.eval('drafts.length'),2);}finally{h.close();}
 }

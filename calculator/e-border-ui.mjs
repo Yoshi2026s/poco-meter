@@ -99,7 +99,7 @@ function addBatch(rows,{fullState=null,label='バックアップ取込'}={}){
 $('fillMissing').onclick=()=>{
  if(busy||saving)return;try{const p=prefs(),pending=drafts.flatMap(d=>d.bulk||[d.raw()]),plan=eMissingDrafts(app.records,pending,p.rank,p.close,drafts.length);let first;
  for(const row of plan.rows){const item=addDraft(row);first??=item;}
- flushDrafts();status('未記録日 '+plan.rows.length+'日分の入力欄を追加しました。入力中・取込候補の '+plan.queued+'日分は省略しました。数値は画像を見て入力してください。');first?.focus();
+ flushDrafts();const skipped=plan.queued?'入力中・取込候補の '+plan.queued+'日分は省略しました。':'';if(!plan.rows.length)return status(plan.queued?'直近7日の未記録日はすべて入力中・取込候補にあります。'+skipped:'直近7日分がそろっています。追加する入力欄はありません。');status('未記録日 '+plan.rows.length+'日分の入力欄を追加しました。'+skipped+'数値は画像を見て入力してください。');first?.focus();
  }catch(e){status('一括追加できません：'+e.message,true);}
 };
 $('nextDraft').onclick=()=>{if(busy||saving)return;const remaining=drafts.filter(d=>!d.checked()),item=remaining[(remaining.indexOf(lastReviewed)+1)%remaining.length];if(!item)return status('すべての候補を保存できます。保存する内容を確認してください。');lastReviewed=item;item.focus();status('入力不足・照合待ちの候補 '+(remaining.indexOf(item)+1)+' / '+remaining.length+' を表示しています。');};
@@ -118,7 +118,7 @@ async function saveCandidates(selected){
  }catch(e){status('保存できません：'+e.message,true);$('status').focus();}
 }
 $('save').onclick=()=>saveCandidates(drafts.filter(d=>d.checked()));
-$('discard').onclick=()=>{importId++;if(!drafts.length||!confirm('入力途中の候補をすべて外しますか？保存済みの記録は残ります。'))return;for(const d of drafts.slice())removeDraft(d);flushDrafts();status('候補を外しました。保存済みの記録は変更していません。');};
+$('discard').onclick=()=>{if(drafts.length&&!confirm('入力途中の候補をすべて外しますか？保存済みの記録は残ります。'))return;importId++;if(!drafts.length)return;for(const d of drafts.slice())removeDraft(d);flushDrafts();status('候補を外しました。保存済みの記録は変更していません。');};
 function reload(){try{const data=readStorage();app=data.state;lastRaw=data.raw;storageBlocked=false;for(const d of drafts)d.uncheck();syncDraftHeader();render();status('最新の保存内容を読み込みました。候補は残し、確認チェックを解除しました。');}catch(e){storageBlocked=true;status('読込できません：'+e.message,true);}}
 $('reload').onclick=reload;
 window.addEventListener('storage',e=>{if(e.key===E_DRAFT_KEY||e.key===null){$('draftStatus').textContent='別の画面で下書きが変更・削除されました。この画面の下書きをファイル保存してから、画面を開き直してください。';}if(e.key!==E_KEY&&e.key!==null)return;if(!drafts.length&&!busy&&!saving)reload();else status('別の画面で記録が変わりました。候補は残しています。「最新の保存内容を読み込む」で再確認してください。',true);});

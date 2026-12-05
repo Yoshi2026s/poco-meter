@@ -14,7 +14,7 @@
 - 公開：GitHub Pages https://yoshi2026s.github.io/poco-meter/ （既定ブランチ `(root)` への push で自動公開）
 - ボーダー：`data/borders.json`。GitHub Actions が毎日 05:00・17:00 JST に ONE CARAT から取得（記事本文＋月別表画像の2系統）。同じジョブでPococha公式noteのイベント新着も収集する。今回追加・変更した値が同じ締め時間・ランク・段の直前14回の中央値の3倍以上か1/3以下なら、保存は続けたうえでジョブ概要に「ボーダー急変の確認」と警告注記を出す（`detectSuddenChanges`）。出たら取得元の値と見比べ、誤りなら理由を残して別PRで直す。 12月記事は91066（13時）・91064（22時）・91065（24時）。旧11月記事だけで掲載待ちを判断せず、記事一覧から月別URLを照合する。出典・確認範囲は `docs/pococha-meter-sources.md`。
 - 旧Sites・署名キー・旧ChatGPTタスクは使わない。旧Sitesには新URLへの移転案内を掲示済み。ただし2026/11/19時点で旧Sitesは稼働中で、書き込みAPI（/api/borders/refresh）と管理ページが応答する。止める・キーを無効にするのはSites側の操作（ユーザー作業）。GitHub Secrets は2026/11/20に登録なし（`gh secret list` が空）を確認済み。
-- ツール版：`scripts/build-pages.mjs` の `PAGES_VERSION`（v2026.12.03.2）。
+- ツール版：`scripts/build-pages.mjs` の `PAGES_VERSION`（v2026.12.06.1）。2026/12/04〜06 に20担当の並列改善を5ラウンド実施（#218・#220・#221・#224 と R5）。
 - 第三者掲載のイベント（半日・1日・複数日）：照合記録 `docs/pococha-event-sources.md` の表（| 名前 | 開催期間 | ランク |）と「○/○の第三者掲載はA（12:00〜23:59、D3〜S6）…」の箇条書きから、期間を読める開催を `automation/extract-task-events.mjs` が `data/calendar-event-candidates.json`（公式未確認の候補、毎回作り直し）にする。公式の行（task-events）には混ぜず、画面では「公式未確認」と表示。公式に同じ名前で期間が重なる開催があれば公式だけを出す。メイン画面の開催中は公式・候補を別々に最大12件。イベントカレンダーの日付マス・メイン画面のイベント欄・過去のボーダー表のカレンダー（data/event-days.json を読む）には半日イベントに「半日」の印を出す（v2026.11.27.5）。
 - E帯の画像読取の言語データは IndexedDB にツール専用・版つきのキー（`e-border-ui.mjs` の `OCR_CACHE_PATH`、現在 `poco-meter-ocr/tessdata-4.0.0_best`）で保存する。`calculator/ocr/` の言語データを差し替えたらこの版も上げる。
 - E帯の旧ランク（E1〜E3）の記録は、日付・締め・値が同じEの記録（CSVの書き出し→取り込み、下書きの再復元）と同じものとして扱い、二重登録しない。旧記録を編集して保存しても元のランクを保つ（v2026.11.26.1、`tests/e-rank-dedupe.mjs`）。
@@ -38,7 +38,9 @@
 - 予想・イベント・情報源（`data/events.json`・`meter-factors.json`・`forecast-*.json` など）の仕組みは旧本文「データの状態」を参照。
 
 ## 未確認・既知のテスト差
-- 画面系テスト（`npm run test:extra`）13本は v2026.11.21.1 で全合格（Chromiumのエミュレーション）。hud-items-browser の320px既存不合格は解消。
+- 画面系テスト（`npm run test:extra`）13本は v2026.12.06.1 で全合格（Chromiumのエミュレーション）。`offline-reliability-1000` も合格（記録元の checkedAt 欠落で誤って修復警告を出していた問題を v2026.12.05.3 で修正）。
+- 未対応の気づき：修復前データの控え（`pococha-meter-calc-v1-recovery`）を消す手段がなく容量を使い続ける（消すのは利用者データの削除にあたるため保留）。現在値「クリア」の案内が入力欄の下でなく下の欄に出る・＋10K などの反映メッセージが下の欄に残る。
+- イベント読み取り部品（event-parse.mjs）は index.html にも書き写されるため、正規表現の後読みは使わない（Safari 16.3 以前で画面全体が止まる。meter-sources が検出）。
 - 物理端末のSafariとOSキーボードは未確認。
 - 標準外の旧テスト（2026/11/24、12/03に修正分を再確認）：削除済み機能・旧Sites専用の11本は削除。古い期待値で失敗していた11本は現行仕様に合わせて修正し、標準外テストは全件合格。 実行時は `npm run check` と同じ NODE_PATH（acorn）が必要。`security-hardening` の braces 検査は pnpm の依存が無いと飛ばす。
   - 修正で反映した現行仕様：既定ランクS2・スマホ起動時に既定の目標設定を適用・起動時コア数0・保存形式v4未満は平均→p75に移行・予想データ（./data/meter-forecast.json）の取得・一部ランクだけの検証済み記録を受け入れ・SWは過去ボーダー表も事前保存・固定パネルなし（入力欄が見える範囲外のときだけページを動かす）・表示設定に hudBackground。

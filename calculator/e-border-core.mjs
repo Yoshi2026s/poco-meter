@@ -102,7 +102,10 @@ export function eReadCSV(text){
  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r\n|\r|\n/);if(lines.shift()?.trim()!=='date,rank,close,zero,plus1,plus2,precision')throw Error('この画面から保存したCSVを選んでください。');
  if(lines.length>E_MAX)throw Error('取込は3000件までです。');
  // 行番号は空行も数えた実際の行（見出し＝1行目）。値の誤りもどの行か示す。
- const rows=lines.map((line,i)=>[line,i+2]).filter(([s])=>s.trim()).map(([line,no])=>{const a=line.split(',').map(s=>s.trim());if(a.length!==7||a[6]!=='display')throw Error('CSV '+no+'行目の列・精度を確認してください。');try{return eRow({date:a[0],rank:a[1],close:a[2],values:a.slice(3,6),precision:a[6],source:'CSV取込（未再照合）'});}catch(e){throw Error('CSV '+no+'行目：'+e.message);}});return eMerge([],rows).rows;
+ // 表計算ソフトで開いて保存し直したCSV（日付が2026/9/4、値が"1,234"のように引用符付き）も同じ行として読む。
+ const cells=line=>{const a=[];let rest=line;for(;;){const m=rest.match(/^\s*"((?:[^"]|"")*)"\s*(?:,|$)|^([^,"]*)(?:,|$)/);if(!m)return null;a.push((m[1]!==undefined?m[1].replace(/""/g,'"'):m[2]).trim());rest=rest.slice(m[0].length);if(!m[0].endsWith(','))return rest.trim()?null:a;}};
+ const isoDate=d=>{const m=d.match(/^(20\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})$/);return m?[m[1],m[2].padStart(2,'0'),m[3].padStart(2,'0')].join('-'):d;};
+ const rows=lines.map((line,i)=>[line,i+2]).filter(([s])=>s.trim()).map(([line,no])=>{const a=cells(line);if(!a)throw Error('CSV '+no+'行目の列・精度を確認してください。');a[0]=isoDate(a[0]);if(a.length!==7||a[6]!=='display')throw Error('CSV '+no+'行目の列・精度を確認してください。');try{return eRow({date:a[0],rank:a[1],close:a[2],values:a.slice(3,6),precision:a[6],source:'CSV取込（未再照合）'});}catch(e){throw Error('CSV '+no+'行目：'+e.message);}});return eMerge([],rows).rows;
 }
 
 // Compare valid numeric reads; a disagreement must be reviewed, not guessed.

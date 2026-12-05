@@ -192,3 +192,39 @@ test('対象ランクの表示：とびとびのランクを端と端だけで�
   assert.equal(eventRankText(['S2', 'S1', 'D1']), 'D1、S1・S2');
   assert.equal(eventRankText([]), '');
 });
+
+// 画面部品の操作：最小の偽DOMで createEventCalendar を動かす（実ブラウザーの読み上げは別途確認）
+function fakeDocument() {
+  const doc = {activeElement: null};
+  const walk = (n, f) => { for (const c of n.children) { if (f(c)) return c; const r = walk(c, f); if (r) return r; } return null; };
+  doc.createElement = tag => {
+    const attrs = new Map(), listeners = {};
+    const n = {tagName: tag.toUpperCase(), children: [], textContent: '', className: '', id: '', type: '', value: '', htmlFor: '', disabled: false, ownerDocument: doc,
+      setAttribute(k, v) { attrs.set(k, String(v)); }, getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; }, hasAttribute(k) { return attrs.has(k); },
+      appendChild(c) { n.children.push(c); return c; }, replaceChildren() { n.children = []; },
+      addEventListener(t, f) { (listeners[t] ||= []).push(f); }, click() { if (!n.disabled) (listeners.click || []).forEach(f => f()); },
+      focus() { if (!n.disabled) doc.activeElement = n; }, scrollIntoView() {},
+      querySelector(sel) { const id = sel.match(/^#(.+)$/), day = sel.match(/^\[data-event-day="(.+)"\]$/); return walk(n, c => id ? c.id === id[1] : day ? c.getAttribute('data-event-day') === day[1] : false); }};
+    return n;
+  };
+  return doc;
+}
+
+test('イベントカレンダー：端の月で押したボタンが無効になったら反対側へフォーカスし、表全体を読み上げ領域にしない', async () => {
+  const doc = fakeDocument(), box = doc.createElement('div');
+  const cal = (await import('../calculator/event-calendar.mjs')).createEventCalendar(box, {load: async () => data, today: () => '2026-01-15'});
+  await cal.open();
+  const find = id => box.querySelector('#' + id);
+  assert.equal(find('evcLabel').textContent, '2026年1月');
+  assert.equal(find('evcPrev').disabled, true, 'データの最初の月');
+  assert.equal(find('evcNext').getAttribute('aria-describedby'), 'evcLabel', '戻ったフォーカスで年月も読み上げる');
+  find('evcNext').click();
+  assert.equal(find('evcLabel').textContent, '2026年2月');
+  assert.equal(find('evcNext').disabled, true, 'データの最後の月');
+  assert.equal(doc.activeElement, find('evcPrev'), '無効になった「翌月」ではなく「前月」へ');
+  find('evcPrev').click();
+  assert.equal(doc.activeElement, find('evcNext'), '反対の端でも同じ');
+  assert.equal(find('evcDetail').getAttribute('aria-live'), null, '描き直すたびに作る詳細欄は読み上げ領域にしない');
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div id="eventCalendar" class="evc"><\/div>/, '描き直すたびに月の表全体を読み上げないよう aria-live を付けない');
+});

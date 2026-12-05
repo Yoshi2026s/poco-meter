@@ -69,7 +69,9 @@ async function getSource(url, fetch, log) {
 
 // Binary GET for table images: same host rule, 403 never retried, PNG only, size-limited.
 async function getImage(url, fetch, log) {
-  if (!url.startsWith(IMAGE_PREFIX) || !/\.png$/i.test(new URL(url).pathname)) throw new StopError('image-url-not-allowed', {url});
+  // Checked after URL normalisation: a src such as uploads/../../x.png must not leave the uploads folder.
+  let parsed; try { parsed = new URL(url); } catch { throw new StopError('image-url-not-allowed', {url}); }
+  if (!(parsed.origin + parsed.pathname).startsWith(IMAGE_PREFIX) || !/\.png$/i.test(parsed.pathname)) throw new StopError('image-url-not-allowed', {url});
   for (let attempt = 1; attempt <= 2; attempt++) {
     const entry = {url, attempt};
     let response;
@@ -191,20 +193,33 @@ export async function collectFromSource({fetch, now = new Date(), htmlCache = ne
   return {rows, partial: ['13', '22', '24'].some(c => !closes.has(c)), log, articles, indexHTML};
 }
 
+// The page (mergeLiveBorders/cleanBorderSync in calculator/index.html) rejects the whole file when any
+// of these rules fail, so every reader would keep showing "取得・検証失敗". Check the same rules here,
+// so the update or the Pages build stops instead of publishing data that no browser accepts.
+const SYNC_STATUSES = ['ok', 'partial', 'unavailable', 'pending'];
+const isoStamp = v => {
+  if (typeof v !== 'string' || v.length > 40) return false;
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(v);
+  if (!m || !validDate(m[1]) || +m[2] > 23 || +m[3] > 59 || +m[4] > 59) return false;
+  if (m[5] !== 'Z' && (+m[5].slice(1, 3) > 23 || +m[5].slice(4) > 59)) return false;
+  return Number.isFinite(Date.parse(v));
+};
 export function validateData(data) {
-  if (!data || !Array.isArray(data.records) || typeof data.sync !== 'object' || data.sync === null) throw new Error('Invalid borders data');
+  if (!data || !Array.isArray(data.records) || data.records.length > 5000 || typeof data.sync !== 'object' || data.sync === null) throw new Error('Invalid borders data');
+  if (!validDate(data.serverDate) || !SYNC_STATUSES.includes(data.sync.status)) throw new Error('Invalid borders serverDate or sync status');
   const seen = new Set();
   for (const r of data.records) {
     const key = r?.date + '|' + r?.close;
-    if (!validDate(r?.date) || !['13', '22', '24'].includes(r?.close) || !sourceUrl(r?.sourceURL) || seen.has(key)) throw new Error('Invalid border record ' + key);
+    // A day on or after serverDate is not published yet; the page refuses such a file.
+    if (!validDate(r?.date) || r.date >= data.serverDate || !['13', '22', '24'].includes(r?.close) || !sourceUrl(r?.sourceURL) || seen.has(key)) throw new Error('Invalid border record ' + key);
     const ranks = Object.entries(r.ranks ?? {});
     if (ranks.length < 1 || ranks.length > 18 || ranks.some(([rank, v]) => !RANKS.includes(rank) || !validTriple(v))) throw new Error('Invalid border ranks ' + key);
-    if (r.checkedAt !== undefined && !Number.isFinite(Date.parse(r.checkedAt))) throw new Error('Invalid checkedAt ' + key);
+    if (r.checkedAt !== undefined && !isoStamp(r.checkedAt)) throw new Error('Invalid checkedAt ' + key);
     seen.add(key);
   }
   for (const field of ['last_attempt', 'last_success']) {
     const v = data.sync[field];
-    if (v !== '' && v !== undefined && !Number.isFinite(Date.parse(v))) throw new Error('Invalid sync ' + field);
+    if (v !== '' && v !== undefined && v !== null && !isoStamp(v)) throw new Error('Invalid sync ' + field);
   }
   return data;
 }
@@ -302,13 +317,15 @@ export async function updateBordersFile({file, fetch, now = new Date(), tables =
         const skip = new Set((await readProvenance(provenanceFile)).filter(e => e.status === 'not-in-source').map(e => e.date + '|' + e.close));
         const t = await collectFromTables({fetch, now, data: result, indexHTML: collected.indexHTML, htmlCache, skip});
         const filled = addMissingRows(result, t.rows, now);
-        result = filled.data;
-        touched.push(...filled.added.map(r => r.date + "|" + r.close));
         report.table = {status: t.status, missingBefore: t.missing ?? 0, added: filled.added.map(r => r.date + '|' + r.close + ' (' + Object.keys(r.ranks).length + ' ranks)'), blankInSource: (t.blanks ?? []).map(b => b.date + '|' + b.close), images: t.images, rejected: t.rejected, skipped: t.skipped, log: t.log};
         await appendProvenance(provenanceFile, [
           ...filled.added.map(r => ({date: r.date, close: r.close, channel: 'onecarat-table-image', status: 'added', ranks: Object.keys(r.ranks).length, sourceURL: r.sourceURL, images: r.images, addedAt: now.toISOString()})),
           ...(t.blanks ?? []).map(b => ({date: b.date, close: b.close, channel: 'onecarat-table-image', status: 'not-in-source', checkedAt: now.toISOString()})),
         ]);
+        // Table rows are kept only once their source images are recorded, so a failed provenance
+        // write never leaves image-read days in the data without a record of where they came from.
+        result = filled.data;
+        touched.push(...filled.added.map(r => r.date + "|" + r.close));
       } catch (error) {
         report.table = {status: 'stopped', stop: error instanceof StopError ? {code: error.code, ...error.detail} : {code: 'unexpected', message: String(error?.message ?? '').slice(0, 160)}};
       }
