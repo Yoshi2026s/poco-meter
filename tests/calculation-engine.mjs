@@ -410,6 +410,28 @@ test('border 30-day reference matches its 「30日を目標に」 target even wh
     'The button sets the value that was shown');
 });
 
+test('border reference averages with a fraction equal the target each 「〜を目標に」 button sets', () => {
+  const e = engine();
+  e.state.deadline = '22:00';
+  e.state.log = {
+    '2026-09-28': { S2: [100, 200, 300] },
+    '2026-09-29': { S2: [100, 200, 300] },
+    '2026-09-30': { S2: [101, 200, 301] },
+  };
+  e.state.provenance = {};
+  const shown = { '30日': e.estimate('S2'), '先月': e.avgFor('S2', e.prevYM()),
+    '3か月': e.avgFor('S2', e.last3YM()), '全期間': e.avgFor('S2', null) };
+  assert.deepEqual(plain(shown['全期間'].v), [101, 200, 301], 'A 100.33 average is shown as the reachable 101');
+  for (const [label, reference] of Object.entries(shown)) {
+    for (const border of [0, 1, 2]) {
+      assert.ok(e.useReferenceTargetMode(label, border));
+      const stats = e.selectedStats('S2', border);
+      assert.equal(e.targetCalc(stats, e.state.targetMethod, e.state.bufferPct, e.state.roundUnit).target,
+        reference.v[border], `${label} ${border} button sets the value that was shown`);
+    }
+  }
+});
+
 test('on the 1st of a month the empty 当月 window is not captioned as a reversed date range', () => {
   const baseline = plain(engine().state);
   const page = pageEngine({ ...baseline, period: 'month' });
