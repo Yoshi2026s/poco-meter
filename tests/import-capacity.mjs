@@ -163,3 +163,19 @@ test('import accepts lowercase pasted ranks and 年月日・dotted CSV dates wit
   assert.throws(() => e.parseImports('日付,ランク,±0,+1,+2\n2026年13月1日,A3,1,2,3', '2026-12-03'), /CSV 2行目の日付/);
   assert.deepEqual(plain(e.parseImports('2026年12月1日\tS1 100 200 300', '2026-12-03')).map(x => x.date), ['2026-12-01']);
 });
+
+test('CSV headers are honored in any column order, and backup errors keep their reason', () => {
+  const e = engine(); permitRefresh(e);
+  const expected = [{date: '2026-12-01', rank: 'S1', vals: [100, 200, 300], close: '13'}];
+  assert.deepEqual(plain(e.parseImports('ランク,日付,±0,+1,+2,締め時間\nS1,2026-12-01,100,200,300,13', '2026-12-03')), expected);
+  assert.deepEqual(plain(e.parseImports('"rank"\t"date"\tzero\tplus1\tplus2\tclose\nS1\t2026/12/1\t100\t200\t300\t13', '2026-12-03')), expected);
+  assert.throws(() => e.parseImports('ランク,日付,±0,+1,+2\nS1,2026-12-01,300,200,100', '2026-12-03'), /CSV 2行目の数値/);
+  assert.deepEqual(plain(e.parseImports('日付 12/1\nS1 100 200 300', '2026-12-03')).map(x => x.date), ['2026-12-01'], 'Pasted text that merely mentions 日付 stays text');
+  e.element('paste').value = JSON.stringify({pmcBackup: 1, log: {}, settings: {...plain(e.state), coreCount: '1001'}});
+  e.element('importBtn').onclick();
+  assert.equal(e.element('importMsg').className, 'toast err');
+  assert.match(e.element('importMsg').textContent, /形式が正しくありません（バックアップのコア数.*）。変更は保存していません/);
+  e.element('paste').value = '{"pmcBackup":1,';
+  e.element('importBtn').onclick();
+  assert.equal(e.element('importMsg').textContent, 'バックアップの形式が正しくありません。変更は保存していません。');
+});
