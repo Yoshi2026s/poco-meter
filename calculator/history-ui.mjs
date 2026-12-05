@@ -13,6 +13,8 @@ function loadPreferences(){let value,restored=false;displayMonth='';try{value=JS
  const hash=new URLSearchParams(location.hash.slice(1)),fromHash=[...hash].length>0;if(fromHash)value=Object.fromEntries(hash);
  if(isObject(value)){for(const id of filterIDs){const v=value[id];if(typeof v==='string'&&v.length<=100){if(['query','start','end'].includes(id)||[...$(id).options].some(o=>o.value===v)){$(id).value=v;restored=true;}}}}
  if(!fromHash&&isObject(value)&&value.viewVersion!=='3'&&value.view!=='table')$('view').value='calendar';
+ // 共有リンクの期間は受け取った人が選んだ期間として扱い、カレンダーもその月を開く（端末の保存条件は従来どおり最新月）。
+ calViewMonth='';calRangeChosen=fromHash&&['start','end'].some(id=>validHistoryDate($(id).value));
  if(!restored){let s;try{s=JSON.parse(localStorage.getItem(MAIN_KEY)||'null');}catch{}
   $('rank').value=HISTORY_RANKS.includes(s?.rank)?s.rank:'S2';const c=s?.deadline==='00:00'?'24':typeof s?.deadline==='string'?s.deadline.slice(0,2):'';$('close').value=HISTORY_CLOSES.includes(c)?c:'22';}
  let theme='dark';try{theme=localStorage.getItem(THEME_KEY)||JSON.parse(localStorage.getItem('pococha-meter-display-v1')||'null')?.theme||'dark';}catch{}document.body.classList.toggle('light',theme==='light');syncTheme();return restored;
@@ -133,7 +135,7 @@ async function refreshPublic(){
  try{
   const text=await Promise.race([(async()=>{const response=await fetch('__BORDER_API__',{cache:'no-cache',credentials:'__API_CREDENTIALS__',signal:controller.signal});if(!response.ok)throw Error('unavailable');return readHistoryResponse(response,controller.signal);})(),deadline]);
   if(publicRequest!==request||controller.signal.aborted)return;if(text.length>8*1024*1024)throw Error('too large');const data=JSON.parse(text);
-  if(!isObject(data)||!validHistoryDate(data.serverDate)||!Array.isArray(data.records)||data.records.length>5000||data.records.some(row=>!isObject(row)||!validHistoryDate(row.date)||row.date>=data.serverDate||!HISTORY_CLOSES.includes(String(row.close))||!historySource(row.sourceURL)||!isObject(row.ranks)||Object.keys(row.ranks).some(rank=>rank==='E'||!HISTORY_RANKS.includes(rank)||!validHistoryTriple(row.ranks[rank]))))throw Error('invalid data');
+  if(!isObject(data)||!validHistoryDate(data.serverDate)||!Array.isArray(data.records)||data.records.length>HISTORY_MAX_RECORDS||data.records.some(row=>!isObject(row)||!validHistoryDate(row.date)||row.date>=data.serverDate||!HISTORY_CLOSES.includes(String(row.close))||!historySource(row.sourceURL)||!isObject(row.ranks)||Object.keys(row.ranks).some(rank=>rank==='E'||!HISTORY_RANKS.includes(rank)||!validHistoryTriple(row.ranks[rank]))))throw Error('invalid data');
   liveRows=normalizeHistoryRows(data.records,'remote');rebuild();render();showNetworkIdle('公開データを確認しました。掲載・取得・端末保存の記録を区別して表示しています。');
  }catch{if(publicRequest===request)showNetworkIdle(navigator.onLine===false?'オフライン：保存済みの記録を表示しています。接続後に再確認できます。':'公開データを確認できませんでした。保存済みの記録は閲覧できます。「公開データを再確認」で再試行できます。');}
  finally{clearTimeout(timer);if(publicRequest===request){publicRequest=null;$('retryPublic').disabled=false;$('retryPublic').setAttribute('aria-busy','false');}}

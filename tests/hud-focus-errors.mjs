@@ -36,6 +36,10 @@ for(const [id,errorId] of [['targetMini','targetMiniError'],['currentMini','curr
   }
   field.value=id==='targetMini'?'500000':'123456';field.dispatchEvent(new Event('input'));
   assert.equal(field.getAttribute('aria-invalid'),'false');assert.equal(field.validationMessage,'');assert.equal(error.hidden,true);
+  // 入力の確認後も、入力欄に最初から付いている説明（目標値の「ボーダー更新 5時・17時頃」など）を失わない。
+  const authored=html.match(new RegExp('<input[^>]*id="'+id+'"[^>]*aria-describedby="([^"]+)"'))[1];
+  assert.equal(field.getAttribute('aria-describedby'),authored);
+  if(id==='targetMini')assert.ok(authored.split(/\s+/).includes('targetUpdateNote'));
 });
 
 test('HUD buffer invalid input exposes a described local error and clears it after correction',()=>{

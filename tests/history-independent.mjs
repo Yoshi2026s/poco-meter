@@ -45,3 +45,8 @@ test('10000 distinct filter/date/pagination/unit conditions, repeated for ten in
   }console.log('HISTORY_ROUND '+JSON.stringify({round:round+1,conditions:10000,status:'passed'}));
  }assert.equal(assertions,100000);console.log('HISTORY_MATRIX '+JSON.stringify({rounds:10,conditionsPerRound:10000,total:assertions,records:records.length,scope:'Actual shipped core; no physical-phone rendering'}));
 });
+test('Record count limit leaves years of growth before public history stops loading',()=>{
+ const rows=Array.from({length:6000},(_,i)=>{const d=new Date(Date.UTC(2025,0,1)+Math.floor(i/3)*86400000).toISOString().slice(0,10);return {date:d,close:['13','22','24'][i%3],ranks:{S1:[1,2,3]}};});
+ assert.equal(normalizeHistoryRows(rows,'remote').length,6000);
+ assert.throws(()=>normalizeHistoryRows(Array(20001).fill({})));
+});

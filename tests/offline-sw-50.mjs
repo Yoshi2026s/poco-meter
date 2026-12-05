@@ -645,6 +645,35 @@ test('49c help/history pages opened online replace the stale saved copy; invalid
   assert.match(await (await offline.response).text(), /fresh/);
 });
 
+test('49d a history page arriving after the three-second fallback still refreshes the saved copy', async () => {
+  const key = new URL('/border-history', HOME).href;
+  const gate = deferred();
+  const h = harness({ seed: { [CACHE]: { [key]: assetResponse('/border-history') } }, fetch: () => gate.promise });
+  const slow = h.dispatch('fetch', { request: request('/border-history') });
+  await flush();
+  await h.advance(3000);
+  const shown = await (await slow.response).text();
+  assert.ok(shown.includes('pococha-history') && !shown.includes('late'));
+  gate.resolve(new FakeResponse('<!doctype html><meta name="pococha-history" content="border-history-v1"><main>late</main>',
+    { url: key, type: 'basic', headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  await lifetime(slow);
+  assert.match(await h.cached(key).clone().text(), /late/);
+  assert.equal(h.timers.size, 0);
+  // A late failure or error page leaves the saved copy untouched.
+  for (const late of [() => Promise.reject(new Error('offline')),
+    () => Promise.resolve(new FakeResponse('busy', { status: 503, url: key, type: 'basic', headers: { 'Content-Type': 'text/html' } }))]) {
+    const next = deferred();
+    h.setFetch(() => next.promise);
+    const event = h.dispatch('fetch', { request: request('/border-history') });
+    await flush();
+    await h.advance(3000);
+    assert.match(await (await event.response).text(), /late/);
+    late().then(next.resolve, next.reject);
+    await lifetime(event);
+    assert.match(await h.cached(key).clone().text(), /late/);
+  }
+});
+
 test('50 fetch handler bypasses query, API, external and non-GET asset requests', () => {
   const h = harness();
   for (const req of [request(`${ASSETS[0]}?token=private`), request('/api/records'), request('/?token=private'),

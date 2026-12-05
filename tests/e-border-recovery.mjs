@@ -62,3 +62,9 @@ for(const raw of ['{','null','[]','{"rank":"E9"}','{"month":"2026-13"}']){const 
 {
  const h=eHarness();try{h.eval('addBatch([E_SEEDS[0],E_SEEDS[1]])');const cb=h.inputs(h.get('drafts').children[0])[0];cb.checked=true;await cb.dispatch('change');assert.ok(h.get('draftReviewSummary').textContent.includes('記録 2件'));assert.ok(h.get('draftReviewSummary').textContent.includes('保存できる 1組'));await h.click('nextDraft');assert.ok(h.get('status').textContent.includes('すべての候補'));await h.click('reload');assert.ok(h.get('draftReviewSummary').textContent.includes('保存できる 0組'));}finally{h.close();}
 }
+// Re-importing the same draft file adds nothing and says so; a file without duplicates does not mention "0件".
+{
+ const draft=eDraftEncode([{...row,values:['123','','2K']}]),h=eHarness({extras:{[E_DRAFT_KEY]:draft}});
+ try{assert.equal(h.eval('drafts.length'),1);h.get('restore').files=[{name:'drafts.json',size:draft.length,text:async()=>draft}];await h.get('restore').dispatch('change');assert.equal(h.eval('drafts.length'),1);assert.match(h.get('status').textContent,/すべて入力中の候補と同じ内容/);
+ const other=eDraftEncode([{...row,date:'2026-08-03',values:['1','','']}]);h.get('restore').files=[{name:'other.json',size:other.length,text:async()=>other}];await h.get('restore').dispatch('change');assert.equal(h.eval('drafts.length'),2);assert.doesNotMatch(h.get('status').textContent,/0件を省略/);}finally{h.close();}
+}

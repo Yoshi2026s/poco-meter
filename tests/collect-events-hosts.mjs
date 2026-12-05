@@ -132,3 +132,21 @@ test('collect：読めない・壊れた events.json は空の一覧で上書き
     assert.deepEqual(m.calls, []);
   } finally { m.restore(); await rm(dir, {recursive: true, force: true}); }
 });
+
+test('collect：RSS の公開日（pubDate）が読めない記事があっても、情報源全体の収集を止めない', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'collect-pubdate-'));
+  const rss = `<rss><item><title>t</title><link>https://report.pococha.com/n/bad</link><pubDate>不明</pubDate></item><item><title>t</title><link>https://report.pococha.com/n/ok</link><pubDate>Mon, 01 Jun 2026 00:00:00 GMT</pubDate></item></rss>`;
+  const page = '<html><head><title>記事</title></head><body></body></html>';
+  const m = mockFetch({
+    'https://report.pococha.com/rss': () => new Response(rss),
+    'https://report.pococha.com/sitemap.xml.gz': () => new Response(gzipSync(Buffer.from('<urlset></urlset>'))),
+    'https://report.pococha.com/n/bad': () => new Response(page),
+    'https://report.pococha.com/n/ok': () => new Response(page),
+  });
+  try {
+    const file = join(dir, 'events.json');
+    await collect({file, since: '2024-12-01', backfill: false, delay: 0, only: 'pococha-official-note', log: () => {}});
+    assert.ok(m.calls.includes('https://report.pococha.com/n/bad'));
+    assert.ok(m.calls.includes('https://report.pococha.com/n/ok'));
+  } finally { m.restore(); await rm(dir, {recursive: true, force: true}); }
+});

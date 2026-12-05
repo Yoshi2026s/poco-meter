@@ -64,3 +64,15 @@ test('An empty last_success written before any successful fetch is accepted as a
   assert.match(p.element('borderSyncStatus').textContent,/取得不可・前回値を保持/);
   assert.doesNotMatch(p.element('borderSyncStatus').textContent,/取得・検証失敗/);
 });
+test('A retry after a failed check shows that it is re-checking, then the result',async()=>{
+  let calls=0,deliver;const nav={onLine:true};
+  const p=pageEngine(config(),{navigator:nav,fetch:bordersOnly(()=>++calls===1?Promise.reject(Error('network')):new Promise(resolve=>{deliver=resolve;}))});await flush();
+  assert.match(p.element('borderSyncStatus').textContent,/取得・検証失敗/);
+  p.dispatchWindow('online');await flush();
+  assert.equal(calls,2);
+  assert.match(p.element('borderSyncStatus').textContent,/再確認中/);
+  assert.doesNotMatch(p.element('borderSyncStatus').textContent,/取得・検証失敗/);
+  deliver(response(body()));await flush();
+  assert.match(p.element('borderSyncStatus').textContent,/掲載済みデータを確認/);
+  assert.doesNotMatch(p.element('borderSyncStatus').textContent,/確認中/);
+});

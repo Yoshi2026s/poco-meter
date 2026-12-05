@@ -136,7 +136,8 @@ export function readPasted(source, byId, text, report = {}) {
 async function listArticles(source, {since, backfill}) {
   const urls = new Map();
   const rss = await get(source.rss);
-  for (const m of rss.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>[\s\S]*?<pubDate>([^<]+)<\/pubDate>[\s\S]*?<\/item>/g)) if (fetchableUrl(m[1].trim())) urls.set(m[1].trim(), new Date(m[2]).toISOString());
+  // 公開日（pubDate）が読めない記事も一覧には残す（toISOString の例外で情報源全体の収集が止まらないよう、日付は null にする）。
+  for (const m of rss.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>[\s\S]*?<pubDate>([^<]+)<\/pubDate>[\s\S]*?<\/item>/g)) if (fetchableUrl(m[1].trim())) { const t = Date.parse(m[2]); urls.set(m[1].trim(), Number.isFinite(t) ? new Date(t).toISOString() : null); }
   const lastmod = new Map();
   if (source.sitemap) {
     const xml = gunzipSync(await get(source.sitemap, {binary: true})).toString('utf8');
@@ -159,7 +160,12 @@ export async function collect({file, since, backfill, delay, only = null, log = 
   for (const source of SOURCES) {
     if (only && !String(only).split(',').includes(source.id)) continue;
     if (source.news) { await collectNews(source, {byId, since, backfill, delay, report, log}); continue; }
-    if (source.pasted) { readPasted(source, byId, await readFile(resolve(fileURLToPath(new URL('..', import.meta.url)), source.pasted), 'utf8').catch(() => ''), report); continue; }
+    if (source.pasted) {
+      // 貼り付けのファイルが無いときだけ空として扱う（行を消した扱い）。読めないときに空として扱うと、その情報源のイベントが全部消えるため止める。
+      const text = await readFile(resolve(fileURLToPath(new URL('..', import.meta.url)), source.pasted), 'utf8')
+        .catch(e => { if (e?.code === 'ENOENT') return ''; throw new Error(`${source.pasted} を読めないため、上書きせずに止めます（${e.message}）`); });
+      readPasted(source, byId, text, report); continue;
+    }
     let list;
     let lastmod;
     try { ({list, lastmod} = await listArticles(source, {since, backfill})); } catch (e) { if (e instanceof Blocked) { report.blocked = e.message; continue; } throw e; }

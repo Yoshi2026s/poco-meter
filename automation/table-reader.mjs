@@ -176,10 +176,15 @@ export function learnSamples(tables, known) {
 }
 
 // Reads every table; returns accepted values per (date, close, rank) plus per-image validation.
-export function readTables(tables, known, {minMargin = MIN_MARGIN, minKnownCells = 12, wanted = () => true} = {}) {
-  for (const t of tables) t.parsed = tableCells(t.img);
+export function readTables(allTables, known, {minMargin = MIN_MARGIN, minKnownCells = 12, wanted = () => true} = {}) {
+  // An image whose table layout cannot be found (redesigned, cropped, banner) is left untrusted on
+  // its own; it must not stop reading the other months' images.
+  const results = [], images = [], tables = [];
+  for (const t of allTables) {
+    try { t.parsed = tableCells(t.img); tables.push(t); }
+    catch (error) { images.push({key: t.key, url: t.url, sha256: t.sha256, knownCells: 'layout: ' + String(error?.message ?? 'unreadable').slice(0, 60), confidentWrong: 0, trusted: false}); }
+  }
   const all = learnSamples(tables, known);
-  const results = [], images = [];
   for (const t of tables) {
     const ranks = GROUPS[t.group];
     // templates from other images (leave-one-image-out): same row height when every digit has
