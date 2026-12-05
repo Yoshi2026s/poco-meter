@@ -152,3 +152,14 @@ test('CSV accepts pt suffixes, spaced ranks, +0/(pt) headers and 締め notation
   assert.throws(() => e.parseImports('2026-12-01,S1,1,2,3pts,22', '2026-12-03'), /1行目の数値/);
   assert.throws(() => e.parseImports('2026-12-01,S1,1,2,3,23時締め', '2026-12-03'), /1行目の締め時間/);
 });
+
+test('import accepts lowercase pasted ranks and 年月日・dotted CSV dates without hijacking pasted text', () => {
+  const e = engine(); permitRefresh(e);
+  assert.deepEqual(plain(e.parseImports('s1 100 200 300\nb2 ±0 10 +1 20 +2 30', '2026-12-03')).map(x => [x.rank, x.vals]), [['S1', [100, 200, 300]], ['B2', [10, 20, 30]]]);
+  for (const day of ['2026年12月1日', '2026 年 12 月 1 日', '2026.12.01', '"2026年12月1日"']) {
+    assert.deepEqual(plain(e.parseImports(`${day},S1,100,200,300,22`, '2026-12-03')), [{date: '2026-12-01', rank: 'S1', vals: [100, 200, 300], close: '22'}], day);
+  }
+  assert.equal(plain(e.parseImports('日付,ランク,±0,+1,+2\n2026年12月1日,A3,1,2,3', '2026-12-03'))[0].date, '2026-12-01');
+  assert.throws(() => e.parseImports('日付,ランク,±0,+1,+2\n2026年13月1日,A3,1,2,3', '2026-12-03'), /CSV 2行目の日付/);
+  assert.deepEqual(plain(e.parseImports('2026年12月1日\tS1 100 200 300', '2026-12-03')).map(x => x.date), ['2026-12-01']);
+});
