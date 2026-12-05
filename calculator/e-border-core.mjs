@@ -11,14 +11,16 @@ export function eValue(value){
  if(typeof value!=='string'&&typeof value!=='number')throw Error('数値は画面の表記どおりに入力してください。');
  let s=String(value).normalize('NFKC').trim().toUpperCase();
  if(s.length>40)throw Error('数値が長すぎます。');
- s=s.replace(/\s*[〜～~]\s*$/,'').trim();
+ // OCR・貼り付けで「1.6 K」のように数値と単位の間に空白が入っても同じ表示値として読む。
+ s=s.replace(/\s*[〜～~]\s*$/,'').trim().replace(/(\d)\s+(?=[KM]$)/,'$1');
  if(s.includes(',')&&!/^\d{1,3}(?:,\d{3})+$/.test(s))throw Error('カンマ区切りを確認してください。');
  s=s.replace(/,/g,'');
  if(!/^(?:\d{1,10}|\d{1,7}(?:\.\d{1,3})?[KM])$/.test(s))throw Error('235、1.6Kなど画面の表記で入力してください。');
  const unit=s.endsWith('K')?1000n:s.endsWith('M')?1000000n:1n,[whole,fraction='']=s.replace(/[KM]$/,'').split('.'),denominator=10n**BigInt(fraction.length);
  const n=Number((BigInt(whole)*denominator+BigInt(fraction||'0'))*unit/denominator);
  if(!(n>0&&n<=1e9&&Number.isFinite(n)))throw Error('数値の範囲を確認してください。');
- return {text:s,n,approx:/[KM]$/.test(s)};
+ // 先頭の0は表示値として意味を持たない（0235と235を相違扱いにしない）。小数部の0（2.0K）は画面表記として残す。
+ return {text:String(BigInt(whole))+(fraction?'.'+fraction:'')+(s.match(/[KM]$/)?.[0]||''),n,approx:/[KM]$/.test(s)};
 }
 export function eRow(row){
  if(!row||typeof row!=='object'||!eDate(row.date)||!/^E(?:[123])?$/.test(row.rank)||!['13','22','24'].includes(row.close)||!Array.isArray(row.values)||row.values.length!==3)throw Error('日付・E帯・締め時間・3つの値を確認してください。');
