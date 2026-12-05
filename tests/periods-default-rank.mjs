@@ -112,6 +112,10 @@ test('The calculation-methods examples, labels and limits match the real calcula
   // 上乗せ・切り上げの例：平均400 pt → 10％上乗せ → 100 pt単位 → 500 pt。
   assert.match(methods,/平均400 pt → 10％上乗せで440 pt<br>100 pt単位で切り上げ → <strong>目標500 pt<\/strong>/);
   assert.equal(e.targetCalc(stats,'mean',10,100).target,500);
+  // 端数の例：中央値（201 ＋ 400）÷ 2 ＝ 300.5 pt → 上乗せなし・1 pt単位で301 pt。
+  assert.match(methods,/中央値が（201 ＋ 400）÷ 2 ＝ 300\.5 ptなら、上乗せなしでも目標301 pt/);
+  e.state.log=Object.fromEntries([100,201,400,1000].map((v,i)=>['2026-09-2'+i,{S2:[v,v+1,v+2]}]));
+  const even=e.selectedStats('S2',0);assert.equal(even.median,300.5);assert.equal(e.targetCalc(even,'median',0,1).target,301);
   // Over the input limit gives no candidate.
   assert.match(methods,/上乗せ・切り上げ後の値が入力上限を超える場合は、目標候補を出しません/);
   const max=Math.floor(Number.MAX_SAFE_INTEGER/25);
