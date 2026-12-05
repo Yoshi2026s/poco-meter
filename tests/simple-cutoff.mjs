@@ -37,3 +37,11 @@ test('Clearing the custom cutoff and leaving restores the cutoff in use',()=>{
  input.blur();assert.equal(input.value,'13:30');assert.notEqual(input.getAttribute('aria-invalid'),'true');
  assert.equal(JSON.parse(p.stored.get(key)).deadline,'13:30');assert.equal(p.element('closeSel').value,'custom');
 });
+test('Remaining time just under a minute reads 1分, never 60秒',()=>{
+ const e=engine();assert.equal(e.hm(0.9999),'1分');assert.equal(e.hm(59/60),'59秒');assert.equal(e.hm(1),'1分');assert.equal(e.hm(0.001),'1秒');
+});
+test('Simple-menu cutoff select names the custom cutoff time in use',()=>{
+ const p=pageEngine({...config(),deadline:'13:30'},{navigator:{onLine:false}});const mini=p.element('miniClose');
+ assert.equal(mini.value,'custom');assert.equal(mini.title,'締め時刻：13:30');assert.equal(mini.getAttribute('aria-label'),'締め時刻：13:30');
+ mini.value='00:00';mini.dispatchEvent(new Event('change'));assert.equal(mini.title,'締め時刻：24:00');
+});
