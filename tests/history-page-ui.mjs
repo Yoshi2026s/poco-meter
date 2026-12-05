@@ -447,3 +447,8 @@ test('All-rank calendar keeps focus on the pressed rank day, not the first rank 
  assert.equal(p.active?.getAttribute('data-calendar-day'),'2026-10-03');assert.equal(p.active.getAttribute('data-calendar-rank'),rank);assert.notEqual(p.active,last);
  const section=walk(p.nodes.get('calendarResults'),n=>n.className==='cal-rank')[0];assert.match(section.getAttribute('aria-label'),/^2026年10月 /);
 });
+test('Shared links with a period open the calendar on that month, also after a hash change',()=>{
+ const p=setup({view:'calendar',hash:'#rank=S2&close=22&start=2026-09-01&end=2026-09-30&view=calendar'});assert.equal(calById(p,'calLabel').textContent,'2026年9月');
+ p.ctx.location.hash='#rank=S2&close=22&start=2026-08-01&end=2026-08-31&view=calendar';p.emitWindow('hashchange');assert.equal(calById(p,'calLabel').textContent,'2026年8月');
+ p.ctx.location.hash='#rank=S2&close=22&start=&end=&view=calendar';p.emitWindow('hashchange');assert.notEqual(calById(p,'calLabel').textContent,'2026年8月');calculatorUnchanged(p);
+});
