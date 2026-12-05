@@ -21,8 +21,18 @@ run() {
   local name="$1"; shift
   if "$@" >"$log/$name.log" 2>&1; then echo "ok  $name"; else echo "NG  $name"; tail -n 20 "$log/$name.log"; failed=1; fi
 }
-run pages-borders+table-channel node --test tests/pages-borders.mjs tests/table-channel.mjs tests/pages-visitor-stats.mjs
-for t in calculation-engine periods-default-rank items-core-input current-input-confirm current-restore hit-calendar-pick touch-select-native security-management history-card-copy ocr-self-host public-safety e-border-csp-publish subpage-ogp pages-goatcounter-notice event-link-url collect-events-hosts border-user-agent e-border-disclaimer border-write-auth history-search event-calendar e-rank-dedupe meter-sources always-on-forecast forecast-log e-csv-line-numbers; do run "$t" node "tests/$t.mjs"; done
+node_test=(tests/pages-borders.mjs tests/table-channel.mjs tests/pages-visitor-stats.mjs)
+run pages-borders+table-channel node --test "${node_test[@]}"
+single=(calculation-engine periods-default-rank items-core-input current-input-confirm current-restore hit-calendar-pick touch-select-native security-management history-card-copy ocr-self-host public-safety e-border-csp-publish subpage-ogp pages-goatcounter-notice event-link-url collect-events-hosts border-user-agent e-border-disclaimer border-write-auth history-search event-calendar e-rank-dedupe meter-sources always-on-forecast forecast-log e-csv-line-numbers)
+for t in "${single[@]}"; do run "$t" node "tests/$t.mjs"; done
+# 「CIと同じテスト」がずれていないか（CIにだけ足したテストを手元で見逃す・手元だけ足してCIで動かないのを防ぐ）
+ci_yml=.github/workflows/calculator-tests.yml
+if [[ -f $ci_yml ]]; then
+  ci_list=$(grep -v '^[[:space:]]*#' "$ci_yml" | grep -oE 'tests/[A-Za-z0-9._-]+\.mjs' | sort -u)
+  local_list=$( { printf '%s\n' "${node_test[@]}"; printf 'tests/%s.mjs\n' "${single[@]}"; } | sort -u)
+  if [[ "$ci_list" == "$local_list" ]]; then echo "ok  ci-test-list"
+  else echo "NG  ci-test-list（check.sh と $ci_yml の実行テストが不一致。< CIだけ / > check.shだけ）"; diff <(echo "$ci_list") <(echo "$local_list") | grep '^[<>]'; failed=1; fi
+else echo "NG  ci-test-list（$ci_yml がありません）"; failed=1; fi
 run pages-build node scripts/build-pages.mjs --out="$log/_site"
 # 生成物（過去ボーダー・E帯・メーター画面に書き写したイベント読み取り部品）が元ファイルと一致するか。不一致なら元に戻して知らせる。
 gen=(calculator/border-history.html calculator/e-border.html calculator/index.html)

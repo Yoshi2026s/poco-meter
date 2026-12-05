@@ -22,7 +22,11 @@ if [[ $sep == ";" ]] && command -v cygpath >/dev/null 2>&1; then tools_native=$(
 export NODE_PATH="$tools_native/node_modules${NODE_PATH:+$sep$NODE_PATH}"
 mkdir -p "$out"
 # mobile-usability-10000 が書き換える結果ファイル（所要時間など）は、POCOCHA_KEEP_RESULTS=1 でなければ元に戻す（途中で中断したときも）
-restore_results() { [[ "${POCOCHA_KEEP_RESULTS:-}" == 1 ]] || git checkout -q -- docs/mobile-usability-10000-result.json 2>/dev/null; }
+# git checkout で戻すと、実行前から手元にあった未コミットの編集まで消えるため、実行前の内容を控えて戻す
+results=docs/mobile-usability-10000-result.json
+cp "$results" "$out/results-before.json" 2>/dev/null || rm -f "$out/results-before.json"
+restore_results() { [[ "${POCOCHA_KEEP_RESULTS:-}" == 1 ]] && return
+  if [[ -f "$out/results-before.json" ]]; then cp "$out/results-before.json" "$results"; else git checkout -q -- "$results" 2>/dev/null; fi; }
 trap 'restore_results; exit 130' INT TERM
 failed=0
 # 出力は合否だけ。失敗したテストはログ末尾を表示する（全文は $out/logs/）。
