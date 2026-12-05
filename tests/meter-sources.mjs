@@ -27,6 +27,9 @@ import {paydayOf, calendarTags, buildFactors} from '../automation/build-meter-fa
   assert.deepEqual(ka('開催期間：10月9日 12:00—10月13日 23:59'), want, '全角ダッシュの区切りを読む');
   assert.deepEqual(ka('10月9日(金)21時半から開催'), [['2026-10-09', '21:30', null, null]]);
   assert.deepEqual(ka('開催期間：10月9日 12:00〜3時間限定'), [], '「3時間」を時刻にしない');
+  const after = findPeriods('10月9日から10月13日までが応募受付期間です', '2026-10-01');
+  assert.deepEqual(after.map(p => [p.start, p.end, p.isEntry, p.kind]), [['2026-10-09', '2026-10-13', true, 'entry']], '期間の後ろに「応募受付」とあれば開催期間にしない');
+  assert.equal(findPeriods('10月9日から10月13日まで開催', '2026-10-01')[0].isEntry, false);
 }
 // ランク：範囲・E帯を端にした範囲・「Aランク」・全ランク
 assert.deepEqual(findRanks('C3〜E1'), ['D1', 'D2', 'D3', 'C1', 'C2', 'C3']);

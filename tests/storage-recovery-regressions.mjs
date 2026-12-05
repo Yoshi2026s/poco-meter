@@ -109,3 +109,15 @@ test('A non-numeric seed version does not silently skip the bundled known record
   assert.deepEqual(Object.keys(actual.log24).sort(),Object.keys(expected.log24).sort());
   assert.equal(actual.seedVer,3);assert.equal(actual.seedVer13,1);
 });
+
+test('Unpacked provenance without checkedAt opens without a repair notice',()=>{
+  const s=original();delete s.provenancePacked;s.provenance={'22':{'2025-02-01':{S2:{origin:'remote',source:'https://one-carat.com/'},D1:{origin:'manual',source:'personal'}}}};
+  const p=pageEngine(s,{navigator:{onLine:false}});
+  assert.doesNotMatch(p.element('storageStatus').textContent||'',/有効な記録/);
+  const broken=original();delete broken.provenancePacked;broken.provenance={'22':{'2025-02-01':{S2:{origin:'remote'},D1:{origin:'unknown'}}}};
+  assert.match(pageEngine(broken,{navigator:{onLine:false}}).element('storageStatus').textContent,/有効な記録/,'A dropped source entry is still reported');
+  const long=original();delete long.provenancePacked;long.provenance={'22':{'2025-02-01':{S2:{origin:'remote',source:'https://one-carat.com/'+'a'.repeat(400)}}}};
+  const raw=JSON.stringify(long),q=pageEngine(long,{navigator:{onLine:false}});
+  assert.match(q.element('storageStatus').textContent,/有効な記録/,'A shortened source URL is reported');
+  assert.equal(q.stored.get(KEY+'-recovery'),raw,'The full source URL stays recoverable');
+});

@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-csZJGFdZNwnay99hFq28Aae528jKREtYIbFA23gHK6Y='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-WC2i7v+6IJ0NHvgTSkX8iM0lWIgKRbPgQK4/EmMIdc4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -2875,7 +2875,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if([1,100,1000,10000].indexOf(state.roundUnit)<0)state.roundUnit=1;
   if(!validDate(state.asOfDate)||state.asOfDate>=new Date(todayMs()).toISOString().slice(0,10))state.asOfDate='';
   // 記録元だけ壊れていた場合も、記録・一覧と同じく案内し修復前データを控える（黙って既定の記録元に置き換えない）。
-  var loadedMeta=cleanProvenance(state.provenance,false);if(JSON.stringify(loadedMeta)!==JSON.stringify(state.provenance))loadWarning=true;state.provenance=loadedMeta;
+  var loadedMeta=cleanProvenance(state.provenance,false);if(!provenanceKept(state.provenance,loadedMeta))loadWarning=true;state.provenance=loadedMeta;
   var loadedOrigin=cleanTargetOrigin(state.targetOrigin,false);
   if(state.targetOrigin!==null&&state.targetOrigin!==undefined&&loadedOrigin===null)loadWarning=true;
   state.targetOrigin=loadedOrigin;
@@ -3135,6 +3135,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
         Object.keys(meta[c][d]).forEach(function(r){var v=meta[c][d][r];if(RANKS.indexOf(r)<0||!isRecord(v)||['legacy','saved','manual','import','backup','verified','remote'].indexOf(v.origin)<0){if(strict)throw new Error('記録元');return;}
           ranks[r]={origin:v.origin,source:typeof v.source==='string'?v.source.slice(0,300):'',checkedAt:typeof v.checkedAt==='string'?v.checkedAt.slice(0,40):''};});out[c][d]=ranks;});});return out;
   }
+  // 読み込みで記録元を捨てたり書き換えたりしていないか（無い source・checkedAt を空欄で補っただけなら警告しない）
+  function provenanceKept(m,out){if(!isRecord(m))return m===undefined||m===null;return Object.keys(m).every(function(c){return isRecord(m[c])&&out[c]&&Object.keys(m[c]).every(function(d){return isRecord(m[c][d])&&out[c][d]&&Object.keys(m[c][d]).every(function(r){var v=m[c][d][r],o=out[c][d][r];return !!o&&Object.keys(v).every(function(k){return ['origin','source','checkedAt'].indexOf(k)>=0;})&&o.source===(v.source===undefined?'':v.source)&&o.checkedAt===(v.checkedAt===undefined?'':v.checkedAt);});});});}
   function logFor(c){return c==='13'?state.log13:c==='24'?state.log24:state.log;}
   function setMeta(c,d,r,origin,source,checkedAt){if(!state.provenance[c])state.provenance[c]={};if(!state.provenance[c][d])state.provenance[c][d]={};state.provenance[c][d][r]={origin:origin,source:source||'',checkedAt:checkedAt||''};}
   function metaFor(c,d,r){if(r==='E'&&!(logFor(c)[d]&&validTriple(logFor(c)[d].E))&&eTargetRecords().logs[c][d])return {origin:'e-display',source:'E帯の画面表示値（K/Mは概数）'};var m=state.provenance[c];return m&&m[d]&&m[d][r]||{origin:'saved',source:'保存済み記録'};}
@@ -4747,14 +4749,16 @@ const z = n => String(n).padStart(2, '0');
 const realDay = iso => { const t = Date.parse(iso + 'T00:00:00Z'); return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso; };
 const toFull = (s) => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').replace(/／/g, '/');
 
-// 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」「2026/10/9〜2026/10/13」「10月9日〜13日」などを拾う。
+// 「2026年10月9日(金) 12:00 〜 2026年10月13日(火) 23:59」「10/9(金)12:00〜10/13(火)23:59」「2026/10/9〜2026/10/13」「10月9日〜13日」
+// 「10月9日12時から10月13日23時59分まで」などを拾う（「12時」「21時半」は 12:00 形式にそろえる。「3時間」は時刻にしない）。
 function findPeriods(text, publishedISO) {
-  const t = toFull(text);
+  const t = toFull(text).replace(/(\d{1,2})時(?!間)(?:(\d{1,2})分|(半))?/g, (m, h, mi, half) => `${h}:${half ? '30' : z(mi || 0)}`);
   const pubYear = publishedISO ? +publishedISO.slice(0, 4) : new Date().getFullYear();
   const pubMonth = publishedISO ? +publishedISO.slice(5, 7) : 1;
   const D = String.raw`(?:(\d{4})(?:年|/))?(\d{1,2})(?:月|/)(\d{1,2})日?\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?`;
   // 範囲：日付〜日付／日付 時刻〜時刻（同日）／日付より開催（開始のみ）
-  const re = new RegExp(D + String.raw`\s*(?:[〜~～\-–]\s*(?:` + D + String.raw`|(\d{1,2}:\d{2})|(\d{1,2})日\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?)|より(?:開催|スタート|開始))`, 'g');
+  // 区切りは〜・～・~・-・–・—・―・−と「から」（「10月9日から10月13日まで」）
+  const re = new RegExp(D + String.raw`\s*(?:(?:[〜~～\-–—―−]|から)\s*(?:` + D + String.raw`|(\d{1,2}:\d{2})|(\d{1,2})日\s*(?:[\(（][^)）]{1,3}[\)）])?\s*(\d{1,2}:\d{2})?)|(?:より|から)(?:開催|スタート|開始))`, 'g');
   // 年の無い日付：公開（更新）月より7か月以上前の月は翌年、年明け1〜2月の記事の11・12月は前年（年末年始イベントを1年先にしない）
   const yearOf = (y, mo) => { if (y) return +y; let v = pubYear; if (+mo < pubMonth - 6) v++; else if (publishedISO && +mo > pubMonth + 9) v--; return v; };
   const out = [];
@@ -4784,8 +4788,10 @@ function findPeriods(text, publishedISO) {
       let heading = null;
       for (let k = li - 1; k >= Math.max(0, li - 12); k--) if (/^## /.test(lines[k] || '')) { heading = cleanLabel(lines[k].slice(3)); break; }
       const ctx = `${heading || ''} ${prefix}`;
-      const labeled = /開催期間|イベント期間|開催日程|開催日時|キャンペーン期間|期間[:：]|予選|本戦|準決勝|決勝|ステージ|リーグ|より(開催|スタート|開始)/.test(prefix + m[0]);
-      const isEntry = /エントリー?期間|応募期間|申込|受付/.test(prefix);
+      const labeled = /開催期間|イベント期間|開催日程|開催日時|キャンペーン期間|期間[:：]|予選|本戦|準決勝|決勝|ステージ|リーグ|(?:より|から)(開催|スタート|開始)/.test(prefix + m[0]);
+      // 期間の直後に書かれた「〜までが応募受付期間です」「まで受付」も募集の期間として扱う
+      const suffix = line.slice(m.index + m[0].length, m.index + m[0].length + 16);
+      const isEntry = /エントリー?期間|応募期間|申込|受付/.test(prefix) || /^\s*(?:まで)?\s*(?:が|は|の|に)?\s*(?:エントリー|応募|申込|申し込み|受付)/.test(suffix);
       // イベントそのものの期間ではないもの（使用期限・配信時間・募集や選考・結果発表など）
       const nonEvent = NON_EVENT.test(prefix) || (!labeled && NON_EVENT.test(heading || ''));
       const mins = x => x ? +x.split(':')[0] * 60 + +x.split(':')[1] : null;
@@ -4875,7 +4881,7 @@ function findRanks(text) {
   const set = new Set();
   if (/全ランク|すべてのランク|全てのランク/.test(t)) RANKS.forEach(r => set.add(r));
   const ORDER = ['E1', 'E2', 'E3', ...RANKS]; // E帯は範囲の端としてだけ使い、結果には含めない
-  for (const m of t.matchAll(/([SABCDE])([1-6])\s*[〜~～\-–ー]\s*([SABCDE])([1-6])/g)) {
+  for (const m of t.matchAll(/([SABCDE])([1-6])(?:ランク)?\s*[〜~～\-–—―−ー]\s*([SABCDE])([1-6])/g)) {
     const a = ORDER.indexOf(m[1] + m[2]), b = ORDER.indexOf(m[3] + m[4]);
     if (a >= 0 && b >= 0) for (let i = Math.min(a, b); i <= Math.max(a, b); i++) set.add(ORDER[i]);
   }

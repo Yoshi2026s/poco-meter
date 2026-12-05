@@ -78,7 +78,9 @@ export function findPeriods(text, publishedISO) {
       for (let k = li - 1; k >= Math.max(0, li - 12); k--) if (/^## /.test(lines[k] || '')) { heading = cleanLabel(lines[k].slice(3)); break; }
       const ctx = `${heading || ''} ${prefix}`;
       const labeled = /開催期間|イベント期間|開催日程|開催日時|キャンペーン期間|期間[:：]|予選|本戦|準決勝|決勝|ステージ|リーグ|(?:より|から)(開催|スタート|開始)/.test(prefix + m[0]);
-      const isEntry = /エントリー?期間|応募期間|申込|受付/.test(prefix);
+      // 期間の直後に書かれた「〜までが応募受付期間です」「まで受付」も募集の期間として扱う
+      const suffix = line.slice(m.index + m[0].length, m.index + m[0].length + 16);
+      const isEntry = /エントリー?期間|応募期間|申込|受付/.test(prefix) || /^\s*(?:まで)?\s*(?:が|は|の|に)?\s*(?:エントリー|応募|申込|申し込み|受付)/.test(suffix);
       // イベントそのものの期間ではないもの（使用期限・配信時間・募集や選考・結果発表など）
       const nonEvent = NON_EVENT.test(prefix) || (!labeled && NON_EVENT.test(heading || ''));
       const mins = x => x ? +x.split(':')[0] * 60 + +x.split(':')[1] : null;
