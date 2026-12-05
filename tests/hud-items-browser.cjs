@@ -92,7 +92,10 @@ const fit = await page.evaluate(() => {
   const target = document.getElementById('targetMini'), ts = getComputedStyle(target);
   const room = target.clientHeight - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) >= parseFloat(ts.fontSize) - 1;
   // 2026-12-05: the 既定値・クリア・戻す buttons beside the labels must stay tappable (26px tall at 360-379px, "戻す" 27px wide at 320px).
-  const small = [...document.querySelectorAll(".mini-label-actions .mini-action")].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).filter(b => b.height < 28 || b.width < 30).length;
+  // 2026-12-06: 「戻す」 was 31px wide at 360px+ (narrower than the 32px floor at 320px), and touch screens 560px+ outside the compact layout kept 32px-tall buttons.
+  const compact = matchMedia('(max-width:559px),(min-width:560px) and (max-height:500px)').matches;
+  const minWidth = innerWidth >= 360 ? 36 : 32, minHeight = compact || !matchMedia('(pointer:coarse)').matches ? 28 : 44;
+  const small = [...document.querySelectorAll(".mini-label-actions .mini-action")].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).filter(b => b.height < minHeight - 0.5 || b.width < minWidth - 0.5).length;
   return {under, spill, cut, label, room, small};
 });
 assert.deepEqual(fit, {under:[], spill:[], cut:[], label:[], room:true, small:0}, `${width}×${height}: header, quick-add and goal conditions fit`);
