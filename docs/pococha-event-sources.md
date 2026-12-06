@@ -8,6 +8,26 @@
 
 ## 2026-12-06（日本時間）
 
+### 参考・12時台の再照合
+
+- 12/6 12:04開始回。直近保存PR223・cd9886e62b9c3528e8f1fd0610e44a8bca63d097（12/6 00:09日本時間）の24時間前まで重ねて検索し、開催中・翌日予告を再確認。公式noteトップ・POCO LAND、SKE48、DeNA、SML、LIVESTAR、321一覧、個人note、EMBER本文を照合。新規公式開催期間・変更・中止の確定0件。本文に新しい内容のない開催は重複入力しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/taiseisan/n/n09c74c37ca82
+- 本日19:00のSKE48アフタートークは竹下茉莉花・中尾楓華・矢島凪、明日12/7 20:30は杉本りいな・山村さくら。終了時刻保留。20StarsはC/D/VoiceC/Dが12/10 01:59:59、A/B/VoiceB1〜S6が12/11 01:59:59、S1〜S3/S4〜S6が12/12 01:59:59までの受付という既存条件。開催は各12/11〜15、12/12〜16、12/13〜17の12:00開始・23:59:59終了。https://ske48.co.jp/news/detail/60709 ・ https://report.pococha.com/n/nbf2c1188a729
+- SMLは12/5 23:59終了という既存告知のまま、結果本文の追加確認なし。Rain Tree12/4〜18リレー配信、LIVESTAR Uber Eatsギフトカード企画12/13 00:00〜12/22 23:59・同時刻申込締切（12/8時点B以上、4時間配信、フォーム等）は既存本文条件を維持。https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/
+- EMBERは12/6 09:47版127件。今日12:00開始のきらぷるバタフライGothic編・もちエナガプロフィール（12/8 23:59まで、D1〜S6）、Yamaha AG01（12/10 23:59まで、D3〜S6）は同日程で公開event-daysにも維持。Pococha Profile Collection（12/2 12:00開始・D3〜S6）とTEAM CUP（12/4 12:00開始・D1〜S6）は今日23:59終了という既存掲載。翌日デビューぽこトレは既存入力と公開データに行がなく下表で補足。127件全部を公式確認済みと扱わない。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+
+### 第三者カレンダーで確認した候補
+
+出典本文： https://yotei.ember-w.com/events/2026-12/ （12/6 09:47版）。公式未確認、参加方法・エントリー締切・プライズ詳細は保留。同名の12/3回とは別開催。
+
+| 名前 | 開催期間（日本時間） | 掲載ランク |
+| --- | --- | --- |
+| デビューぽこトレ | 12/7 12:00〜23:59 | E1〜D3 |
+
+### 未確認・保留（参考・取得範囲）
+
+- X・Instagram・YouTube・個人公開投稿を日付や企画名で横断検索。直接SNS本文・動画説明欄・アプリ限定条件・未取得告知画像の確認漏れは繰越。検索抜粋だけで確定しない。Rain Tree公式LPと321誕生日リンク先は今回も取得不可で視聴対象変更・締切矛盾は保留。個人noteは11/29更新のまま、独立した公式裏付けに数えない。HAISHIN LABは出典に使用しない。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december ・ https://note.com/taiseisan/n/n09c74c37ca82
+
+
 ### 参考・0時台の横断照合
 
 - 12/6 00:01〜00:08確認。全イベントの直近保存PR222・784b050fbe9376e0f64bdf9f723045ff4a2c5529（12/5 12:08日本時間）の24時間前まで重ねて検索。公式noteトップ・POCO LAND・アイテムカレンダー、DeNA、SKE48、SML、LIVESTAR、321一覧、個人note、EMBER本文を再確認。新しい公式開催期間・日程変更・中止の確定0件。同じ開催回は再入力しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n803868883e7d ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/taiseisan/n/n09c74c37ca82
