@@ -8,6 +8,17 @@
 
 ## 2026-12-06（日本時間）
 
+### 参考・23時台の再照合
+
+- 12/6 23:56開始回。直近保存PR226・c78c889059caeb6b60328c8960ab129dcfdd21b6（12/6 12:07日本時間）の24時間前まで重ねて検索。公式noteトップ・POCO LAND、SKE48、DeNA、LIVESTAR、321一覧、個人note、EMBERを本文照合。新規公式開催期間・日程変更・中止の確定0件。同一開催は重複入力しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/taiseisan/n/n09c74c37ca82
+- EMBERは12/6 09:47版127件のまま。12/7デビューぽこトレ（12:00〜23:59、E1〜D3）は前回追加済みで公開event-daysにも1件維持。12/6開始のきらぷるバタフライGothic編・もちエナガプロフィール（12/8 23:59まで、D1〜S6）、Yamaha AG01（12/10 23:59まで、D3〜S6）は既存候補。Pococha Profile Collection・TEAM CUPは12/6 23:59終了の既存掲載予定。参加方法・締切・プライズ詳細は追加確定なし。127件を全件公式確認済みとは扱わない。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+- 12/7 20:30のSKE48は杉本りいな・山村さくら、12/8 20:30は伊藤実希・奥野心羽、終了時刻保留。20StarsはC/D/VoiceC/Dが12/10 01:59:59、A/B/VoiceB1〜S6が12/11 01:59:59、S1〜S3/S4〜S6が12/12 01:59:59までの既存受付条件。Rain Tree12/4〜18リレー配信、LIVESTARクリスマス配信応援12/13 00:00〜12/22 23:59・同時刻申込締切（12/8時点B以上・合計4時間・フォーム等）も既存条件を維持。https://ske48.co.jp/news/detail/60709 ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/
+
+### 未確認・保留（参考・繰越）
+
+- SNS・個人公開投稿・動画を日付や別表記で横断検索したが、直接SNS本文・動画説明欄・アプリ限定条件・未取得告知画像の取得確認には至らない。検索だけの資料は確定に使わない。Rain Tree公式LPと321誕生日リンク先は今回も取得不可で既存の視聴対象変更・締切矛盾は保留。個人noteは11/29更新のままで独立した公式裏付けに数えない。HAISHIN LABは出典に使用しない。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december ・ https://note.com/taiseisan/n/n09c74c37ca82
+
+
 ### 参考・12時台の再照合
 
 - 12/6 12:04開始回。直近保存PR223・cd9886e62b9c3528e8f1fd0610e44a8bca63d097（12/6 00:09日本時間）の24時間前まで重ねて検索し、開催中・翌日予告を再確認。公式noteトップ・POCO LAND、SKE48、DeNA、SML、LIVESTAR、321一覧、個人note、EMBER本文を照合。新規公式開催期間・変更・中止の確定0件。本文に新しい内容のない開催は重複入力しない。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://dena.com/jp/news/5484/ ・ https://321.inc/event ・ https://note.com/taiseisan/n/n09c74c37ca82
