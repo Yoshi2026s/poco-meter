@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-08T06:40:20.071Z",
+ "updatedAt": "2026-12-08T20:04:48.288Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -468,6 +468,45 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-11-18"
+  },
+  {
+   "id": "nf666331d45a4",
+   "title": "【新機能】クラシックランキングがパワーアップしました！",
+   "url": "https://report.pococha.com/n/nf666331d45a4",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-12-08T17:30:00.000+09:00",
+   "modified": "2026-12-08T17:30:15.000+09:00",
+   "type": "event",
+   "start": null,
+   "end": null,
+   "periods": [],
+   "ranks": [
+    "D1",
+    "D2",
+    "D3",
+    "C1",
+    "C2",
+    "C3",
+    "B1",
+    "B2",
+    "B3",
+    "A1",
+    "A2",
+    "A3",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "confidence": "none",
+   "audience": [
+    "ボイス"
+   ],
+   "excluded": 0,
+   "fetchedAt": "2026-12-08T20:04:44.624Z"
   },
   {
    "id": "nf5f06dfb80cb",
