@@ -1,17 +1,20 @@
 # ポコメーター番長 開発指示
 
-Claude Code と ChatGPT（Codex など）の共通指示。
+Claude Code と ChatGPT（Codex など）の共通指示の正本はこの `AGENTS.md`。共通ルールはここにまとめ、`CLAUDE.md` は1行目の `@AGENTS.md` と Claude Code 固有の補足に使う。
 
 ## 対象
 - 正本はこのリポジトリ（既定ブランチ `(root)`）。公開は GitHub Pages https://yoshi2026s.github.io/poco-meter/ （計算画面・過去ボーダー・E帯・算出方法）。
 - ボーダーは GitHub Actions「ボーダー自動更新」が毎日 05:00・17:00 JST に one-carat.com から取得し `data/borders.json` に保存する。
-- 旧Sites（poco-meter.freefreelife2000.chatgpt.site）・署名キー・Sites API・旧ChatGPTタスクは使わない（旧タスクは無効のまま）。
+- 2026/11/07に公開を GitHub Pages、ボーダー更新を GitHub Actions へ移行した。旧Sites（poco-meter.freefreelife2000.chatgpt.site）・署名キー・Sites API・旧ChatGPTタスクは使わない（旧タスクは無効のまま）。
+- アプリは旧Sitesのソース（取得コミット `3c0e6c8`）を元にしている。`docs/legacy-source/` の旧 `AGENTS.md` と `README.md` は当時の記録。現行のソースや指示を旧資料から推測して置き換えない。
 - 読む順：docs/CODEMAP.md で場所を特定 → 現状・未解決は docs/HANDOVER.md、画面・計算の要望は docs/REQUESTS.md。旧資料 docs/archive/・docs/legacy-source/ は参照のみ・実行しない。
 
 ## 共同編集
 - 変更はこのリポジトリへのコミットかPRで行う。作業前に最新を取り込み、他の未マージ変更を上書きしない。強制pushはしない。
 - ブランチは Claude Code が `claude/<内容>`、ChatGPT（Codex）が `codex/<内容>`。`(root)` へ直接コミットしない。PRは `(root)` 宛て、本文は `.github/pull_request_template.md` の見出しに沿う。
-- PRは squash でマージ（マージ後の作業ブランチは自動削除）。続けるときは `(root)` から作り直す。
+- 1タスクにつき1ブランチ。並行作業は OneDrive の外に担当ごとの git worktree を作る。先に別のPRが入ったら、最新の `(root)` を作業ブランチへ merge し、再検証する。リベース・強制プッシュはしない。
+- レビューは実装していない側が担当する。指摘は不具合・ルール違反・好みに分け、該当行と再現手順などの根拠を添える。好みだけで差し戻さない。採らない指摘には理由を残し、2往復で決まらなければユーザーに判断を求める。
+- PRのチェックがすべて通ったことを確認して squash でマージ（マージ後の作業ブランチは自動削除）。続けるときは `(root)` から作り直す。
 - `data/borders.json` は自動更新専用。手で編集しない（修正が必要なら理由を残して別PR）。
 - 画面の元ファイルは `calculator/`。公開用の加工は `scripts/build-pages.mjs`。公開物 `_site/` はコミットしない。
 - `calculator/border-history.html`・`calculator/e-border.html` は生成物。テンプレートや `.mjs` を直したら `npm run pages:prepare` で作り直してコミット（`npm run check` が不一致を検出）。
