@@ -19,6 +19,24 @@
 
 - Rain Tree公式SNSの検索ミラーには後半4回の日程公開・12/9配信時刻等が現れるが、直接公式本文・画像は取得確認に至らず新日程として確定しない。関連検索と公式LP再取得でも裏付けに至らず保留。321誕生日リンク先も取得不可で既存の締切矛盾を維持。SNS直接本文・動画説明欄・アプリ限定条件・未取得告知画像は繰越、告知消失で中止としない。HAISHIN LABは使用しない。https://x.com/RainTree_RT ・ https://x.com/RainTree_1242 ・ https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
 
+### 参考・昼の再照合
+
+- 12/8 11:56開始回。前回0時台の取得範囲から24時間重ねて再確認。未反映PR229は今回マージし、既定ブランチの両資料を再読込して反映を確認。公式noteトップ・20Stars・SKE48・DeNA・LIVESTAR・321・個人note本文を再確認し、新しい公式開催期間の追加・変更確定は0件。https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709 ・ https://dena.com/jp/news/5484/ ・ https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/ ・ https://321.inc/event ・ https://note.com/taiseisan/n/n09c74c37ca82
+- EMBERは12/7 23:55版・127件。今日12:00開始のココミニとPOCOTOMOプロフ、今日23:59終了のきらぷるバタフライGothic・もちエナガ・TGCしずおかは既存候補と照合し重複追記しない。SKE48本日20:30と翌日20:30、20Stars各受付締切も0時台の記録から変更なし。127件全部を個別公式確認済みとは扱わない。https://yotei.ember-w.com/events/2026-12/
+
+### 第三者カレンダーで確認した候補
+
+出典本文：https://yotei.ember-w.com/events/2026-12/ （12/7 23:55版、12/8昼確認）。公式ID・エントリー方法と締切・プライズ獲得条件は保留。
+
+| イベント名 | 開催期間（日本時間） | 対象ランク |
+| --- | --- | --- |
+| ポコリンミニ ピンキ | 12/9 12:00〜23:59 | D3〜S6 |
+
+### 参考・昼の未取得範囲と繰越
+
+- Rain Tree公式LP・321誕生日詳細は再取得不可。公式X・Instagramの直接本文／画像、YouTube説明欄、アプリ限定詳細は追加確認に至らず。検索抜粋やミラーのみの時刻を確定せず、Rain Tree後半日程と321締切矛盾を繰越。事務所・個人・SNS・カレンダーの横断検索では追加の確定情報に至らず、中止とは判断しない。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
+
+
 ## 2026-12-07（日本時間）
 
 ### 参考・昼の横断照合
