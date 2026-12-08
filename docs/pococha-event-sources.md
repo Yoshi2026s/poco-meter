@@ -37,6 +37,20 @@
 - Rain Tree公式LP・321誕生日詳細は再取得不可。公式X・Instagramの直接本文／画像、YouTube説明欄、アプリ限定詳細は追加確認に至らず。検索抜粋やミラーのみの時刻を確定せず、Rain Tree後半日程と321締切矛盾を繰越。事務所・個人・SNS・カレンダーの横断検索では追加の確定情報に至らず、中止とは判断しない。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
 
 
+### 参考・23時台の公式記事・横断再照合
+
+- 12/8 23:55開始回。直近保存PR230・e79e37ae04d25320cca64323507f209c36ca8ef1（12/8 11:59日本時間）の24時間前まで重ねて検索。既定ブランチdbd1c98cbd628d95dd9baafe4ad5e8f04153f43a・AGENTS.md・既存入力・自動更新経路・公開ビルドを確認。開いているPRは0件。半日資料と履歴を保持し、既存開催は再入力しない。
+- 新しい公式note（12/8 11:19投稿）はKimono MUSE #3の準決勝12/5〜12/11、決勝12/16〜12/20を本文で案内。検索ツールのopenは取得不可だったが、公開HTMLと公開note API本文を直接取得し一致を確認。新規ライバー向け誌面モデル企画で、予選ブロック1位のそら・さり・婀華音を紹介。既存の第三者2開催に公式出典が加わったものとして照合し、同じ開催の行を重複登録しない。公式記事本文に時刻・対象ランク・申込締切・具体的プライズ条件の追加記載はなく、第三者の18:00〜20:59・E1〜S6を公式条件へ転用しない。https://report.pococha.com/n/nf5f06dfb80cb ・ https://note.com/api/v3/notes/nf5f06dfb80cb
+- EMBERは12/7 23:55版・127件のまま。12/9ポコリンミニピンキ（12:00〜23:59・D3〜S6）は昼に保存済み、公開event-daysにも1件。12/10のMy Feeling Profile（12:00〜23:59・D1〜C3）とデビューぽこトレ（同時刻・E1〜D3）、12/9終了のbis・楽曲2部門・浜松駅広告も既存候補で追加確定なし。127件全部を個別公式確認済みとは数えない。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+- 20StarsのC/D/VoiceC/D締切12/10 01:59:59、A/B/VoiceB1〜S6締切12/11 01:59:59、S1〜S3/S4〜S6締切12/12 01:59:59を公式本文で再確認。各開催12/11〜15・12/12〜16・12/13〜17（12:00開始・23:59:59終了）は変更なし。SKE48アフタートーク12/9 20:30松川みゆ・南澤恋々、12/10 20:30赤堀君江・太田彩夏・太田愛恵も既存日程、終了時刻は保留。アーカイブなし。https://report.pococha.com/n/nbf2c1188a729 ・ https://ske48.co.jp/news/detail/60709
+- 事務所公式はLIVESTAR配信応援（12/13〜22・B帯以上等）、抽選券（12/15 23:59申込締切・12/9景品発表）、SML（12/4〜5終了・D2以上・HP掲載）、321一覧を再読込。SML公式ランキングリンク先は取得不可。DeNAのRain Tree12/4〜18リレー配信等は同内容。個人note2件も本文確認しSKE48等は既存公式へ結び付けた。転載元を独立票には数えず追加の確定開催なし。https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/ ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://sml.sheer.jp/lp/12%E6%9C%88%E5%85%AC%E5%BC%8Fhp%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/ ・ https://321.inc/event ・ https://dena.com/jp/news/5484/ ・ https://note.com/taiseisan/n/n09c74c37ca82 ・ https://note.com/livechat_15/n/ne1fa9887a49e
+
+### 未確認・保留（参考・23時台）
+
+- Kimono MUSE #3記事からイベント詳細リンクをたどると、公式ページのHTMLタイトル・公開pagePropsは #2 準決勝、festivalId=1001227050と表示。記事の#3とリンク先の#2が食い違う。12/8確認。別開催のID・条件を#3へ流用しない。記事本文の日付は確認済みだが、リンク先の整合と#3個別条件は保留。https://report.pococha.com/n/nf5f06dfb80cb ・ https://event.pococha.com/ja-jp/festivals/Kimono_MUSE_1_001_227050
+- Rain Tree公式LP、321誕生日詳細、非公式SKEカレンダー本文は取得不可。X・Instagram直接本文／告知画像、YouTube応援バースト動画説明欄、アプリ限定詳細は今回追加確認に至らず。公式SNS検索ミラーの新時刻は確定しない。日付・出演者・プライズ・別表記での横断検索は実施したが、取得漏れと既存矛盾を次回へ繰越。告知消失で中止とはしない。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december ・ https://ske48cal.com/?ym=2026-12 ・ https://youtube.com/shorts/ZWpT7YS6n3Y
+
+
 ## 2026-12-07（日本時間）
 
 ### 参考・昼の横断照合
