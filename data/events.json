@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-04T16:41:53.469Z",
+ "updatedAt": "2026-12-08T06:40:20.071Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -468,6 +468,54 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-11-18"
+  },
+  {
+   "id": "nf5f06dfb80cb",
+   "title": "＼📣新規ライバー限定イベント／『Kimono MUSE』創刊号👘専属モデル選抜イベント#3 開催中！！",
+   "url": "https://report.pococha.com/n/nf5f06dfb80cb",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-12-08T11:19:47.000+09:00",
+   "modified": "2026-12-08T11:19:47.000+09:00",
+   "type": "newcomer",
+   "start": null,
+   "end": null,
+   "periods": [
+    {
+     "start": "2026-11-26",
+     "end": "2026-12-02",
+     "startTime": null,
+     "endTime": null,
+     "label": "準決勝進出中ライバーを紹介！！",
+     "labeled": false,
+     "ranks": []
+    },
+    {
+     "start": "2026-12-05",
+     "end": "2026-12-11",
+     "startTime": null,
+     "endTime": null,
+     "label": "準決勝",
+     "labeled": true,
+     "ranks": []
+    },
+    {
+     "start": "2026-12-16",
+     "end": "2026-12-20",
+     "startTime": null,
+     "endTime": null,
+     "label": "決勝",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [
+    "新規ライバー"
+   ],
+   "excluded": 0,
+   "fetchedAt": "2026-12-08T06:40:14.441Z"
   },
   {
    "id": "rceabeiscd",
@@ -2211,7 +2259,7 @@
    "sourceId": "pococha-official-note",
    "sourceKind": "official",
    "published": "2026-10-01T18:00:00.000+09:00",
-   "modified": "2026-12-03T20:13:39.000+09:00",
+   "modified": "2026-12-08T14:05:51.000+09:00",
    "type": "collab",
    "start": null,
    "end": null,
@@ -2220,7 +2268,7 @@
    "confidence": "none",
    "audience": [],
    "excluded": 0,
-   "fetchedAt": "2026-12-03T20:26:52.501Z"
+   "fetchedAt": "2026-12-08T06:40:16.494Z"
   },
   {
    "id": "4d2ihhx90bj",
