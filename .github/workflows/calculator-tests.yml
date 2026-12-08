@@ -27,32 +27,33 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/test-tools/node_modules" >> "$GITHUB_ENV"
       - name: 計算・コア数入力・保存認証・履歴検索を検証
         run: |
-          node tests/calculation-engine.mjs
-          node tests/periods-default-rank.mjs
-          node tests/items-core-input.mjs
-          node tests/current-input-confirm.mjs
-          node tests/current-restore.mjs
-          node tests/hit-calendar-pick.mjs
-          node tests/touch-select-native.mjs
-          node tests/security-management.mjs
-          node tests/history-card-copy.mjs
-          node tests/ocr-self-host.mjs
-          node tests/public-safety.mjs
-          node tests/e-border-csp-publish.mjs
-          node tests/subpage-ogp.mjs
-          node tests/pages-goatcounter-notice.mjs
-          node tests/event-link-url.mjs
-          node tests/collect-events-hosts.mjs
-          node tests/border-user-agent.mjs
-          node tests/e-border-disclaimer.mjs
-          node tests/border-write-auth.mjs
-          node tests/history-search.mjs
-          node tests/event-calendar.mjs
-          node tests/e-rank-dedupe.mjs
-          node tests/meter-sources.mjs
-          node tests/always-on-forecast.mjs
-          node tests/forecast-log.mjs
-          node tests/e-csv-line-numbers.mjs
+          node --test --test-concurrency=4 \
+            tests/calculation-engine.mjs \
+            tests/periods-default-rank.mjs \
+            tests/items-core-input.mjs \
+            tests/current-input-confirm.mjs \
+            tests/current-restore.mjs \
+            tests/hit-calendar-pick.mjs \
+            tests/touch-select-native.mjs \
+            tests/security-management.mjs \
+            tests/history-card-copy.mjs \
+            tests/ocr-self-host.mjs \
+            tests/public-safety.mjs \
+            tests/e-border-csp-publish.mjs \
+            tests/subpage-ogp.mjs \
+            tests/pages-goatcounter-notice.mjs \
+            tests/event-link-url.mjs \
+            tests/collect-events-hosts.mjs \
+            tests/border-user-agent.mjs \
+            tests/e-border-disclaimer.mjs \
+            tests/border-write-auth.mjs \
+            tests/history-search.mjs \
+            tests/event-calendar.mjs \
+            tests/e-rank-dedupe.mjs \
+            tests/meter-sources.mjs \
+            tests/always-on-forecast.mjs \
+            tests/forecast-log.mjs \
+            tests/e-csv-line-numbers.mjs
       # 依存パッケージ不要。上の手順の結果にかかわらず実行する。
       - name: GitHub Pages版とボーダー更新（ネットワークなし）を検証
         if: always()

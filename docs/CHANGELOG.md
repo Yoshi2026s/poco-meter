@@ -1,5 +1,7 @@
 # 変更履歴
 
+- 2026/12/09 v2026.12.06.1（CIのみ）：計算・保存など26本を4並列に変更。検証：標準チェック・PR。
+
 - 2026/12/08 夜の出典照合：Kimono MUSE #3公式本文とリンク先#2の不整合、メーター新本文162値の自動保存待ちを記録。既存データ保全、検証はPR参照。
 
 - 2026/12/08 v2026.12.06.1（文書のみ）：共同ルールを AGENTS.md に集約し、CLAUDE.md の先頭で読み込むよう整理。検証結果はPR参照。
@@ -94,6 +96,4 @@
 
 - 2026/11/20 v2026.11.20.4：公開安全性の2回目点検（10人）の指摘を修正。公開用CSPの封印を許可リスト方式に（self・wasm-unsafe-eval・https個別ホストのみ。https://*・*.example.com 等を除外）、イベントリンクのURL検証でポート指定を拒否（カレンダー側も同じ）、イベント収集で note.com/cd/sessions の経由リダイレクトだけを許可（#165 以降の公式note記事の取得漏れを修正）、border-update の書き込み権限をジョブ単位に、メーター画面の最下段にアクセス解析の短い告知を常時表示、免責文の「ボーダーは掲載値・予想は目安」の書き分け、LICENSE に第三者ソフトウェアの除外を明記、README・旧資料の注記（旧Sites用の資料・npmスクリプトは現行に当てはまらない、Secret 登録なしを確認）。検証：標準チェック・test:extra。
 
-- 2026/11/20 v2026.11.20.3：E帯のランク読取に使う英語データ（eng.traineddata.gz）の同梱漏れを修正（v2026.11.20.1〜.2 の公開サイトでは初回利用者のランク読取が失敗していた。2回目点検で発見）。同梱ライブラリのライセンス表示（NOTICE・Apache-2.0・*.min.js.LICENSE.txt）を公開サイトの ocr/ にも置き、E帯ページから案内。説明を「約30MB・ブラウザーに保存して再利用」に。テスト O04（画面が使う言語データがすべて同梱されているか）を追加。検証：標準チェック、ローカル公開物で jpn・eng の読取（Chromium）。
-
-- 古い記録：[archive/CHANGELOG-2026-11-06-to-11-17.md](archive/CHANGELOG-2026-11-06-to-11-17.md)（直近分だけをここに残し、古い分は archive へ移す）・[archive/CHANGELOG-2026-11-18-to-11-19.md](archive/CHANGELOG-2026-11-18-to-11-19.md)・[archive/CHANGELOG-2026-11-19-to-11-19.md](archive/CHANGELOG-2026-11-19-to-11-19.md)・[archive/CHANGELOG-2026-11-19-to-11-19-2.md](archive/CHANGELOG-2026-11-19-to-11-19-2.md)・[archive/CHANGELOG-2026-11-19-to-11-20.md](archive/CHANGELOG-2026-11-19-to-11-20.md)・[archive/CHANGELOG-2026-11-20-to-11-20.md](archive/CHANGELOG-2026-11-20-to-11-20.md)
+- 古い記録：[archive/CHANGELOG-2026-11-06-to-11-17.md](archive/CHANGELOG-2026-11-06-to-11-17.md)（直近分だけをここに残し、古い分は archive へ移す）・[archive/CHANGELOG-2026-11-18-to-11-19.md](archive/CHANGELOG-2026-11-18-to-11-19.md)・[archive/CHANGELOG-2026-11-19-to-11-19.md](archive/CHANGELOG-2026-11-19-to-11-19.md)・[archive/CHANGELOG-2026-11-19-to-11-19-2.md](archive/CHANGELOG-2026-11-19-to-11-19-2.md)・[archive/CHANGELOG-2026-11-19-to-11-20.md](archive/CHANGELOG-2026-11-19-to-11-20.md)・[archive/CHANGELOG-2026-11-20-to-11-20.md](archive/CHANGELOG-2026-11-20-to-11-20.md)・[archive/CHANGELOG-2026-11-20-to-11-20-2.md](archive/CHANGELOG-2026-11-20-to-11-20-2.md)
