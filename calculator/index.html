@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-8s6c6laPaZ6TZ9lb0HOsVlKS6JyC9H3rsbFfRhDIFs8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-FgQ5ioIYayO2TfyCjQ9+VK9L0rZByJAD26FFP0+nr08='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -5151,7 +5151,7 @@ function eventCalendarMonth(data, month, rank = '') {
     if (!date) return null;
     const day = isObj(data.days[date]) ? data.days[date] : {}, ids = k => Array.isArray(day[k]) ? day[k] : [], seen = new Set();
     const items = [...ids('l').map(i => pick(i, true)), ...ids('e').map(i => pick(i, false)), ...ids('c').map(i => { const x = pick(i, false, true); if (x) x.last = (x.end || x.start) === date; return x; })] // 候補もその日が最終日ならイベラス
-      .filter(x => x && !seen.has(x.name + '|' + x.start) && seen.add(x.name + '|' + x.start)).sort(order(date));
+      .filter(x => { const k = x && [x.name, x.start, x.startTime, x.end, x.endTime].join('|'); return x && !seen.has(k) && seen.add(k); }).sort(order(date)); // 同日の朝枠・夜枠など時刻が違う同名イベントは別に出す
     count += items.length;
     // half：その日に開催される半日イベント（同じ日の時刻つき、6〜13時間）の件数。日付マスに「半日」の印を出す
     return {date, items, big: items.some(x => x.type === 'big'), lasts: items.filter(x => x.last).length, half: items.filter(x => eventHours(x) === '半日').length};
