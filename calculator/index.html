@@ -3647,7 +3647,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     return cnt?{v:sums.map(function(x){return Number((x+BigInt(cnt)-1n)/BigInt(cnt));}),n:cnt}:null;
   }
   function renderBorders(cur,baseMins,over){
-    var signature=JSON.stringify([state.rank,closeKey(),state.coreCount,cur,baseMins<1?Math.ceil(baseMins*60):Math.floor(baseMins),dataRevision,recentWindow(undefined,'30d',true).end,jstYM()]);if(signature===borderSignature)return;borderSignature=signature;
+    var signature=JSON.stringify([state.rank,state.rank==='E'?eTargetRecords().revision:0,closeKey(),state.coreCount,cur,baseMins<1?Math.ceil(baseMins*60):Math.floor(baseMins),dataRevision,recentWindow(undefined,'30d',true).end,jstYM()]);if(signature===borderSignature)return;borderSignature=signature;
     var el=$('borders');el.innerHTML='';
     var es=estimate(state.rank),ym=jstYM(),mon=avgFor(state.rank,ym),pv=avgFor(state.rank,prevYM()),m3=avgFor(state.rank,last3YM()),all=avgFor(state.rank,null);
     if(!all){el.innerHTML='<div class="empty">このランクの記録がありません。「記録の編集・バックアップ」から追加できます。</div>';$('avgNote').textContent='';return;}
