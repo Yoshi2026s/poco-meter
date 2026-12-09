@@ -27,6 +27,13 @@ test('月の表：開催中と最終日を日ごとに並べ、最終日・大�
   assert.equal(m.covered, true);
 });
 
+test('同じ日の朝枠と夜枠の同名イベントは時刻が違えば両方出す（名前・期間・時刻がすべて同じものだけまとめる）', () => {
+  const ev = (startTime, endTime) => ({title: 'ランキング', type: 'event', ranks: [], start: '2026-01-10', end: '2026-01-10', startTime, endTime, url: 'https://report.pococha.com/n/r'});
+  const d = {schema: 'poco-meter-event-days-v1', list: [ev('09:00', '12:00'), ev('21:00', '24:00'), ev('21:00', '24:00')], days: {'2026-01-10': {l: [0, 1, 2]}}};
+  const items = eventCalendarMonth(d, '2026-01').cells.find(c => c?.date === '2026-01-10').items;
+  assert.deepEqual(items.map(x => [x.name, x.startTime, x.endTime]), [['ランキング', '09:00', '12:00'], ['ランキング', '21:00', '24:00']]);
+});
+
 test('並び順：イベラス（最終日）が近いもの、次に開催期間が短いものほど上', () => {
   const list = [
     {name: '長期・明後日まで', start: '2026-01-01', end: '2026-01-12'},
