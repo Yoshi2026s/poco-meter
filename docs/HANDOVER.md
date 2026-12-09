@@ -26,7 +26,7 @@
 ## 安全性・リポジトリ設定（残り）
 - 同じ origin の注意：https://yoshi2026s.github.io は同じアカウントの他の公開 Pages（pococha-dentetsu など9件）と同じ origin で、localStorage・IndexedDB・CSP の 'self' を共有する。pococha-dentetsu は gstatic の Firebase を SRI なしで読む。保存データは計算用の値だけで機微度は低いが、根本策は poco-meter を独自ドメインか別アカウントへ分けること。ルートのユーザーサイト（yoshi2026s.github.io）にスコープ "/" の Service Worker を置かないこと。
 - 別アカウント名「pococha2026」と旧GitHub版の書き出し（`scripts/prepare-github-meter.mjs`・`github-sync/`・`scripts/security-tools.mjs`・`npm run dev/build/github:export`）は 2026/11/24 に削除。旧Sites用APIの CORS 許可（ボーダー・時刻）も外した。公開SWの書き換えは `scripts/pages-worker.mjs`（公開物は削除前と同一を確認）。`tests/public-safety.mjs` は引き続きこの名前を検出する。
-- 未対応の低リスク：iframe 埋め込み対策、バックアップ取り込みの取り消し、「残りをコピー」の文に必要コインが入る、マージ済みブランチが多数（削除は承認が必要）。
+- 未対応の低リスク：iframe 埋め込み対策、バックアップ取り込みの取り消し（記録・設定・下書きの控えと戻しが要り、小さく作れないため保留）、マージ済みブランチ・作業用worktreeが多数（削除は承認が必要）。
 - リポジトリ設定（2026/11/20、ユーザー承認）：脆弱性の非公開報告（SECURITY.md から案内）と依存関係の脆弱性アラートを有効、Actions は GitHub 製のみ（allowed_actions=selected・github_owned_allowed）で SHA 固定必須（sha_pinning_required）、Wiki・プロジェクトは無効。新しいアクションを使うときはこの設定に合うか確認する（GitHub 製以外・タグ指定は動かない。中でタグ指定のアクションを呼ぶ composite アクションも動かないため、pages.yml は upload-pages-artifact の代わりに tar＋SHA 固定の upload-artifact を使う）。
 - 残り（ユーザー作業）：取得元 ONE CARAT への転載許諾の問い合わせ／旧Sitesの停止（書き込みAPI・管理ページ）／GitHub のメール設定（Keep my email addresses private・Block command line pushes that expose my email）。
 - 必須チェック（CI合格の必須化）・自動マージは見送り（2026/11/21 ユーザー決定）。ボーダー自動更新が GITHUB_TOKEN で `(root)` に直接 push しているため、必須化すると自動更新が止まる。
@@ -38,8 +38,8 @@
 - 予想・イベント・情報源（`data/events.json`・`meter-factors.json`・`forecast-*.json` など）の仕組みは旧本文「データの状態」を参照。
 
 ## 未確認・既知のテスト差
-- 画面系テスト（`npm run test:extra`）13本は v2026.12.06.1 で全合格（Chromiumのエミュレーション）。`offline-reliability-1000` も合格（記録元の checkedAt 欠落で誤って修復警告を出していた問題を v2026.12.05.3 で修正）。
-- 未対応の気づき：修復前データの控え（`pococha-meter-calc-v1-recovery`）を消す手段がなく容量を使い続ける（消すのは利用者データの削除にあたるため保留）。現在値「クリア」の案内が入力欄の下でなく下の欄に出る・＋10K などの反映メッセージが下の欄に残る。
+- 画面系テスト（`npm run test:extra`）13本は v2026.12.09.1 で全合格（Chromiumのエミュレーション）。`offline-reliability-1000` も合格（記録元の checkedAt 欠落で誤って修復警告を出していた問題を v2026.12.05.3 で修正）。
+- 未対応の気づき：修復前データの控え（`pococha-meter-calc-v1-recovery`）を消す手段がなく容量を使い続ける（消すのは利用者データの削除にあたるため保留）。バックアップの結合は同じ日・ランクの値をバックアップ側で上書きするが、完了メッセージは「既存データは保持」（仕様か要確認）。手入力した前日分が取得元と同値だと「前日分未取得」が出続ける。予想データの作成日時は補正値の作成日時なので、公開し直しても36時間の「古い」表示が出ることがある。pages.yml は公開前に pages-borders だけを実行（計算テストの失敗では公開は止まらない）。
 - イベント読み取り部品（event-parse.mjs）は index.html にも書き写されるため、正規表現の後読みは使わない（Safari 16.3 以前で画面全体が止まる。meter-sources が検出）。
 - 物理端末のSafariとOSキーボードは未確認。
 - 標準外の旧テスト（2026/11/24、12/03に修正分を再確認）：削除済み機能・旧Sites専用の11本は削除。古い期待値で失敗していた11本は現行仕様に合わせて修正し、標準外テストは全件合格。 実行時は `npm run check` と同じ NODE_PATH（acorn）が必要。`security-hardening` の braces 検査は pnpm の依存が無いと飛ばす。
