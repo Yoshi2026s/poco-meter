@@ -112,6 +112,7 @@ test('index and article parsing find the monthly article and its three images', 
 });
 
 test('an article title with an impossible month is not listed', () => {
+  assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/902">【２０２６年９月】Pococha全ランクボーダー早見表《２２時締め》</a>`), [{url: 'https://one-carat.com/campus/archives/902', month: '2026-09', close: '22'}]);
   assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/901">【2026年13月】Pococha全ランクボーダー早見表《22時締め》</a>`), []);
 });
 

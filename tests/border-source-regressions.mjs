@@ -117,3 +117,21 @@ test('Historical backfill does not attribute new ranks to a different existing s
     assert.deepEqual(preserved.ranks,original);assert.equal(preserved.sourceURL,urls['22']);assert.equal(preserved.checkedAt,stamp);
   }finally{sqlite.close();}
 });
+
+test('Full-width digits, brackets, commas and spaces read the same values',()=>{
+  const wide=s=>s.replace(/[0-9,+\[\]]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+  const changed=fixture['22'].replace('［±0］2,002　［+1］8,633　［+2］16,659',wide('[±0]2,002')+'\u3000'+wide('[+1]8,633')+' '+wide('[+2]16,659'))
+    .replace('<h3><span class="ez-toc-section" id="sample"></span>10月1日','<h3><span class="ez-toc-section" id="sample"></span>１０月１日');
+  assert.notEqual(changed,fixture['22']);
+  assert.deepEqual(parseArticle(changed,urls['22'],now),row('22'));
+});
+test('Circled or superscript digits are not read as values',()=>{
+  for(const value of ['16,659①','16,659²'])assert.throws(()=>parseArticle(fixture['22'].replace('［+2］16,659','［+2］'+value),urls['22'],now),/Border format changed/);
+});
+test('A weekday after the date heading is accepted only when it matches the date',()=>{
+  const withDay=d=>fixture['22'].replace('10月1日<span','10月1日'+d+'<span');
+  assert.deepEqual(parseArticle(withDay('（木）'),urls['22'],now),row('22'));
+  assert.deepEqual(parseArticle(withDay('(木)'),urls['22'],now),row('22'));
+  assert.throws(()=>parseArticle(withDay('（水）'),urls['22'],now),/Data weekday mismatch/);
+  assert.throws(()=>parseArticle(withDay('（祝）'),urls['22'],now),/Explicit data date missing/);
+});

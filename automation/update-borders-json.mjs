@@ -7,7 +7,7 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {discoverArticles, parseArticle, SOURCE_INDEX, RANKS, validDate, validTriple, sourceUrl, jstDate, BORDER_UA} from '../lib/border-source.mjs';
+import {discoverArticleCutoffs, parseArticle, plainText, SOURCE_INDEX, RANKS, validDate, validTriple, sourceUrl, jstDate, BORDER_UA} from '../lib/border-source.mjs';
 import {decodePNG, readTables, rowsFromResults} from './table-reader.mjs';
 import {readLimitedBytes, RequestLimitError} from '../lib/security-limits.mjs';
 
@@ -91,7 +91,8 @@ async function getImage(url, fetch, log) {
 export function listMonthlyArticles(indexHTML) {
   const found = new Map();
   for (const m of indexHTML.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
-    const title = m[2].replace(/<[^>]*>/g, '');
+    // Same text rules as discoverArticleCutoffs, so an article the text channel finds is also found here.
+    let title; try { title = plainText(m[2]); } catch { continue; }
     const period = title.match(/(20\d{2})年(\d{1,2})月/), close = title.match(/(13|22|24)時締め/);
     if (!period || +period[2] < 1 || +period[2] > 12 || !close || !/Pococha.*ボーダー/.test(title)) continue;
     let url; try { url = new URL(m[1], SOURCE_INDEX).href.replace(/\/$/, ''); } catch { continue; }
@@ -174,15 +175,18 @@ export function addMissingRows(data, rows, now = new Date()) {
 export async function collectFromSource({fetch, now = new Date(), htmlCache = new Map()}) {
   const log = [], articles = [];
   const indexHTML = await getSource(SOURCE_INDEX, fetch, log);
-  const urls = discoverArticles(indexHTML).slice(0, 3);
-  if (urls.length === 0) throw new StopError('no-articles-discovered');
+  const found = discoverArticleCutoffs(indexHTML).slice(0, 3);
+  if (found.length === 0) throw new StopError('no-articles-discovered');
   const rows = [];
-  for (const url of urls) {
+  for (const {url, close} of found) {
     const html = await getSource(url, fetch, log);
     htmlCache.set(url, html);
     try {
       const row = parseArticle(html, url, now);
-      if (rows.some(r => r.close === row.close)) { articles.push({url, result: 'duplicate-cutoff'}); continue; }
+      // The index names this article's cut-off. An article whose own title names another cut-off
+      // (a copied template) must not be saved under that other cut-off and replace its saved day.
+      // The index gives one article per cut-off, so after this check no cut-off can be collected twice.
+      if (row.close !== close) { articles.push({url, result: 'cutoff-mismatch', close: row.close, indexClose: close}); continue; }
       rows.push(row);
       articles.push({url, result: 'valid', date: row.date, close: row.close});
     } catch (error) {
