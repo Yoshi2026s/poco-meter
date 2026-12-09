@@ -76,7 +76,7 @@ export function eventCalendarMonth(data, month, rank = '') {
     if (!date) return null;
     const day = isObj(data.days[date]) ? data.days[date] : {}, ids = k => Array.isArray(day[k]) ? day[k] : [], seen = new Set();
     const items = [...ids('l').map(i => pick(i, true)), ...ids('e').map(i => pick(i, false)), ...ids('c').map(i => { const x = pick(i, false, true); if (x) x.last = (x.end || x.start) === date; return x; })] // 候補もその日が最終日ならイベラス
-      .filter(x => x && !seen.has(x.name + '|' + x.start) && seen.add(x.name + '|' + x.start)).sort(order(date));
+      .filter(x => { const k = x && [x.name, x.start, x.startTime, x.end, x.endTime].join('|'); return x && !seen.has(k) && seen.add(k); }).sort(order(date)); // 同日の朝枠・夜枠など時刻が違う同名イベントは別に出す
     count += items.length;
     // half：その日に開催される半日イベント（同じ日の時刻つき、6〜13時間）の件数。日付マスに「半日」の印を出す
     return {date, items, big: items.some(x => x.type === 'big'), lasts: items.filter(x => x.last).length, half: items.filter(x => eventHours(x) === '半日').length};
