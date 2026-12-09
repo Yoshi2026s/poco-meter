@@ -1,10 +1,11 @@
 name: メーター計算・ボーダー保存の検証
 on:
-  # 資料だけの変更では実行しない（時間短縮）
+  # 資料だけの変更では実行しない（時間短縮）。ただし calculator/ の .md（ocr/NOTICE.md など）は公開物で
+  # テスト（ocr-self-host・public-safety）の照合対象なので実行する（後に書いた肯定パターンが前の否定を上書きする）。
   push:
-    paths-ignore: ['**/*.md', 'docs/**']
+    paths: ['**', '.github/**', '!**/*.md', '!docs/**', 'calculator/**']
   pull_request:
-    paths-ignore: ['**/*.md', 'docs/**']
+    paths: ['**', '.github/**', '!**/*.md', '!docs/**', 'calculator/**']
   workflow_dispatch:
 permissions:
   contents: read

@@ -64,3 +64,18 @@ test('O03 公開物の ocr/ は同梱ファイルとバイト単位で同じ', a
     }
   } finally { await rm(out, {recursive: true, force: true}); }
 });
+
+// NOTICE.md は公開物でこのテストの照合対象。CI の「資料だけの変更は実行しない」設定で .md が除かれ、
+// NOTICE.md だけの変更で検証が動かないことがないようにする（GitHub の paths は後に一致したパターンが優先）。
+test('O-CI calculator/ の .md の変更でもCIの検証が動き、資料だけの変更では動かない', async () => {
+  const yml = await readFile(new URL('.github/workflows/calculator-tests.yml', root), 'utf8');
+  assert.doesNotMatch(yml, /^\s*paths-ignore:/m, 'paths-ignore は否定パターンで戻せないため paths を使う');
+  const lists = [...yml.matchAll(/^\s*paths:\s*\[(.*)\]\s*$/gm)].map(m => [...m[1].matchAll(/'([^']*)'/g)].map(x => x[1]));
+  assert.equal(lists.length, 2, 'push と pull_request の paths');
+  const re = glob => new RegExp('^' + glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '\u0001').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0001/g, '(?:.*/)?').replace(/\u0000/g, '.*') + '$');
+  const runs = (patterns, path) => patterns.reduce((hit, p) => p.startsWith('!') ? (re(p.slice(1)).test(path) ? false : hit) : (re(p).test(path) ? true : hit), false);
+  for (const patterns of lists) {
+    for (const path of ['calculator/ocr/NOTICE.md', 'calculator/index.html', 'scripts/check.sh', 'tests/ocr-self-host.mjs', 'data/borders.json', '.github/workflows/calculator-tests.yml']) assert.ok(runs(patterns, path), 'CIが動くべき: ' + path);
+    for (const path of ['docs/HANDOVER.md', 'docs/fixtures/a.json', 'README.md', 'AGENTS.md']) assert.ok(!runs(patterns, path), '資料だけなら動かない: ' + path);
+  }
+});
