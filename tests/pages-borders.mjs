@@ -125,6 +125,16 @@ test('5xx is retried once; a rejected article is reported and only valid days ar
   assert.equal(got.articles.find(a => a.url === broken).result, 'rejected');
 });
 
+test('an article whose title names another cut-off than the index is not saved under that cut-off', async () => {
+  const wrong = 'https://one-carat.com/campus/archives/89497'; // listed as 13時締め on the index
+  const net = source({[wrong]: () => html(fixture['13'].replace('13時締め', '22時締め'))});
+  const got = await collectFromSource({fetch: net.fetch, now: NOW});
+  assert.deepEqual(got.rows.map(r => r.close).sort(), ['22', '24']);
+  assert.deepEqual(got.rows.find(r => r.close === '22'), (await collectFromSource({fetch: source().fetch, now: NOW})).rows.find(r => r.close === '22'));
+  assert.equal(got.partial, true);
+  assert.equal(got.articles.find(a => a.url === wrong).result, 'cutoff-mismatch');
+});
+
 test('hosts other than the source are refused', async () => {
   const net = source({[SOURCE_INDEX]: () => html('<a href="https://evil.example/1">【2026年10月】Pococha全ランクボーダー早見表《22時締め》</a>')});
   await assert.rejects(collectFromSource({fetch: net.fetch, now: NOW}), /no-articles-discovered/);

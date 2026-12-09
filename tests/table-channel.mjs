@@ -7,7 +7,7 @@ import {readFile, writeFile, mkdtemp, rm, chmod} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {decodePNG, readTables, readCell, rowsFromResults, GROUPS} from '../automation/table-reader.mjs';
-import {collectFromTables, addMissingRows, updateBordersFile, listMonthlyArticles, tableImages} from '../automation/update-borders-json.mjs';
+import {collectFromTables, blankDays, addMissingRows, updateBordersFile, listMonthlyArticles, tableImages} from '../automation/update-borders-json.mjs';
 import {SOURCE_INDEX} from '../lib/border-source.mjs';
 
 const fx = name => new URL('./fixtures/' + name, import.meta.url);
@@ -133,6 +133,7 @@ test('index and article parsing find the monthly article and its three images', 
 });
 
 test('an article title with an impossible month is not listed', () => {
+  assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/902">【２０２６年９月】Pococha全ランクボーダー早見表《２２時締め》</a>`), [{url: 'https://one-carat.com/campus/archives/902', month: '2026-09', close: '22'}]);
   assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/901">【2026年13月】Pococha全ランクボーダー早見表《22時締め》</a>`), []);
 });
 
@@ -253,4 +254,16 @@ test('table rows are not saved when their provenance cannot be recorded', async 
     await chmod(provenanceFile, 0o644).catch(() => {});
     await rm(dir, {recursive: true, force: true});
   }
+});
+
+test('an empty row with no later values (not filled in yet) is not recorded as blank in the source', () => {
+  // Rows 0-29 (days 1-10) drawn; day 8 (rows 21-23) empty, days 9-10 filled; rows 30-35 (days 11-12) drawn but empty.
+  const cells = new Map([...Array(30).keys()].filter(i => i < 21 || i > 23).map(i => [i, []]));
+  const own = ['D1-C3', 'B1-A3', 'S1-S6'].map(g => ({key: g, month: '2026-09', close: '22', parsed: {slots: 36, cells}}));
+  const images = own.map(t => ({key: t.key, trusted: true}));
+  const missing = new Set([dateOf(8) + '|22', dateOf(11) + '|22', dateOf(12) + '|22']);
+  assert.deepEqual(blankDays({missing, tables: own, images, results: [], today: '2026-10-03'}), [{date: dateOf(8), close: '22'}]);
+  // One image without a later value is enough to wait.
+  const partial = own.map((t, i) => i ? t : {...t, parsed: {slots: 36, cells: new Map([...cells].filter(([i]) => i < 21))}});
+  assert.deepEqual(blankDays({missing, tables: partial, images, results: [], today: '2026-10-03'}), []);
 });
