@@ -4105,7 +4105,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     }
     try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')return Promise.resolve(navigator.clipboard.writeText(text)).then(function(result){if(result===false)fallback();else ok();},fallback);fallback();}catch(e){fallback();}
   }
-  $('copyRemaining').onclick=function(){var tgt=parseNum(state.target),cur=parseNum(state.current);if(!tgt)return;var text='目標まであと '+fmt(Math.max(0,tgt-cur))+' pt（'+$('pct').textContent+'）\n現在 '+fmt(cur)+' / 目標 '+fmt(tgt)+'\n'+$('leftLabel').textContent+' '+$('left').textContent+'\n必要コイン '+$('coinNeed').textContent+'（参考・コア倍率 '+$('coreBonusTop').textContent+'）';return copyTextForUser(text,'summaryText','summaryStatus','残りをコピーしました。','下の選択された内容を手動でコピーしてください。',0,'copyRemaining');};
+  $('copyRemaining').onclick=function(){var tgt=parseNum(state.target),cur=parseNum(state.current);if(!tgt)return;var text=(cur>=tgt?'目標達成（超過 '+fmt(cur-tgt)+' pt）':'目標まであと '+fmt(tgt-cur)+' pt（'+$('pct').textContent+'）')+'\n現在 '+fmt(cur)+' / 目標 '+fmt(tgt)+'\n'+$('leftLabel').textContent+' '+$('left').textContent;return copyTextForUser(text,'summaryText','summaryStatus','残りをコピーしました。','下の選択された内容を手動でコピーしてください。',0,'copyRemaining');};
   // init inputs
   if(state.current===''||state.current===null||state.current===undefined){state.current='0';save();}
   $('target').value=state.target===''?'':fmt(parseNum(state.target));$('targetMini').value=$('target').value;$('current').value=fmt(parseNum(state.current));
