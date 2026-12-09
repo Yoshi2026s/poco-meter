@@ -333,6 +333,37 @@ assert.ok(!html.includes('class="mini-target-actions"'), 'ボタンだけの行�
   r.state.rank = 'E'; r.renderAlwaysOnForecast(at);
   assert.equal(r.element('aoTrend').className, 'ao-trend', 'E帯へ切り替えたら上げ下げの色を外す');
 }
+// イベントカード：予想データの範囲外・取得失敗のときは、貼り付け（公式X/インスタ）だけで一覧が出ても
+// 「範囲外」だけ・「確認できたイベントはありません」と言い切らず、貼り付け分だけと添える。予想データが古いときもカードに出す。
+{
+  const at = Date.parse('2026-11-12T14:00:00+09:00');
+  const r = engine('2026-11-12T14:00:00+09:00');
+  const snsLast = {title: '冬祭り', label: '冬祭り', type: 'event', ranks: [], phase: 'last', ends: true, start: '2026-11-10', end: '2026-11-12', startTime: null, endTime: '23:59', url: '', sns: true};
+  Object.assign(r, {forecastError: '', forecastLoading: false, alwaysOnEventsKey: '', AO_WEEKDAYS: '日月火水木金土'});
+  r.state.rank = 'S2';
+  r.aoEventItems = () => ({});
+  for (const id of ['aoLast', 'aoEvents', 'aoTomorrow']) r.element(id).appendChild = () => {};
+  r.snsDay =d => d === '2026-11-12' ? [snsLast] : [];
+  const render = data => { r.forecastData = data; r.alwaysOnEventsKey = ''; r.renderAlwaysOnEvents(at); return [r.element('aoLastNote').textContent, r.element('aoEventsNote').textContent]; };
+  // 範囲外（古い写し）：一覧に貼り付けの最終日が出るので、範囲外に「貼り付け分だけ」と添える
+  let [last, events] = render({generatedAt: '2026-10-01T00:00:00Z', days: {'2026-10-01': {events: [], lasts: []}}});
+  const snsOnly = '公式X/インスタの貼り付けで読み取った分だけ表示しています。';
+  assert.ok(last.startsWith('今日のイベント情報は予想データの範囲外です。' + snsOnly), last);
+  assert.equal(events, '今日のイベント情報は予想データの範囲外です。' + snsOnly);
+  assert.doesNotMatch(events, /確認できたイベントはありません/);
+  // 取得失敗（写しも無い）：貼り付けがあっても「取得できませんでした」を出す
+  [last, events] = render(null);
+  assert.equal(last, '');
+  assert.equal(events, 'イベント情報を取得できませんでした。' + snsOnly);
+  // 範囲内だが36時間以上前の予想データ：その後の告知が入っていないことを添える
+  r.snsDay = () => [];
+  [last, events] = render({generatedAt: '2026-11-10T00:00:00Z', days: {'2026-11-12': {events: [], lasts: []}}});
+  assert.match(last, /^本日が最終日のイベントはありません/);
+  assert.match(events, /^予想データが作成から36時間以上たっているため.*確認できたイベントはありません。$/);
+  // 新しい予想データ・イベントなしの日：従来どおり
+  [last, events] = render({generatedAt: '2026-11-12T03:00:00Z', days: {'2026-11-12': {events: [], lasts: []}}});
+  assert.equal(events, '公式の告知・第三者のイベントカレンダー・公式X/インスタ（貼り付け）などで期間を確認できたイベントはありません。');
+}
 // 目標値の下の予想の行：記録不足（no-base）は予想データの読込では直らないため、予想データの取得中でも「読込中」にしない
 // （取れない端末では1分ごとの再取得のたびに「予想 —」と「読込中」が切り替わって点滅していた）。ボーダー読込中だけ「読込中」。
 {
