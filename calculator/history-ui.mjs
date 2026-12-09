@@ -127,6 +127,7 @@ rebuild();const restoredPreferences=loadPreferences();if(!restoredPreferences)la
 function showNetworkIdle(message){$('networkStatus').textContent=message;$('retryPublic').disabled=false;$('retryPublic').textContent='公開データを再確認';$('retryPublic').setAttribute('aria-busy','false');}
 function stopPublic(message){const request=publicRequest;if(request){publicRequest=null;request.controller.abort();request.cancel();}showNetworkIdle(message);}
 async function refreshPublic(){
+ loadHalfDays();
  if(navigator.onLine===false){showNetworkIdle('オフライン：保存資料と、この端末にある記録を表示しています。接続後に再確認できます。');return;}
  if(publicRequest)return;
  const controller=new AbortController(),request={controller,cancel:()=>{}},deadline=new Promise((_,reject)=>{request.cancel=()=>reject(Error('cancelled'));});publicRequest=request;
@@ -140,11 +141,12 @@ async function refreshPublic(){
  }catch{if(publicRequest===request)showNetworkIdle(navigator.onLine===false?'オフライン：保存済みの記録を表示しています。接続後に再確認できます。':'公開データを確認できませんでした。保存済みの記録は閲覧できます。「公開データを再確認」で再試行できます。');}
  finally{clearTimeout(timer);if(publicRequest===request){publicRequest=null;$('retryPublic').disabled=false;$('retryPublic').setAttribute('aria-busy','false');}}
 }
-// 半日イベントの印：公開中の data/event-days.json（メーター画面のイベントカレンダーと同じ）を1回だけ読む。読めなければ印なしのまま。
-async function loadHalfDays(){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
- try{const response=await fetch('./data/event-days.json',{cache:'no-cache',credentials:'same-origin',signal:controller.signal});if(!response.ok)return;const text=await response.text();if(text.length>4*1024*1024)return;
-  const found=historyHalfDayDates(JSON.parse(text));if(found.size){halfDays=found;render();}}catch{}finally{clearTimeout(timer);}}
-loadHalfDays();
+// 半日イベントの印：公開中の data/event-days.json（メーター画面のイベントカレンダーと同じ）を読む。読めなければ印なしのまま、
+// 接続の回復（online）・「公開データを再確認」・履歴からの復帰で読めるまで再取得する（読めた後は読み直さない）。
+let halfDaysState='';
+async function loadHalfDays(){if(halfDaysState)return;halfDaysState='loading';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{const response=await fetch('./data/event-days.json',{cache:'no-cache',credentials:'same-origin',signal:controller.signal});if(!response.ok)throw Error('unavailable');const text=await response.text();if(text.length>4*1024*1024)throw Error('too large');
+  const found=historyHalfDayDates(JSON.parse(text));halfDaysState='done';if(found.size){halfDays=found;render();}}catch{halfDaysState='';}finally{clearTimeout(timer);}}
 $('retryPublic').addEventListener('click',refreshPublic);refreshPublic();window.addEventListener('online',refreshPublic);
 window.addEventListener('offline',()=>stopPublic('オフライン：保存済みの記録を表示しています。接続後に再確認できます。'));
 window.addEventListener('pagehide',()=>{composing=false;clearTimeout(inputTimer);inputTimer=0;searchCopyRequest++;if(searchCopyPending)$('copySearchStatus').textContent='';searchCopyPending=false;$('copySearch').disabled=false;$('copySearch').setAttribute('aria-busy','false');latestCardCopyRequest++;cardCopyEpoch++;pendingCardCopies.clear();for(const state of cardCopyNodes.values())state.button.disabled=false;stopPublic('保存済みの記録を表示しています。必要に応じて公開データを再確認できます。');});
