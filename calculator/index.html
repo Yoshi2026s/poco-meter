@@ -5368,16 +5368,19 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   function aoDataTime(data){var t=data&&Date.parse(data.generatedAt);if(!Number.isFinite(t))return '';var d=new Date(t+9*3600e3);return '予想データ '+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' 作成。';}
   function renderAlwaysOnEvents(nowMs){
     var now=jstNow(nowMs),today=now.y+'-'+String(now.m).padStart(2,'0')+'-'+String(now.d).padStart(2,'0'),tomorrow=aoIsoDay(Date.parse(today+'T00:00:00Z')+864e5),rank=state.rank;
-    var key=[today,rank,forecastData&&forecastData.generatedAt,forecastError,forecastLoading,snsVersion].join('|');
+    var stale=forecastDataStale(forecastData,nowMs),key=[today,rank,forecastData&&forecastData.generatedAt,forecastError,forecastLoading,snsVersion,stale].join('|');
     if(key===alwaysOnEventsKey)return;alwaysOnEventsKey=key;
     var days=forecastData&&forecastData.days||{},lasts=days[today]&&days[today].lasts||[],list=(days[today]&&days[today].events||[]).filter(function(e){return !e.ends&&e.phase!=='last';}),next=(days[tomorrow]&&days[tomorrow].events||[]).filter(function(e){return e.phase==='first';});
     var sToday=snsDay(today),hasSns=sToday.length>0;lasts=aoMergeEvents(lasts,sToday.filter(function(e){return e.ends;}));list=aoMergeEvents(list,sToday.filter(function(e){return !e.ends&&e.phase!=='last';}));next=aoMergeEvents(next,snsDay(tomorrow).filter(function(e){return e.phase==='first';}));
     // 表示順：イベラス（最終日）が近く、開催期間が短いものほど上
     var soon=PocoEventCalendar.eventSoonOrder(today);lasts=lasts.slice().sort(soon);list=list.slice().sort(soon);next=next.slice().sort(soon);
     $('aoEvents').textContent='';$('aoTomorrow').textContent='';$('aoLast').textContent='';$('aoLast').appendChild(aoEventItems(lasts,rank,true));$('aoLastDate').textContent=' '+aoMD(today)+'（'+AO_WEEKDAYS[new Date(today+'T00:00:00Z').getUTCDay()]+'）';
-    aoSet('aoLastNote',!forecastData?'':!days[today]?'今日のイベント情報は予想データの範囲外です。':!lasts.length?'本日が最終日のイベントはありません（公式の告知・第三者のイベントカレンダーなどで期間を確認できたもの）。':'終了時刻はアプリ内の表示を優先してください。');
+    // 予想データの範囲外でも、公式X/インスタの貼り付けで今日が最終日のものがあれば一覧に出る。そのときは「範囲外」だけで終わらせず貼り付け分だけと添える。
+    var outRange=!!forecastData&&!days[today],snsOnly='公式X/インスタの貼り付けで読み取った分だけ表示しています。',staleNote=stale?'予想データが作成から36時間以上たっているため、その後に告知されたイベントは入っていません（通信できる状態で開き直すと更新します）。':'';
+    aoSet('aoLastNote',!forecastData?'':outRange?'今日のイベント情報は予想データの範囲外です。'+(lasts.length?snsOnly+'終了時刻はアプリ内の表示を優先してください。':''):!lasts.length?'本日が最終日のイベントはありません（公式の告知・第三者のイベントカレンダーなどで期間を確認できたもの）。':'終了時刻はアプリ内の表示を優先してください。');
     $('aoEvents').appendChild(aoEventItems(list,rank));$('aoTomorrow').appendChild(aoEventItems(next,rank));$('aoTomorrowHead').hidden=!next.length;
-    aoSet('aoEventsNote',!forecastData&&!hasSns?(forecastLoading?'イベント情報を読み込み中…':'イベント情報を取得できませんでした。'):!days[today]&&!hasSns?'今日のイベント情報は予想データの範囲外です。':!list.length?'公式の告知・第三者のイベントカレンダー・公式X/インスタ（貼り付け）などで期間を確認できたイベントはありません。':'公式note・公式サイトのお知らせ・第三者のイベントカレンダー・公式X/インスタの告知（貼り付け）などから読み取った期間です。正式な内容はアプリ内で確認してください。');
+    // 予想データが無い・範囲外のときは、貼り付け分があっても「確認できたイベントはありません」と言い切らない（公式の情報を見られていないため）。
+    aoSet('aoEventsNote',!forecastData?(forecastLoading?'イベント情報を読み込み中…':'イベント情報を取得できませんでした。')+(hasSns?snsOnly:''):outRange?'今日のイベント情報は予想データの範囲外です。'+(hasSns?snsOnly:''):staleNote+(!list.length?'公式の告知・第三者のイベントカレンダー・公式X/インスタ（貼り付け）などで期間を確認できたイベントはありません。':'公式note・公式サイトのお知らせ・第三者のイベントカレンダー・公式X/インスタの告知（貼り付け）などから読み取った期間です。正式な内容はアプリ内で確認してください。'));
   }
   // 通常表示の「予想」「イベント」カードを描く（1秒ごと。内容が変わったときだけ書き換える）。締め30分前・10分前は締めまでの表示色を変える。
   function renderAlwaysOn(){
