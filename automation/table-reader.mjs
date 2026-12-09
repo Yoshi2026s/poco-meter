@@ -47,7 +47,7 @@ export function decodePNG(buf) {
   for (let p = 0; p < width * height; p++) {
     let r, g, bl, al = 255; const o = p * channels;
     if (type === 0) r = g = bl = out[o]; else if (type === 4) { r = g = bl = out[o]; al = out[o + 1]; }
-    else if (type === 3) { const k = out[o] * 3; r = palette[k]; g = palette[k + 1]; bl = palette[k + 2]; }
+    else if (type === 3) { const k = out[o] * 3; if (k + 2 >= palette.length) throw new Error('bad PNG palette'); r = palette[k]; g = palette[k + 1]; bl = palette[k + 2]; }
     else { r = out[o]; g = out[o + 1]; bl = out[o + 2]; if (type === 6) al = out[o + 3]; }
     const lum = (bl * 29 + g * 150 + r * 77) >> 8;
     gray[p] = Math.round((lum * al + 255 * (255 - al)) / 255);
@@ -135,7 +135,9 @@ export function readCell(gl, samples, maxDist = Infinity) {
     const n = nearest(g.vec, samples); text += n.digit; margin = Math.min(margin, n.margin); far = Math.max(far, n.dist);
     if (n.dist > maxDist) margin = 0;
   }
-  const ok = /^\d{1,3}(,\d{3})*$/.test(text);
+  // A leading zero ("012", "0,500") never appears in a border value: a stray mark was read as a
+  // digit, so the cell is left unreadable instead of silently dropping that digit.
+  const ok = /^[1-9]\d{0,2}(,\d{3})*$/.test(text);
   return {empty: false, text, margin, far, value: ok && !wide ? Number(text.replace(/,/g, '')) : null};
 }
 // Largest nearest-sample distance among correctly read digits of known cells, with headroom.
@@ -181,7 +183,7 @@ export function readTables(allTables, known, {minMargin = MIN_MARGIN, minKnownCe
   // its own; it must not stop reading the other months' images.
   const results = [], images = [], tables = [];
   for (const t of allTables) {
-    try { t.parsed = tableCells(t.img); tables.push(t); }
+    try { if (!GROUPS[t.group]) throw new Error('unknown column group'); t.parsed = tableCells(t.img); tables.push(t); }
     catch (error) { images.push({key: t.key, url: t.url, sha256: t.sha256, knownCells: 'layout: ' + String(error?.message ?? 'unreadable').slice(0, 60), confidentWrong: 0, trusted: false}); }
   }
   const all = learnSamples(tables, known);
