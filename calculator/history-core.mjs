@@ -135,8 +135,13 @@ export function filterHistory(index,filters={}){
   if(/^\d[\d,]*K$/.test(token)&&!row.displayValues){const k=Number(token.replace(/,|K$/g,''));if(Number.isSafeInteger(k)&&row.values.some(v=>(v-v%1000)/1000+(v%1000>=500?1:0)===k))return true;}
   if(HISTORY_RANKS.includes(token))return row.rank===token;
   if(/^(13|22|24)時(?:〆|締め)?$/.test(token))return row.close===token.slice(0,2);
-  // 画面の数値は 12,345 と区切って表示するため、コピーした「12,345」「12,345pt」でも同じ値に当たるようにする。
-  if(/^\d[\d,]*(?:PT)?$/.test(token))token=token.replace(/,|PT$/g,'');
+  // 単位付きの「1234pt」は点数の指定なので、部分一致（12345 にも当たる）ではなく点数と数値で完全一致させる。
+  if(/^\d[\d,]*PT$/.test(token)){const n=Number(token.replace(/,|PT$/g,''));return Number.isSafeInteger(n)&&(row.displayValues?row.displayValues.some(v=>String(v).replace(/,/g,'')===String(n)):row.values.includes(n));}
+  // 「2026年」は年、「12月」は年を問わずその月の記録に当たるようにする（記録の文字に「年」「月」が無く、従来は0件だった）。
+  if(/^20\d{2}年$/.test(token))return row.date.slice(0,4)===token.slice(0,4);
+  if(/^\d{1,2}月$/.test(token)){const m=Number(token.slice(0,-1));return m>=1&&m<=12&&row.date.slice(5,7)===String(m).padStart(2,'0');}
+  // 画面の数値は 12,345 と区切って表示するため、コピーした「12,345」でも同じ値に当たるようにする。
+  if(/^\d[\d,]*$/.test(token))token=token.replace(/,/g,'');
   const text=[row.date,row.date.replaceAll('-','/'),row.date.slice(0,7),row.rank,row.close+'時',...row.values.map(String),...(row.displayValues||[])].join(' ').toUpperCase();return text.includes(token);
  }));
  return {rows:order==='old'?rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.close)-Number(b.close)||HISTORY_RANKS.indexOf(a.rank)-HISTORY_RANKS.indexOf(b.rank)):rows,error:''};

@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdtemp, rm, chmod} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {decodePNG, readTables, rowsFromResults, GROUPS} from '../automation/table-reader.mjs';
-import {collectFromTables, addMissingRows, updateBordersFile, listMonthlyArticles, tableImages} from '../automation/update-borders-json.mjs';
+import {decodePNG, readTables, readCell, rowsFromResults, GROUPS} from '../automation/table-reader.mjs';
+import {collectFromTables, blankDays, addMissingRows, updateBordersFile, listMonthlyArticles, tableImages} from '../automation/update-borders-json.mjs';
 import {SOURCE_INDEX} from '../lib/border-source.mjs';
 
 const fx = name => new URL('./fixtures/' + name, import.meta.url);
@@ -72,6 +72,27 @@ test('PNG data that inflates shorter or longer than the declared size is rejecte
   assert.throws(() => decodePNG(png(Buffer.alloc(5 * 4 + 1_000_000))), /bad PNG data/); // oversized stream stopped
 });
 
+test('a cell read with a leading zero is left unreadable instead of dropping the digit', () => {
+  const vec = d => { const v = new Float32Array(12 * 16); v[d * 10] = 1; return v; };
+  const samples = [...'0123456789'].map(d => ({d, vec: vec(+d)}));
+  const cell = text => [...text].map(ch => ch === ',' ? {comma: true, width: 3, vec: new Float32Array(192)} : {comma: false, width: 8, vec: vec(+ch)});
+  assert.equal(readCell(cell('12'), samples).value, 12);
+  assert.equal(readCell(cell('1,200'), samples).value, 1200);
+  for (const t of ['012', '0,500', '00']) assert.equal(readCell(cell(t), samples).value, null, t);
+});
+
+test('a table with an unknown column group or a bad palette index is left out without stopping the others', async () => {
+  const odd = {...tables()[0], key: 'odd', url: 'odd', group: 'X1-X6'};
+  const {images} = readTables([...tables(), odd], knownUpTo(7), {wanted: d => d > dateOf(7)});
+  assert.match(images.find(i => i.key === 'odd').knownCells, /^layout: unknown column group/);
+  assert.ok(images.filter(i => i.key !== 'odd').every(i => i.trusted), JSON.stringify(images));
+  const {deflateSync} = await import('node:zlib');
+  const chunk = (kind, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length, 0); b.write(kind, 4, 'ascii'); data.copy(b, 8); return b; };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(2, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 3;
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('PLTE', Buffer.from([255, 255, 255])), chunk('IDAT', deflateSync(Buffer.from([0, 0, 5]))), chunk('IEND', Buffer.alloc(0))]);
+  assert.throws(() => decodePNG(png), /bad PNG palette/); // index 5 of a 1-colour palette: not read as black ink
+});
+
 test('too few known cells means no trust', () => {
   const {images} = readTables(tables(), knownUpTo(0), {wanted: () => true});
   assert.ok(images.every(i => !i.trusted));
@@ -112,6 +133,7 @@ test('index and article parsing find the monthly article and its three images', 
 });
 
 test('an article title with an impossible month is not listed', () => {
+  assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/902">【２０２６年９月】Pococha全ランクボーダー早見表《２２時締め》</a>`), [{url: 'https://one-carat.com/campus/archives/902', month: '2026-09', close: '22'}]);
   assert.deepEqual(listMonthlyArticles(`<a href="https://one-carat.com/campus/archives/901">【2026年13月】Pococha全ランクボーダー早見表《22時締め》</a>`), []);
 });
 
@@ -232,4 +254,16 @@ test('table rows are not saved when their provenance cannot be recorded', async 
     await chmod(provenanceFile, 0o644).catch(() => {});
     await rm(dir, {recursive: true, force: true});
   }
+});
+
+test('an empty row with no later values (not filled in yet) is not recorded as blank in the source', () => {
+  // Rows 0-29 (days 1-10) drawn; day 8 (rows 21-23) empty, days 9-10 filled; rows 30-35 (days 11-12) drawn but empty.
+  const cells = new Map([...Array(30).keys()].filter(i => i < 21 || i > 23).map(i => [i, []]));
+  const own = ['D1-C3', 'B1-A3', 'S1-S6'].map(g => ({key: g, month: '2026-09', close: '22', parsed: {slots: 36, cells}}));
+  const images = own.map(t => ({key: t.key, trusted: true}));
+  const missing = new Set([dateOf(8) + '|22', dateOf(11) + '|22', dateOf(12) + '|22']);
+  assert.deepEqual(blankDays({missing, tables: own, images, results: [], today: '2026-10-03'}), [{date: dateOf(8), close: '22'}]);
+  // One image without a later value is enough to wait.
+  const partial = own.map((t, i) => i ? t : {...t, parsed: {slots: 36, cells: new Map([...cells].filter(([i]) => i < 21))}});
+  assert.deepEqual(blankDays({missing, tables: partial, images, results: [], today: '2026-10-03'}), []);
 });

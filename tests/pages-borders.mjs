@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdtemp, rm} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {tmpdir, homedir} from 'node:os';
+import {join, dirname, parse, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {SOURCE_INDEX} from '../lib/border-source.mjs';
 import {scriptSources} from '../lib/browser-security.mjs';
 import {collectFromSource, mergeBorders, validateData, updateBordersFile, MESSAGES, detectSuddenChanges} from '../automation/update-borders-json.mjs';
-import {buildPages, notFoundPage, PAGES_VERSION, PUBLIC_URL} from '../scripts/build-pages.mjs';
+import {buildPages, notFoundPage, PAGES_VERSION, PUBLIC_URL, safeOutputDir} from '../scripts/build-pages.mjs';
 
 const fixture = Object.fromEntries(await Promise.all(['13', '22', '24', 'category'].map(async n => [n, await readFile(new URL('./fixtures/' + n + '.html', import.meta.url), 'utf8')])));
 const ARTICLES = {
@@ -124,6 +125,16 @@ test('5xx is retried once; a rejected article is reported and only valid days ar
   assert.equal(got.articles.find(a => a.url === broken).result, 'rejected');
 });
 
+test('an article whose title names another cut-off than the index is not saved under that cut-off', async () => {
+  const wrong = 'https://one-carat.com/campus/archives/89497'; // listed as 13時締め on the index
+  const net = source({[wrong]: () => html(fixture['13'].replace('13時締め', '22時締め'))});
+  const got = await collectFromSource({fetch: net.fetch, now: NOW});
+  assert.deepEqual(got.rows.map(r => r.close).sort(), ['22', '24']);
+  assert.deepEqual(got.rows.find(r => r.close === '22'), (await collectFromSource({fetch: source().fetch, now: NOW})).rows.find(r => r.close === '22'));
+  assert.equal(got.partial, true);
+  assert.equal(got.articles.find(a => a.url === wrong).result, 'cutoff-mismatch');
+});
+
 test('hosts other than the source are refused', async () => {
   const net = source({[SOURCE_INDEX]: () => html('<a href="https://evil.example/1">【2026年10月】Pococha全ランクボーダー早見表《22時締め》</a>')});
   await assert.rejects(collectFromSource({fetch: net.fetch, now: NOW}), /no-articles-discovered/);
@@ -226,4 +237,27 @@ test('sudden changes against the recent median are reported, not blocked', () =>
   assert.equal(merged.data.records.length, 12);
   // 再確認で同じ値なら touched に入らない
   assert.deepEqual(mergeBorders(merged.data, {rows, partial: false}, LATER).touched, []);
+});
+
+test('the Pages build refuses an output directory it would wrongly delete (empty --out=, repository, parents, home, source folders)', async () => {
+  const repo = fileURLToPath(new URL('../', import.meta.url));
+  for (const out of ['', '   ', '.', '..', repo, dirname(repo.replace(/[\/]$/, '')), homedir(), parse(repo).root, join(repo, 'calculator'), join(repo, 'data'), join(repo, '_site', '..')]) {
+    await assert.rejects(safeOutputDir(out), /Pages build:/, JSON.stringify(out));
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'pages-out-'));
+  try {
+    // 空・存在しない・前回の公開物（.nojekyll あり）は使える。関係ないファイルがある場所は消さない。
+    assert.equal(await safeOutputDir(dir), resolve(dir));
+    assert.equal(await safeOutputDir(join(dir, 'new')), resolve(dir, 'new'));
+    assert.equal(await safeOutputDir(join(repo, '_site')), resolve(repo, '_site'));
+    await writeFile(join(dir, 'notes.txt'), 'keep');
+    await assert.rejects(buildPages({out: dir}), /not a previous Pages build/);
+    assert.equal(await readFile(join(dir, 'notes.txt'), 'utf8'), 'keep');
+    // .nojekyll だけの別のPagesリポジトリは消さない。このツールの公開物（meter-sw.js・meter.webmanifest もある）だけ作り直す。
+    await writeFile(join(dir, '.nojekyll'), '');
+    await assert.rejects(safeOutputDir(dir), /not a previous Pages build/);
+    await writeFile(join(dir, 'meter-sw.js'), '');
+    await writeFile(join(dir, 'meter.webmanifest'), '{}');
+    assert.equal(await safeOutputDir(dir), resolve(dir));
+  } finally { await rm(dir, {recursive: true, force: true}); }
 });

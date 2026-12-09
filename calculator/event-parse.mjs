@@ -55,6 +55,8 @@ export function findPeriods(text, publishedISO) {
   lines.forEach((line, li) => {
     for (const m of line.matchAll(re)) {
       const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly, dOnly, hd] = m;
+      // 時分の確認：分は0〜59、時はPocochaの「24:00」「25:00」表記（翌日の0時・1時）まで含めて0〜29。「25:70」などは期間にしない
+      if (![h1, h2, hOnly, hd].every(v => !v || /^(?:[01]?\d|2\d):[0-5]\d$/.test(v))) continue;
       const ys = yearOf(y1, mo1);
       const start = `${ys}-${z(mo1)}-${z(d1)}`;
       if (!realDay(start)) continue; // 2月30日・0月・0日など暦に無い日は期間にしない
@@ -68,7 +70,11 @@ export function findPeriods(text, publishedISO) {
         const e = new Date(Date.UTC(ys, +mo1 - 1 + (+dOnly < +d1 ? 1 : 0), 1));
         end = `${e.getUTCFullYear()}-${z(e.getUTCMonth() + 1)}-${z(dOnly)}`; endTime = hd || null;
         if (!realDay(end)) continue;
-      } else if (hOnly) { end = start; endTime = hOnly; }
+      } else if (hOnly) {
+        // 「22:00〜02:00」のように日付を省いて終わりが開始以前の時刻なら翌日に終わる（「21:00〜24:00」「21:00〜25:00」は同日の表記のまま）
+        end = start; endTime = hOnly;
+        if (h1 && +hOnly.split(':')[0] < 24 && hOnly.padStart(5, '0') <= h1.padStart(5, '0')) end = new Date(Date.parse(start + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+      }
       if (!h1 && !mo2 && hOnly) continue; // 「10:00〜12:00」だけの行は日付範囲ではない
       if (end && (end < start || (Date.parse(end) - Date.parse(start)) / 864e5 > 120)) continue;
       const prefix = line.slice(0, m.index).replace(/^## /, '');
@@ -84,7 +90,9 @@ export function findPeriods(text, publishedISO) {
       // イベントそのものの期間ではないもの（使用期限・配信時間・募集や選考・結果発表など）
       const nonEvent = NON_EVENT.test(prefix) || (!labeled && NON_EVENT.test(heading || ''));
       const mins = x => x ? +x.split(':')[0] * 60 + +x.split(':')[1] : null;
-      const slot = end === start && h1 && endTime && mins(endTime) > mins(h1) && mins(endTime) - mins(h1) <= 180 && !labeled;
+      // 深夜をまたぐ「23:00〜00:30」も同日表記の「23:00〜24:30」と同じ長さの短い枠として扱う
+      const span = h1 && endTime && end ? (Date.parse(end) - Date.parse(start)) / 6e4 + mins(endTime) - mins(h1) : 0;
+      const slot = span > 0 && span <= 180 && !labeled;
       out.push({start, end, startTime: h1 || null, endTime, label: pickLabel(prefix, heading), labeled, isEntry: isEntry || nonEvent || slot,
         kind: isEntry ? 'entry' : nonEvent ? 'other' : slot ? 'slot' : 'event', ranks: findRanks(ctx).length ? findRanks(ctx) : findRanks(head)});
     }

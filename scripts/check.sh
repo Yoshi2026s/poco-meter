@@ -34,6 +34,8 @@ if [[ -f $ci_yml ]]; then
   else echo "NG  ci-test-list（check.sh と $ci_yml の実行テストが不一致。< CIだけ / > check.shだけ）"; diff <(echo "$ci_list") <(echo "$local_list") | grep '^[<>]'; failed=1; fi
 else echo "NG  ci-test-list（$ci_yml がありません）"; failed=1; fi
 run pages-build node scripts/build-pages.mjs --out="$log/_site"
+# 公開物は作れるかの確認だけに使う。一時フォルダーに毎回約40MB残さないよう消す（ログは残す）
+rm -rf "$log/_site"
 # 生成物（過去ボーダー・E帯・メーター画面に書き写したイベント読み取り部品）が元ファイルと一致するか。不一致なら元に戻して知らせる。
 gen=(calculator/border-history.html calculator/e-border.html calculator/index.html)
 for f in "${gen[@]}"; do cp "$f" "$log/$(basename "$f").bak"; done
@@ -48,6 +50,8 @@ else
   echo "NG  generated-pages"; tail -n 20 "$log/prepare.log"; failed=1
 fi
 trap - INT TERM
+# 戻し終えた控えは消す（約2MB。作業フォルダーごとに残り続けるため）
+for f in "${gen[@]}"; do rm -f "$log/$(basename "$f").bak"; done
 # ツール本体を変えたのに版が同じなら知らせる（既定ブランチとの差分で判定）
 base=$(git merge-base HEAD 'origin/(root)' 2>/dev/null || true)
 if [[ -n "$base" ]] && [[ -n "$(git diff --name-only "$base" -- calculator/)" ]] && ! git diff "$base" -- scripts/build-pages.mjs | grep -q '^+export const PAGES_VERSION'; then

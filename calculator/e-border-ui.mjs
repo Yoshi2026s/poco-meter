@@ -29,7 +29,7 @@ function render(){
  try{coverage=eCoverage(app.records,selected.rank,selected.close);}catch(e){status(e.message,true);return;}
  $('coverage').textContent=selected.close+'時締め・直近7日：'+coverage.recorded+'日分を記録';
  const matching=eFilter(app.records,selected),latest=matching[0];$('latest').textContent=(latest?'最新記録：'+latest.date:'この条件の記録はまだありません。')+' ／ '+coverage.start+'〜'+coverage.end;
- $('gaps').replaceChildren();for(const d of coverage.missing)$('gaps').append(button(d.slice(5).replace('-','/')+' 未記録',()=>{if(busy||saving)return status('処理完了後に入力してください。',true);const item=addDraft({date:d,...selected,values:['','','']});item?.box.scrollIntoView({block:'start'});}));
+ $('gaps').replaceChildren();for(const d of coverage.missing)$('gaps').append(button(d.slice(5).replace('-','/')+' 未記録',()=>{if(busy||saving)return status('処理完了後に入力してください。',true);const item=addDraft({date:d,...selected,values:['','','']});item?.focus();}));
  if(!coverage.missing.length)$('gaps').append(node('span','直近7日分がそろっています。','badge'));
  $('storageSummary').textContent='全記録 '+app.records.length+' / '+E_MAX+'件 ／ '+['13','22','24'].map(c=>c+'時〆 '+app.records.filter(r=>r.close===c).length+'件').join(' ／ ')+(app.lastChangedAt?' · 最終保存 '+new Date(app.lastChangedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false}):' · この端末で追加した記録はありません')+(storageBlocked?' · 保存停止中':'');
  resetCopyFeedback();
@@ -103,7 +103,7 @@ $('fillMissing').onclick=()=>{
  }catch(e){status('一括追加できません：'+e.message,true);}
 };
 $('nextDraft').onclick=()=>{if(busy||saving)return;const remaining=drafts.filter(d=>!d.checked()),item=remaining[(remaining.indexOf(lastReviewed)+1)%remaining.length];if(!item)return status('すべての候補を保存できます。保存する内容を確認してください。');lastReviewed=item;item.focus();status('入力不足・照合待ちの候補 '+(remaining.indexOf(item)+1)+' / '+remaining.length+' を表示しています。');};
-$('manual').onclick=()=>{const p=prefs();const item=addDraft({date:eYesterday(),...p,values:['','','']});item?.box.scrollIntoView({block:'start',behavior:'auto'});};
+$('manual').onclick=()=>{const p=prefs();const item=addDraft({date:eYesterday(),...p,values:['','','']});item?.focus();};
 async function saveCandidates(selected){
  if(busy||saving)return;const chosen=selected.filter(d=>drafts.includes(d)&&d.checked());if(!chosen.length){const first=selected.find(d=>drafts.includes(d));if(first&&(first.bulk||first.needsCheck)&&(!first.isValid||first.isValid()))return status('照合のチェックを入れてから保存してください。',true);if(selected.length===1&&first){try{eRow(first.raw());}catch(e){first.focus();return status('保存できません：'+e.message,true);}}return status('保存できる候補がありません。日付と3つの値を入力してください。照合待ちの候補はチェックが必要です。',true);}
  try{
@@ -191,7 +191,7 @@ async function loadOCR(signal){
 }
 async function openImage(file,signal){
  const url=URL.createObjectURL(file),im=new Image();
- try{await eTimed(new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('画像を開けません。JPEG・PNGで試してください。'));im.src=url;}),15000,signal,'画像を開く処理が長いため中止しました。');
+ try{await eTimed(new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('画像を開けません。JPEG・PNG・WebPのスクリーンショットで試してください。'));im.src=url;}),15000,signal,'画像を開く処理が長いため中止しました。');
  if(im.width*im.height>12000000)throw Error('画像が大きすぎます。1200万画素以下のスクリーンショットを選んでください。');
  const supported=im.width>=300&&im.height/im.width>=1.8&&im.height/im.width<=2.5;return {im,url,supported};
  }catch(e){im.src='';URL.revokeObjectURL(url);throw e;}
@@ -237,7 +237,7 @@ $('images').onchange=async e=>{
      if(!eOCRNumber(first).value||Number.isFinite(first.confidence)&&first.confidence<60){try{retry=(await recognize(crop(image.im,x,0.463,0.075,0.016,true))).data;}catch(err){if(signal.aborted)throw err;failed++;}}
      const result=eOCRNumber(first,retry);entry.row.values[n]=result.value;if(result.warning)entry.warnings.push(['±0','＋1','＋2'][n]+'：'+result.warning);
     }
-   }catch(err){if(signal.aborted)throw err;failed++;if(entry)entry.warning='読取できない項目があります。画像を見ながら修正してください。';else{const d=addDraft({date:'',rank:'',close:'',values:['','','']});d?.box.append(node('p','画像を開けませんでした。元の画像を確認して入力してください。','error'));}}
+   }catch(err){if(signal.aborted)throw err;failed++;if(entry)entry.warning='読取できない項目があります。画像を見ながら修正してください。';else pending.push({row:{date:'',rank:'',close:'',values:['','','']},url:null,imageHash:'',warnings:[],warning:'この画像は読み取れませんでした（'+(err?.message||'原因不明')+'）元の画像を見ながら入力してください。',name:files[i].name||'画像'+(i+1)});}
   }
   if(pending.some(p=>p.rankImage)){check();status('ランクを確認しています…（初回はランク読取用のデータを取得します）');await prepJob(localWorker.reinitialize('eng'),'ランク読取用データの準備が長いため中止しました。通信を確認するか手入力を利用してください。');await job(localWorker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'ESABCD0123456'}));}
   for(const entry of pending){check();if(entry.rankImage){try{const r=await recognize(entry.rankImage);entry.row.rank=eOCRRank(r.data.text);if(Number.isFinite(r.data.confidence)&&r.data.confidence<60)entry.warnings.push('ランクのOCRの確かさが低いため画像と照合してください。');if(!entry.row.rank&&entry.rankBackup){await job(localWorker.setParameters({tessedit_pageseg_mode:'6'}));const retry=await recognize(entry.rankBackup);entry.row.rank=eOCRRank(retry.data.text);await job(localWorker.setParameters({tessedit_pageseg_mode:'7'}));}if(entry.row.rank&&entry.row.rank!=='E'){entry.row.unsupported=true;entry.warning='画像のランクは'+entry.row.rank+'です。この画面はE帯専用のため保存できません。';}}catch(err){if(signal.aborted)throw err;failed++;entry.warning='ランクを確認できません。画像を見て選択してください。';}}}

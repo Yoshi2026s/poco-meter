@@ -10,7 +10,7 @@ const html=template.replace('__VERSION__',version).replace('__CORE__',core.repla
 const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 // 2026-11-15: the page now opens in the calendar view. Most tests exercise the card list, so they switch to it after
 // start-up (as a viewer would with the 表示形式 selector); calendar tests pass view:'calendar'.
-function setup({preferences,hash='',theme,clipboard,online=false,fetcher,calculatorState,eStateRaw,view='cards'}={}){const handlers={},nodes=new Map(),timers=new Map(),writes=[],copied=[],requests=[];let serial=0,clock=0;
+function setup({preferences,hash='',theme,clipboard,online=false,fetcher,eventDays,calculatorState,eStateRaw,view='cards'}={}){const handlers={},nodes=new Map(),timers=new Map(),writes=[],copied=[],requests=[];let serial=0,clock=0;
  const cls=()=>{const set=new Set();return {toggle(k,v){if(v??!set.has(k))set.add(k);else set.delete(k);},contains:k=>set.has(k)};};let active;
  function node(tag='div',id=''){const attrs=new Map(),events={};return {tagName:tag.toUpperCase(),id,value:'',textContent:'',hidden:false,disabled:false,open:false,children:[],classList:cls(),style:{},get options(){return this.children.filter(c=>c.tagName==='OPTION');},appendChild(child){child.parentElement=this;this.children.push(child);return child;},replaceChildren(...items){this.children=[];for(const item of items)this.appendChild(item);},setAttribute(k,v){attrs.set(k,String(v));},removeAttribute(k){attrs.delete(k);},getAttribute:k=>attrs.get(k),addEventListener(k,fn){(events[k]??=[]).push(fn);},dispatch(type,extra={}){for(const fn of events[type]||[])fn({type,target:this,currentTarget:this,preventDefault(){},...extra});},focus(){active=this;},blur(){if(active===this)active=undefined;this.blurred=true;},select(){this.selected=true;},setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;},scrollIntoView(){this.scrolled=true;}};}
  for(const m of html.matchAll(/<([a-z][a-z0-9-]*)[^>]*id="([^"]+)"[^>]*>/g)){const n=node(m[1],m[2]);for(const flag of ['hidden','disabled','open'])n[flag]=new RegExp('\\s'+flag+'(?:\\s|=|>)').test(m[0]);for(const a of m[0].matchAll(/([\w-]+)="([^"]*)"/g)){n.setAttribute(a[1],a[2]);if(a[1]==='value')n.value=a[2];}nodes.set(m[2],n);}
@@ -20,7 +20,7 @@ function setup({preferences,hash='',theme,clipboard,online=false,fetcher,calcula
  if(preferences)stored.set('pococha-meter-history-v1',JSON.stringify(preferences));if(theme)stored.set('pococha-meter-history-theme-v1',theme);
  const document={get activeElement(){return active;},getElementById:id=>nodes.get(id),createElement:tag=>node(tag),createTextNode:text=>({textContent:text}),body:{classList:cls()}};
  const clipboardAPI=clipboard===false?undefined:clipboard??{async writeText(text){copied.push(text);}};
- const ctx=vm.createContext({document,URL,URLSearchParams,TextDecoder,location:{href:'https://example.test/border-history',hash},navigator:{onLine:online,clipboard:clipboardAPI},window:{isSecureContext:false,addEventListener(k,fn){(handlers[k]??=[]).push(fn);}},localStorage:{getItem:k=>stored.get(k)??null,setItem(k,v){writes.push(k);stored.set(k,v);}},fetch(url,options={}){if(url==='./data/event-days.json')return Promise.reject(Error('No event days in this test'));const request={url,...options};requests.push(request);return fetcher?fetcher(url,options,requests):Promise.reject(Error('No test fetcher configured'));},setTimeout(fn,ms=0){const id=++serial;timers.set(id,{fn,due:clock+Math.max(0,Number(ms)||0)});return id;},clearTimeout:id=>timers.delete(id),AbortController,console});
+ const ctx=vm.createContext({document,URL,URLSearchParams,TextDecoder,location:{href:'https://example.test/border-history',hash},navigator:{onLine:online,clipboard:clipboardAPI},window:{isSecureContext:false,addEventListener(k,fn){(handlers[k]??=[]).push(fn);}},localStorage:{getItem:k=>stored.get(k)??null,setItem(k,v){writes.push(k);stored.set(k,v);}},fetch(url,options={}){if(url==='./data/event-days.json')return eventDays?eventDays(url,options):Promise.reject(Error('No event days in this test'));const request={url,...options};requests.push(request);return fetcher?fetcher(url,options,requests):Promise.reject(Error('No test fetcher configured'));},setTimeout(fn,ms=0){const id=++serial;timers.set(id,{fn,due:clock+Math.max(0,Number(ms)||0)});return id;},clearTimeout:id=>timers.delete(id),AbortController,console});
  const advance=ms=>{const end=clock+ms;for(let count=0;count<1000;count++){const next=[...timers].filter(([,timer])=>timer.due<=end).sort((a,b)=>a[1].due-b[1].due||a[0]-b[0])[0];if(!next)break;const [id,timer]=next;clock=timer.due;timers.delete(id);timer.fn();}clock=end;};
  vm.runInContext(script,ctx,{timeout:5000});{const v=nodes.get('view');if(view!=='calendar'&&v.value==='calendar'){v.value=view;v.dispatch('change');}}return {nodes,stored,raw,key,writes,copied,requests,get active(){return active;},input(id,value,type='change'){nodes.get(id).value=value;nodes.get(id).dispatch(type);},click:id=>nodes.get(id).dispatch('click'),toggle(id,open){nodes.get(id).open=open;nodes.get(id).dispatch('toggle');},emitWindow(type,event={}){if(type==='online')ctx.navigator.onLine=true;if(type==='offline')ctx.navigator.onLine=false;for(const fn of handlers[type]||[])fn({type,...event});},advance,flush(){advance(180);},async settle(){for(let i=0;i<16;i++)await Promise.resolve();},ctx};
 }
@@ -455,4 +455,19 @@ test('Shared links with a period open the calendar on that month, also after a h
 test('Light theme (body.light) also switches the decorative panel frame colors',()=>{
  // 過去ボーダー画面の明るい表示は body.light で切り替える。:root[data-theme] だけだと枠の影が暗い表示用のまま残る。
  assert.match(template,/body\.light\{--frame-line:rgba\(41,134,255,\.55\);--frame-ring:rgba\(41,134,255,\.12\);--frame-drop:rgba\(15,60,120,\.18\)\}/);
+});
+
+test('Half-day event marks load after a failed offline start once the connection returns or the viewer retries',async()=>{
+ const days={schema:'poco-meter-event-days-v1',list:[{name:'半日',start:'2026-10-03',startTime:'12:00',endTime:'23:59'}],days:{'2026-10-03':{e:[0]}}};let attempts=0;
+ const p=setup({preferences:{...singleCardPrefs,view:'cards'},eventDays:async()=>{attempts++;if(attempts===1)throw Error('offline');return new Response(JSON.stringify(days),{status:200});}});
+ const mark=()=>calendarButtons(p).find(b=>b.getAttribute('data-calendar-date')==='2026-10-03').getAttribute('aria-label');
+ await p.settle();assert.equal(attempts,1);assert.doesNotMatch(mark(),/半日/,'取得に失敗した間は印なし');
+ p.emitWindow('online');await p.settle();assert.equal(attempts,2,'接続が戻ったら半日イベントを読み直す');assert.match(mark(),/半日イベントあり/);
+ p.click('retryPublic');p.emitWindow('online');await p.settle();assert.equal(attempts,2,'読めた後は読み直さない');
+});
+test('Half-day event marks are retried by 公開データを再確認 after a server error',async()=>{
+ const days={schema:'poco-meter-event-days-v1',list:[{name:'半日',start:'2026-10-03',startTime:'12:00',endTime:'23:59'}],days:{'2026-10-03':{e:[0]}}};let attempts=0;
+ const p=setup({online:true,preferences:{...singleCardPrefs,view:'cards'},fetcher:()=>Promise.reject(Error('down')),eventDays:async()=>++attempts===1?new Response('',{status:503}):new Response(JSON.stringify(days),{status:200})});
+ await p.settle();assert.equal(attempts,1);p.click('retryPublic');await p.settle();assert.equal(attempts,2);
+ assert.match(calendarButtons(p).find(b=>b.getAttribute('data-calendar-date')==='2026-10-03').getAttribute('aria-label'),/半日イベントあり/);
 });

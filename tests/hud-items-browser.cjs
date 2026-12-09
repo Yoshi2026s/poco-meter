@@ -96,9 +96,33 @@ const fit = await page.evaluate(() => {
   const compact = matchMedia('(max-width:559px),(min-width:560px) and (max-height:500px)').matches;
   const minWidth = innerWidth >= 360 ? 36 : 32, minHeight = compact || !matchMedia('(pointer:coarse)').matches ? 28 : 44;
   const small = [...document.querySelectorAll(".mini-label-actions .mini-action")].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).filter(b => b.height < minHeight - 0.5 || b.width < minWidth - 0.5).length;
-  return {under, spill, cut, label, room, small};
+  // 2026-12-09: landscape 700-779px low screens cut the update note by a few px ("ボーダー更新 5時・17時…").
+  const noteEl = document.getElementById("targetUpdateNote");
+  const note = !!noteEl && noteEl.offsetParent !== null && noteEl.scrollWidth > noteEl.clientWidth + 1;
+  return {under, spill, cut, label, room, small, note};
 });
-assert.deepEqual(fit, {under:[], spill:[], cut:[], label:[], room:true, small:0}, `${width}×${height}: header, quick-add and goal conditions fit`);
+assert.deepEqual(fit, {under:[], spill:[], cut:[], label:[], room:true, small:0, note:false}, `${width}×${height}: header, quick-add and goal conditions fit`);
+// 2026-12-09: the backup menu used two columns down to 361px, so 375-430px phones showed "JSONバックア…" in the save-content select.
+const saveCut = await page.evaluate(() => {
+  const menu = document.getElementById("backupTools"), section = menu.closest(".collapsed");
+  if (section) section.querySelector(".sectionToggle").click();
+  menu.open = true;
+  const cut = [...menu.querySelectorAll("select")].filter(select => {
+    const style = getComputedStyle(select), probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+    for (const key of ["fontFamily","fontSize","fontWeight","letterSpacing"]) probe.style[key] = style[key];
+    probe.textContent = select.options[select.selectedIndex].text;
+    document.body.append(probe);
+    const textWidth = probe.getBoundingClientRect().width;
+    probe.remove();
+    return textWidth > select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1;
+  }).map(select => select.id);
+  menu.open = false;
+  if (section) section.querySelector(".sectionToggle").click();
+  scrollTo(0, 0);
+  return cut;
+});
+assert.deepEqual(saveCut, [], `${width}×${height}: backup menu selects show their whole value`);
 if (width <= 359 || (width >= 560 && height <= 350 && mobile)) {
   const arrow = await page.locator('#miniPeriod').evaluate(select => {
     const style = getComputedStyle(select);
@@ -171,4 +195,9 @@ for (const [points, percent] of [['99500','19.9'],['500K','100']]) {
   assert.equal(await page.locator('#miniPct').innerText(), percent+'%');
   assert.equal(await page.locator('#miniFill').evaluate(el=>el.style.width), percent+'%');
 }
-assert.deepEqual(errors,[]);await page.close();console.log('passed',width+'x'+height);} }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+assert.deepEqual(errors,[]);await page.close();console.log('passed',width+'x'+height);}
+// 2026-12-09: landscape 700-779px low screens cut the target update note by a few px ("ボーダー更新 5時・17時…").
+for(const [width,height] of [[700,360],[740,360],[770,390]]){const page=await browser.newPage({viewport:{width,height},bypassCSP:true,isMobile:true,hasTouch:true});await page.goto('file://'+path.resolve(__dirname,'../calculator/index.html'));
+const note=await page.locator('#targetUpdateNote').evaluate(e=>({visible:e.offsetParent!==null,scroll:e.scrollWidth,client:e.clientWidth,text:e.innerText}));
+assert.ok(note.visible&&note.scroll<=note.client+1,`${width}×${height}: update note fits ${JSON.stringify(note)}`);await page.close();console.log('passed note',width+'x'+height);}
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

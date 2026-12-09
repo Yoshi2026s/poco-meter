@@ -37,3 +37,12 @@ for(const skip of [true,false])test(`Retired HUD and item preferences from older
  assert.equal(p.element('targetMini').tabIndex,0);assert.equal(p.element('currentMini').tabIndex,0);
  assert.deepEqual(writes.filter(k=>k==='pococha-meter-hud-v1'||k==='pococha-meter-items-window-v1'),[],'retired keys are left untouched');
 });
+for(const [current,first] of [['50','目標まであと 1,184 pt（4.05%）'],['1234','目標達成（超過 0 pt）'],['2000','目標達成（超過 766 pt）']])test(`残りポイントをコピーはポイントだけを写し、達成後は超過を書く current=${current}`,async()=>{
+ const copies=[],p=pageEngine({...settings(),current},{navigator:{onLine:false,clipboard:{writeText:async text=>{copies.push(text);}}}});
+ assert.equal(p.element('copyRemaining').disabled,false);
+ await p.element('copyRemaining').click();await new Promise(r=>setTimeout(r,0));
+ assert.equal(copies.length,1);const lines=copies[0].split('\n');
+ assert.equal(lines[0],first);
+ assert.equal(lines[1],'現在 '+Number(current).toLocaleString('ja-JP')+' / 目標 1,234');
+ assert.equal(lines.length,3);assert.doesNotMatch(copies[0],/コイン|コア倍率/,'必要コインは写さない（ボタン名どおり残りポイントだけ）');
+});
