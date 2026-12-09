@@ -197,6 +197,9 @@ test('r6-a05 pasted dates followed by a cutoff time keep their day, and yearless
   // Text naming another cutoff must not be stored under the current one.
   assert.throws(() => e.parseImports('12/1 13時締め\nS4 100 200 300', '2026-12-08'), /13時締めとありますが、今の締め時間は22時/);
   assert.throws(() => e.parseImports('12/1 0:00締め\nS4 100 200 300', '2026-12-08'), /24時締め/);
+  assert.throws(() => e.parseImports('12/1 13時〆\nS4 100 200 300', '2026-12-08'), /13時締めとありますが/, '「〆」も締め時間として読む');
+  // 日付の数字（12/9 の 9）を締め時刻と取り違えない
+  assert.deepEqual(plain(e.parseImports('12/9 締め時間 22時\nS4 100 200 300', '2026-12-08')).map(x => x.date + '|' + x.close), ['2026-12-09|22']);
   e.state.deadline = '13:00';
   assert.deepEqual(plain(e.parseImports('12/1 13時締め\nS4 100 200 300', '2026-12-08')).map(x => x.date + '|' + x.close), ['2026-12-01|13']);
 });

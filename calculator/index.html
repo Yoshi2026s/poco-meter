@@ -3851,7 +3851,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     var n=jstNow(),pad=function(v){return String(v).padStart(2,'0');},today=n.y+'-'+pad(n.m)+'-'+pad(n.d),anchor=validDate(defDate)?defDate:today,latest=anchor>today?anchor:today,baseY=+anchor.slice(0,4),re=/(?:(\d{4})\s*[\/年\-]\s*)?(\d{1,2})\s*[\/月\-]\s*(\d{1,2})\s*日?/g,marks=[],m;
     while((m=re.exec(text))){var after=text.slice(m.index+m[0].length);if(/[\d]/.test(text.charAt(m.index-1)))continue;
       // "12/1 22時締め" names that cutoff's day; other trailing numbers ("12/9 05:00") stay unmarked as before.
-      if(/^\d/.test(after)&&!(/[\s日]$/.test(m[0])&&/^\d{1,2}(?:\s*:\s*00)?\s*時?\s*締/.test(after)))continue;
+      if(/^\d/.test(after)&&!(/[\s日]$/.test(m[0])&&/^\d{1,2}(?:\s*:\s*00\s*時?|\s*時)\s*(?:締|〆)/.test(after)))continue;
       var mo=+m[2],da=+m[3],d=m[1]?m[1]+'-'+pad(mo)+'-'+pad(da):'';
       // Without a year, use the date nearest the selected day that is not after today (or the selected day).
       if(!m[1]){var gap=Infinity;[baseY-1,baseY,baseY+1].forEach(function(y){var c=y+'-'+pad(mo)+'-'+pad(da),g;if(!validDate(c)||c>latest)return;g=Math.abs(Date.parse(c)-Date.parse(anchor));if(g<gap){gap=g;d=c;}});if(!d)d=baseY+'-'+pad(mo)+'-'+pad(da);}
@@ -3877,7 +3877,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       rows.forEach(function(row,i){var d=normalizeCSVDate(row[indices[0]]),r=row[indices[1]]&&row[indices[1]].replace(/\s+/g,'').toUpperCase(),v=[2,3,4].map(function(j){var cell=row[indices[j]];return readNumber(typeof cell==='string'?cell.replace(/\s*pt$/i,''):cell);}),c=indices[5]>=0?(row[indices[5]]||''):'';c=c.trim().replace(/\s*締め?$/,'').replace(/\s*時$/,'');var ch=c.match(/^(\d{1,2})(?::00)?$/);c=ch?String(+ch[1]===0?24:+ch[1]):c||closeKey();var badCols=[];if(!validDate(d))badCols.push('日付');if(RANKS.indexOf(r)<0)badCols.push('ランク');if(!validTriple(v))badCols.push('数値（±0・+1・+2は1以上で小さい順）');if(['13','22','24'].indexOf(c)<0)badCols.push('締め時間（13・22・24）');if(badCols.length)throw new Error('CSV '+(row.line+leadLines)+'行目の'+badCols.join('・')+'を確認してください');out.push({date:d,rank:r,vals:v,close:c});});
     }else{
       // Pasted text has no close column: refuse text naming another cutoff instead of saving it under the current one.
-      var cm,cr=/(\d{1,2})\s*(?::\s*00\s*)?時?\s*締/g;while((cm=cr.exec(raw))){if(/[A-Za-z\d]/.test(raw.charAt(cm.index-1)))continue;var named=+cm[1]===0?'24':String(+cm[1]);if(named!==closeKey())throw new Error('貼り付けに'+named+'時締めとありますが、今の締め時間は'+closeKey()+'時です。締め時間を合わせるか、締め時間の列があるCSVで取り込んでください。');}
+      var cm,cr=/(\d{1,2})(?:\s*:\s*00\s*時?|\s*時)\s*(?:締|〆)/g;while((cm=cr.exec(raw))){if(/[A-Za-z\d]/.test(raw.charAt(cm.index-1)))continue;var named=+cm[1]===0?'24':String(+cm[1]);if(named!==closeKey())throw new Error('貼り付けに'+named+'時締めとありますが、今の締め時間は'+closeKey()+'時です。締め時間を合わせるか、締め時間の列があるCSVで取り込んでください。');}
       splitByDate(raw,defDate).forEach(function(part){var got=parseBorders(part.t),expected=[],m,re=/([SABCDsabcd])\s*([1-6])/g;while((m=re.exec(part.t))){var r=m[1].toUpperCase()+m[2];if(RANKS.indexOf(r)>=0&&expected.indexOf(r)<0)expected.push(r);}if(expected.some(function(r){return !got[r];}))throw new Error('±0・+1・+2をそろえ、1以上かつ小さい順で入力してください');Object.keys(got).forEach(function(r){if(!validDate(part.d))throw new Error('対象日を選んでください');out.push({date:part.d,rank:r,vals:got[r],close:closeKey()});});});}
     if(!out.length)throw new Error('日付・ランクと3つのボーダー値が見つかりません');
     var seen=Object.create(null),unique=[];out.forEach(function(x){var key=x.close+'|'+x.date+'|'+x.rank,values=JSON.stringify(x.vals);if(seen[key]!==undefined){if(seen[key]!==values)throw new Error(x.date+' '+x.rank+' '+x.close+'時締めに異なる値が重複しています。同じ日の記録を1行にしてください。');return;}seen[key]=values;unique.push(x);});if(unique.length>90000)throw new Error('一度の取込は90000件までです');return unique;
@@ -4792,6 +4792,8 @@ function findPeriods(text, publishedISO) {
   lines.forEach((line, li) => {
     for (const m of line.matchAll(re)) {
       const [, y1, mo1, d1, h1, y2, mo2, d2, h2, hOnly, dOnly, hd] = m;
+      // 時分の確認：分は0〜59、時はPocochaの「24:00」「25:00」表記（翌日の0時・1時）まで含めて0〜29。「25:70」などは期間にしない
+      if (![h1, h2, hOnly, hd].every(v => !v || /^(?:[01]?\d|2\d):[0-5]\d$/.test(v))) continue;
       const ys = yearOf(y1, mo1);
       const start = `${ys}-${z(mo1)}-${z(d1)}`;
       if (!realDay(start)) continue; // 2月30日・0月・0日など暦に無い日は期間にしない
@@ -4805,7 +4807,11 @@ function findPeriods(text, publishedISO) {
         const e = new Date(Date.UTC(ys, +mo1 - 1 + (+dOnly < +d1 ? 1 : 0), 1));
         end = `${e.getUTCFullYear()}-${z(e.getUTCMonth() + 1)}-${z(dOnly)}`; endTime = hd || null;
         if (!realDay(end)) continue;
-      } else if (hOnly) { end = start; endTime = hOnly; }
+      } else if (hOnly) {
+        // 「22:00〜02:00」のように日付を省いて終わりが開始以前の時刻なら翌日に終わる（「21:00〜24:00」「21:00〜25:00」は同日の表記のまま）
+        end = start; endTime = hOnly;
+        if (h1 && +hOnly.split(':')[0] < 24 && hOnly.padStart(5, '0') <= h1.padStart(5, '0')) end = new Date(Date.parse(start + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+      }
       if (!h1 && !mo2 && hOnly) continue; // 「10:00〜12:00」だけの行は日付範囲ではない
       if (end && (end < start || (Date.parse(end) - Date.parse(start)) / 864e5 > 120)) continue;
       const prefix = line.slice(0, m.index).replace(/^## /, '');
@@ -4821,7 +4827,9 @@ function findPeriods(text, publishedISO) {
       // イベントそのものの期間ではないもの（使用期限・配信時間・募集や選考・結果発表など）
       const nonEvent = NON_EVENT.test(prefix) || (!labeled && NON_EVENT.test(heading || ''));
       const mins = x => x ? +x.split(':')[0] * 60 + +x.split(':')[1] : null;
-      const slot = end === start && h1 && endTime && mins(endTime) > mins(h1) && mins(endTime) - mins(h1) <= 180 && !labeled;
+      // 深夜をまたぐ「23:00〜00:30」も同日表記の「23:00〜24:30」と同じ長さの短い枠として扱う
+      const span = h1 && endTime && end ? (Date.parse(end) - Date.parse(start)) / 6e4 + mins(endTime) - mins(h1) : 0;
+      const slot = span > 0 && span <= 180 && !labeled;
       out.push({start, end, startTime: h1 || null, endTime, label: pickLabel(prefix, heading), labeled, isEntry: isEntry || nonEvent || slot,
         kind: isEntry ? 'entry' : nonEvent ? 'other' : slot ? 'slot' : 'event', ranks: findRanks(ctx).length ? findRanks(ctx) : findRanks(head)});
     }

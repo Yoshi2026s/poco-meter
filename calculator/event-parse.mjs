@@ -90,7 +90,9 @@ export function findPeriods(text, publishedISO) {
       // イベントそのものの期間ではないもの（使用期限・配信時間・募集や選考・結果発表など）
       const nonEvent = NON_EVENT.test(prefix) || (!labeled && NON_EVENT.test(heading || ''));
       const mins = x => x ? +x.split(':')[0] * 60 + +x.split(':')[1] : null;
-      const slot = end === start && h1 && endTime && mins(endTime) > mins(h1) && mins(endTime) - mins(h1) <= 180 && !labeled;
+      // 深夜をまたぐ「23:00〜00:30」も同日表記の「23:00〜24:30」と同じ長さの短い枠として扱う
+      const span = h1 && endTime && end ? (Date.parse(end) - Date.parse(start)) / 6e4 + mins(endTime) - mins(h1) : 0;
+      const slot = span > 0 && span <= 180 && !labeled;
       out.push({start, end, startTime: h1 || null, endTime, label: pickLabel(prefix, heading), labeled, isEntry: isEntry || nonEvent || slot,
         kind: isEntry ? 'entry' : nonEvent ? 'other' : slot ? 'slot' : 'event', ranks: findRanks(ctx).length ? findRanks(ctx) : findRanks(head)});
     }

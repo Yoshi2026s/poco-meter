@@ -235,7 +235,7 @@ export function exportMethods(source, {goatcounter = GOATCOUNTER_CODE} = {}) {
 }
 
 // 出力先は作り直すため丸ごと削除する。空指定（作業ディレクトリ）・リポジトリ直下やその親・ホーム・作業ディレクトリ・
-// ドライブ直下・リポジトリ内の _site 以外（ソースの削除）を拒み、既に中身があるなら前回の公開物（.nojekyll あり）だけを消す。
+// ドライブ直下・リポジトリ内の _site 以外（ソースの削除）を拒み、既に中身があるなら前回の公開物（.nojekyll・meter-sw.js・meter.webmanifest がそろう）だけを消す（別のPagesリポジトリを消さない）。
 const within = (parent, child) => { const rel = relative(parent, child); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
 export async function safeOutputDir(out, root = ROOT) {
   if (typeof out !== 'string' || !out.trim()) throw new Error('Pages build: output directory is empty');
@@ -246,7 +246,7 @@ export async function safeOutputDir(out, root = ROOT) {
     if (within(base, dir) && !within(resolve(base, '_site'), dir)) throw new Error('Pages build: output inside the repository must be under _site: ' + dir);
   }
   const entries = await readdir(dir).catch(error => { if (error.code === 'ENOENT') return []; throw error; });
-  if (entries.length && !entries.includes('.nojekyll')) throw new Error('Pages build: output directory is not a previous Pages build: ' + dir);
+  if (entries.length && !['.nojekyll', 'meter-sw.js', 'meter.webmanifest'].every(name => entries.includes(name))) throw new Error('Pages build: output directory is not a previous Pages build: ' + dir);
   return dir;
 }
 

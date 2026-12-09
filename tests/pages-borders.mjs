@@ -253,7 +253,11 @@ test('the Pages build refuses an output directory it would wrongly delete (empty
     await writeFile(join(dir, 'notes.txt'), 'keep');
     await assert.rejects(buildPages({out: dir}), /not a previous Pages build/);
     assert.equal(await readFile(join(dir, 'notes.txt'), 'utf8'), 'keep');
+    // .nojekyll だけの別のPagesリポジトリは消さない。このツールの公開物（meter-sw.js・meter.webmanifest もある）だけ作り直す。
     await writeFile(join(dir, '.nojekyll'), '');
+    await assert.rejects(safeOutputDir(dir), /not a previous Pages build/);
+    await writeFile(join(dir, 'meter-sw.js'), '');
+    await writeFile(join(dir, 'meter.webmanifest'), '{}');
     assert.equal(await safeOutputDir(dir), resolve(dir));
   } finally { await rm(dir, {recursive: true, force: true}); }
 });
