@@ -1169,7 +1169,8 @@ header.card>div:first-child h1{min-width:0;overflow-wrap:anywhere}
 #clockBox #headerControls{grid-template-columns:minmax(0,1fr)}
 .save-menu{margin-top:12px;min-width:0}.save-menu>summary{min-height:44px;align-content:center;cursor:pointer;font-size:.875rem;font-weight:700;color:var(--ink)}
 .save-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.save-menu-grid>div{min-width:0}.save-menu-grid label{font-size:.875rem}.save-menu-grid select{font-size:1rem;min-height:44px;max-width:100%}.save-menu .hint{font-size:.8125rem;overflow-wrap:anywhere}
-@media(max-width:360px){.save-menu-grid{grid-template-columns:minmax(0,1fr)}}
+/* 375〜430pxの2列では「JSONバックアップ」が欄に収まらず「JSONバックア…」と切れていた → スマホ幅は1列に */
+@media(max-width:480px){.save-menu-grid{grid-template-columns:minmax(0,1fr)}}
 /* simplified-save:end */
 /* offline-usability:start */
 #offlineTools{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;min-width:0}
@@ -1706,6 +1707,8 @@ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)!important}
 :root body #mini.main-screen .goal-field{display:flex;flex-direction:column;gap:3px;min-width:0}
 :root body #mini.main-screen .goal-field label{font-size:12px!important;line-height:1.4;font-weight:700;color:#445466!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 最小幅（320px前後）では「ボーダー更新 5時・1…」「上乗せ率（…」と省略されていたので、注記は「ボーダー」を省き、見出しは字間を少し詰めて全文を出す */
+/* 横持ち700〜779px・低い画面では目標欄が約130pxで「ボーダー更新 5時・17時頃」が数px切れていた → 「ボーダー」を省く */
+@media (min-width:700px) and (max-width:779px) and (max-height:500px){:root body #mini.main-screen .target-update-note .note-wide{display:none}}
 @media (max-width:340px){:root body #mini.main-screen .target-update-note .note-wide{display:none}:root body #mini.main-screen .goal-field label{letter-spacing:-.05em}}
 :root body #mini.main-screen .mini-goal-menu :is(select,input){width:100%!important;min-width:0!important;min-height:44px!important;height:44px!important;margin:0!important;padding:4px 18px 4px 6px!important;letter-spacing:0;border-radius:8px!important;font-size:16px!important;line-height:1.2!important;text-overflow:ellipsis}
 :root body #mini.main-screen .mini-goal-menu input{padding-right:8px!important}
