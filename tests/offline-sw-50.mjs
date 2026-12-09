@@ -14,10 +14,11 @@ const HOME = `${ORIGIN}/`;
 // Public constants follow the current release; lifecycle assertions below keep
 // checking the shipped worker rather than an obsolete cache namespace.
 const workerConstants = vm.runInNewContext(workerSource.slice(0, workerSource.indexOf('function expectedAssetType'))
-  + '\n({cache:CACHE_NAME,methodPath:METHOD_PATH,methodMarker:METHOD_MARKER})', { self: { location: { origin: ORIGIN } }, URL });
+  + '\n({cache:CACHE_NAME,methodPath:METHOD_PATH,methodMarker:METHOD_MARKER,eBorderPath:EBORDER_PATH,eBorderMarker:EBORDER_MARKER})', { self: { location: { origin: ORIGIN } }, URL });
 const CACHE = workerConstants.cache, METHOD_PATH = workerConstants.methodPath, METHOD_MARKER = workerConstants.methodMarker;
+const EBORDER_PATH = workerConstants.eBorderPath, EBORDER_MARKER = workerConstants.eBorderMarker;
 const MARKER = '<meta name="pococha-app" content="meter-offline-v1">';
-const ASSETS = ['/meter.webmanifest', '/meter-icon-192.png', '/meter-icon-512.png', '/meter-icon-180.png', METHOD_PATH, '/border-history'];
+const ASSETS = ['/meter.webmanifest', '/meter-icon-192.png', '/meter-icon-512.png', '/meter-icon-180.png', METHOD_PATH, '/border-history', EBORDER_PATH];
 
 class FakeResponse {
   constructor(body = '', options = {}) {
@@ -55,9 +56,9 @@ function request(path = '/', options = {}) {
   return { url: new URL(path, HOME).href, method: 'GET', mode: 'navigate', ...options };
 }
 function assetResponse(path) {
-  return new FakeResponse(path === '/border-history' ? '<!doctype html><meta name="pococha-history" content="border-history-v1">' : path === METHOD_PATH ? `<!doctype html>${METHOD_MARKER}<main>${path}</main>` : path,
+  return new FakeResponse(path === '/border-history' ? '<!doctype html><meta name="pococha-history" content="border-history-v1">' : path === METHOD_PATH ? `<!doctype html>${METHOD_MARKER}<main>${path}</main>` : path === EBORDER_PATH ? `<!doctype html>${EBORDER_MARKER}<main>${path}</main>` : path,
     { url: new URL(path, HOME).href, type: 'basic',
-      headers: { 'Content-Type': (path === METHOD_PATH || path === '/border-history') ? 'text/html; charset=utf-8' : path.endsWith('.png') ? 'image/png' : 'application/manifest+json' } });
+      headers: { 'Content-Type': (path === METHOD_PATH || path === '/border-history' || path === EBORDER_PATH) ? 'text/html; charset=utf-8' : path.endsWith('.png') ? 'image/png' : 'application/manifest+json' } });
 }
 function deferred() {
   let resolve, reject;
@@ -607,7 +608,7 @@ test('49 asset requests use network then cached fallback or a network-error resp
 
 test('49b unsaved help/history pages opened offline explain the situation and link back to the meter', async () => {
   const h = harness({ fetch: async () => { throw new Error('offline'); } });
-  for (const path of [METHOD_PATH, '/border-history']) {
+  for (const path of [METHOD_PATH, '/border-history', EBORDER_PATH]) {
     const event = h.dispatch('fetch', { request: request(path) });
     const response = await event.response;
     assert.equal(response.status, 503);
@@ -710,6 +711,51 @@ test('Pages launches bypass the hosting and browser caches, retaining the latest
     const response = await h.dispatch('fetch', { request: request('/poco-meter/') }).response;
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.match(await response.text(), /revision 2/);
+  } finally {
+    await rm(out, {recursive: true, force: true});
+  }
+});
+
+test('r6 the E-band record page is saved while preparing and opens offline; non-pages are refused', async () => {
+  const h = harness(), source = client();
+  await lifetime(h.dispatch('message', { source, data: { type: 'POCOCHA_OFFLINE_PREPARE', id: 61 } }));
+  assert.match(h.cached(new URL(EBORDER_PATH, HOME).href)?.body || '', /E帯のボーダー記録/);
+  h.setFetch(async () => { throw new Error('offline'); });
+  const response = await h.dispatch('fetch', { request: request(EBORDER_PATH) }).response;
+  assert.equal(response.status, 200);
+  assert.ok((await response.text()).includes(EBORDER_MARKER));
+  // A hosting error page (no marker) must not be stored as the E-band page.
+  const broken = harness({ fetch: async input => {
+    const url = typeof input === 'string' ? input : input.url;
+    if (url === HOME) return shell('network');
+    const path = new URL(url, HOME).pathname;
+    return path === EBORDER_PATH ? new FakeResponse('<!doctype html><title>Site not found</title>', { url: new URL(path, HOME).href, type: 'basic', headers: { 'Content-Type': 'text/html' } }) : assetResponse(path);
+  } });
+  await lifetime(broken.dispatch('message', { source: client(), data: { type: 'POCOCHA_OFFLINE_PREPARE', id: 62 } }));
+  assert.equal(broken.cached(new URL(EBORDER_PATH, HOME).href), undefined);
+});
+
+test('r6 the Pages worker saves the built E-band page under the subfolder and serves it offline', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'meter-eborder-'));
+  try {
+    await buildPages({out});
+    const source = await readFile(join(out, 'meter-sw.js'), 'utf8');
+    const page = await readFile(join(out, 'e-border.html'), 'utf8');
+    // The worker recognises the published page by its title; a renamed title would silently stop offline saving.
+    assert.ok(page.includes(EBORDER_MARKER), 'built e-border.html carries the worker marker');
+    const scope = new URL('/poco-meter/', HOME).href, eURL = new URL('e-border.html', scope).href;
+    const h = harness({ source, scope, fetch: async input => {
+      const url = new URL(typeof input === 'string' ? input : input.url, scope);
+      if (url.pathname === '/poco-meter/') return shell('pages', { url: scope });
+      if (url.href === eURL) return new FakeResponse(page, { url: eURL, type: 'basic', headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      return new FakeResponse('', { status: 404, url: url.href });
+    } });
+    await lifetime(h.dispatch('message', { source: client(scope), data: { type: 'POCOCHA_OFFLINE_PREPARE', id: 63 } }));
+    assert.ok(h.calls.some(call => String(call.input) === '/poco-meter/e-border.html'));
+    h.setFetch(async () => { throw new Error('offline'); });
+    const response = await h.dispatch('fetch', { request: request('/poco-meter/e-border.html') }).response;
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), page);
   } finally {
     await rm(out, {recursive: true, force: true});
   }

@@ -17,9 +17,10 @@ export function exportWorker(source) {
   sw = replaceOnce(sw, "const HOME = new URL('/', self.location.origin).href;", 'const HOME = BASE.href;');
   sw = replaceOnce(sw, "const HISTORY_PATH = '/border-history';", "const HISTORY_PATH = new URL('border-history.html', BASE).pathname;");
   sw = replaceOnce(sw, "const METHOD_PATH = '/calculation-methods';", "const METHOD_PATH = new URL('calculation-methods.html', BASE).pathname;");
+  sw = replaceOnce(sw, "const EBORDER_PATH = '/e-border.html';", "const EBORDER_PATH = new URL('e-border.html', BASE).pathname;");
   sw = replaceOnce(sw,
-    "const ASSETS = ['/meter.webmanifest', '/meter-icon-192.png', '/meter-icon-512.png', '/meter-icon-180.png', METHOD_PATH, HISTORY_PATH];",
-    "const ASSETS = ['meter.webmanifest', 'meter-icon-192.png', 'meter-icon-512.png', 'meter-icon-180.png'].map(path => new URL(path, BASE).pathname).concat(METHOD_PATH, HISTORY_PATH);");
+    "const ASSETS = ['/meter.webmanifest', '/meter-icon-192.png', '/meter-icon-512.png', '/meter-icon-180.png', METHOD_PATH, HISTORY_PATH, EBORDER_PATH];",
+    "const ASSETS = ['meter.webmanifest', 'meter-icon-192.png', 'meter-icon-512.png', 'meter-icon-180.png'].map(path => new URL(path, BASE).pathname).concat(METHOD_PATH, HISTORY_PATH, EBORDER_PATH);");
   sw = replaceOnce(sw, "url.pathname === '/' && !url.search && request.mode === 'navigate';",
     "[BASE.pathname, new URL('index.html', BASE).pathname].includes(url.pathname) && !url.search && request.mode === 'navigate';");
   sw = replaceOnce(sw, 'if (canonicalURL && canonicalURL !== HOME) return false;',

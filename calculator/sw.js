@@ -18,17 +18,25 @@ const METHOD_PATH = '/calculation-methods';
 const HISTORY_PATH = '/border-history';
 const HISTORY_MARKER = '<meta name="pococha-history" content="border-history-v1">';
 const METHOD_MARKER = '<meta name="pococha-help" content="calculation-methods-v1">';
-const ASSETS = ['/meter.webmanifest', '/meter-icon-192.png', '/meter-icon-512.png', '/meter-icon-180.png', METHOD_PATH, HISTORY_PATH];
+// The E-band record page keeps its records on the device, so manual entry works
+// offline once the page itself is saved. Its title is the page's stable marker.
+const EBORDER_PATH = '/e-border.html';
+const EBORDER_MARKER = '<title>E帯のボーダー記録｜ポコメーター番長</title>';
+const PAGE_PATHS = [METHOD_PATH, HISTORY_PATH, EBORDER_PATH];
+function pageMarker(path) {
+  return path === METHOD_PATH ? METHOD_MARKER : path === HISTORY_PATH ? HISTORY_MARKER : path === EBORDER_PATH ? EBORDER_MARKER : '';
+}
+const ASSETS = ['/meter.webmanifest', '/meter-icon-192.png', '/meter-icon-512.png', '/meter-icon-180.png', METHOD_PATH, HISTORY_PATH, EBORDER_PATH];
 function expectedAssetType(response, expected) {
   return (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase() === expected;
 }
 async function validAsset(response, path) {
-  const expected = (path === METHOD_PATH || path === HISTORY_PATH) ? 'text/html' : path.endsWith('.png') ? 'image/png' : 'application/manifest+json';
+  const marker = pageMarker(path);
+  const expected = marker ? 'text/html' : path.endsWith('.png') ? 'image/png' : 'application/manifest+json';
   if (!response || response.status !== 200 || response.redirected || !expectedAssetType(response, expected)) return false;
-  if (path === HISTORY_PATH) {if(response.url && response.url !== new URL(HISTORY_PATH, HOME).href)return false;return (await response.clone().text()).includes(HISTORY_MARKER);}
-  if (path !== METHOD_PATH) return true;
-  if (response.url && response.url !== new URL(METHOD_PATH, HOME).href) return false;
-  return (await response.clone().text()).includes(METHOD_MARKER);
+  if (!marker) return true;
+  if (response.url && response.url !== new URL(path, HOME).href) return false;
+  return (await response.clone().text()).includes(marker);
 }
 
 function shellRequest(request) {
@@ -111,7 +119,7 @@ async function performPreparation() {
 // Icons are not carried over, so a release never mixes another release's icons.
 async function carryOverPages(oldKeys) {
   const cache = await caches.open(CACHE_NAME);
-  for (const path of [METHOD_PATH, HISTORY_PATH]) {
+  for (const path of PAGE_PATHS) {
     const url = new URL(path, HOME).href;
     try {
       if (await validAsset(await cache.match(url), path)) continue;
@@ -180,7 +188,7 @@ async function assetRequest(request, url, event) {
   // The history page is large. On a slow line the saved copy is shown after three
   // seconds, but the page still arriving afterwards must refresh that copy;
   // otherwise slow connections keep showing the same old table indefinitely.
-  if (event && (path === METHOD_PATH || path === HISTORY_PATH)) {
+  if (event && PAGE_PATHS.includes(path)) {
     event.waitUntil(network.then(response => response.status === 200
       ? refreshAsset(response.clone(), path, url) : undefined).catch(() => {}));
   }
