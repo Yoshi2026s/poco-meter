@@ -22,3 +22,14 @@ test('Dot-separated dates and a detached pt unit copied from a card still match'
  assert.deepEqual(filterHistory(idx,{query:'2026.1.3'}).rows.map(r=>r.date),['2026-01-03']);assert.deepEqual(filterHistory(idx,{query:'2026.10 S2'}).rows.map(r=>r.date),['2026-10-03']);
  for(const query of ['12,345 pt','12,345 ｐｔ','A1 1,234,567 PT'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-03-03'],query);
  assert.deepEqual(filterHistory(idx,{query:'99,999 pt'}).rows,[]);});
+test('Point values with a pt unit match the whole value, not a part of a larger value',()=>{const idx=createHistoryIndex([{date:'2026-03-03',rank:'A1',close:'13',values:[1234,5000,9000],origin:'manual'},{date:'2026-03-04',rank:'A1',close:'13',values:[12345,23456,51234],origin:'manual'},...rows]);
+ for(const query of ['1234pt','1,234pt','１２３４ｐｔ','1234PT A1'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-03-03'],query);
+ assert.deepEqual(filterHistory(idx,{query:'12,345pt'}).rows.map(r=>r.date),['2026-03-04']);
+ assert.deepEqual(filterHistory(idx,{query:'123pt'}).rows,[]);
+ assert.deepEqual(filterHistory(idx,{query:'1234'}).rows.map(r=>r.date),['2026-03-04','2026-03-03']);});
+test('Year-only and month-only queries with 年/月 select by date',()=>{const idx=createHistoryIndex([{date:'2025-12-03',rank:'S2',close:'22',values:[2026,20,30],origin:'manual'},...rows]);
+ assert.deepEqual(filterHistory(idx,{query:'2025年'}).rows.map(r=>r.date),['2025-12-03']);
+ assert.equal(filterHistory(idx,{query:'2026年'}).rows.length,5);
+ for(const query of ['12月','１２月','12月 S2'])assert.deepEqual(filterHistory(idx,{query}).rows.map(r=>r.date),['2026-12-03','2025-12-03'],query);
+ assert.deepEqual(filterHistory(idx,{query:'1月'}).rows.map(r=>r.date),['2026-01-03']);
+ for(const query of ['13月','0月'])assert.deepEqual(filterHistory(idx,{query}).rows,[],query);});
