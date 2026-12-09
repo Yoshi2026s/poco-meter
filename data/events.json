@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-08T20:04:48.288Z",
+ "updatedAt": "2026-12-09T23:09:23.194Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -468,6 +468,61 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-11-18"
+  },
+  {
+   "id": "4l_mrdauy-o",
+   "title": "WHITE SCORPION 香港公演 特別企画がいよいよ最終章へ。12月9日（水）から香港公演の映像を見返す「ウォッチパーティー」を開催",
+   "url": "https://www.pococha.com/ja/news/4l_mrdauy-o",
+   "sourceId": "pococha-official-site",
+   "sourceKind": "official",
+   "published": "2026-12-09T09:00:06.157Z",
+   "modified": "2026-12-09T09:00:06.157Z",
+   "type": "event",
+   "start": null,
+   "end": null,
+   "periods": [
+    {
+     "start": "2026-11-20",
+     "end": "2026-11-22",
+     "startTime": null,
+     "endTime": null,
+     "label": "WHITE SCORPION 香港公演 特別企画がいよいよ最終章へ。12月9日（水）から香港公演",
+     "labeled": false,
+     "ranks": []
+    },
+    {
+     "start": "2026-11-10",
+     "end": "2026-11-18",
+     "startTime": null,
+     "endTime": null,
+     "label": "出発前の",
+     "labeled": false,
+     "ranks": []
+    },
+    {
+     "start": "2026-12-09",
+     "end": "2026-12-15",
+     "startTime": null,
+     "endTime": null,
+     "label": "そして",
+     "labeled": false,
+     "ranks": []
+    },
+    {
+     "start": "2026-11-10",
+     "end": "2026-12-15",
+     "startTime": null,
+     "endTime": null,
+     "label": "WHITE SCORPION 香港公演 特別企画がいよいよ最終章へ。12月9日（水）から香港公演",
+     "labeled": false,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "low",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": "2026-12-09T23:09:20.459Z"
   },
   {
    "id": "nf666331d45a4",
@@ -2298,7 +2353,7 @@
    "sourceId": "pococha-official-note",
    "sourceKind": "official",
    "published": "2026-10-01T18:00:00.000+09:00",
-   "modified": "2026-12-08T14:05:51.000+09:00",
+   "modified": "2026-12-09T14:23:57.000+09:00",
    "type": "collab",
    "start": null,
    "end": null,
@@ -2307,7 +2362,7 @@
    "confidence": "none",
    "audience": [],
    "excluded": 0,
-   "fetchedAt": "2026-12-08T06:40:16.494Z"
+   "fetchedAt": "2026-12-09T23:09:18.454Z"
   },
   {
    "id": "4d2ihhx90bj",
