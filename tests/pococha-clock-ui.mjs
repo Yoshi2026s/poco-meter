@@ -254,6 +254,31 @@ test('The minute refresh pauses while hidden and resynchronizes when visible or 
   assertTimes(c.page, '22:02:58', '23:57:02');
 });
 
+test('Returning after device sleep drops a sample whose monotonic clock paused and resynchronizes at once', async () => {
+  const c = await clockPage(); await c.reply(sample('2026-10-12T21:00:00+09:00'));
+  assertTimes(c.page, '21:00:00', '01:00:00');
+  // スリープ中は performance.now() が進まず、端末時計だけが1時間進む。
+  c.page.document.hidden = true; c.page.dispatchDocument('visibilitychange');
+  c.advance(5000); c.page.setNow('2026-10-03T22:00:00+09:00');
+  c.page.document.hidden = false; c.page.dispatchDocument('visibilitychange'); await settle();
+  assert.match(sourceLabel(c.page), /端末時計/);
+  assert.match(syncLabel(c.page), /取得中|同期切れ/);
+  assertTimes(c.page, '22:00:00', '24:00:00');
+  assert.equal(c.calls.length, 2, 'The paused sample must not hold the ten-second request throttle');
+  await c.reply(sample('2026-10-12T22:00:05+09:00'));
+  assert.equal(sourceLabel(c.page), 'Pocochaサーバー時刻');
+  assertTimes(c.page, '22:00:05', '23:59:55');
+});
+
+test('A short hide without device sleep keeps the synchronized sample', async () => {
+  const c = await clockPage(); await c.reply(sample('2026-10-12T21:00:00+09:00'));
+  c.page.document.hidden = true; c.page.dispatchDocument('visibilitychange');
+  c.advance(3000); c.page.setNow('2026-10-03T21:00:04+09:00');
+  c.page.document.hidden = false; c.page.dispatchDocument('visibilitychange'); await settle();
+  assert.equal(sourceLabel(c.page), 'Pocochaサーバー時刻');
+  assertTimes(c.page, '21:00:03', '00:59:57');
+});
+
 test('Online and focus events refresh an old sample without bypassing the request throttle', async () => {
   const c = await clockPage(); await c.reply();
   c.advance(60000); c.page.dispatchWindow('online', {}); await settle();
