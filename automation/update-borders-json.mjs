@@ -144,17 +144,26 @@ export async function collectFromTables({fetch, now = new Date(), data, indexHTM
   const articleFor = new Map(tables.map(t => [t.month + '|' + t.close, t.article]));
   const {rows, rejected} = rowsFromResults(results, (date, close) => articleFor.get(date.slice(0, 7) + '|' + close));
   const shaFor = new Map(tables.map(t => [t.url, t.sha256]));
-  // A missing day of a finished month whose three trusted table images have no values for it is
-  // recorded as blank in the source, so later runs do not download the images again for it.
+  const blanks = blankDays({missing, tables, images, results, today});
+  return {status: 'checked', rows: rows.map(r => ({...r, images: r.images.map(u => ({url: u, sha256: shaFor.get(u)}))})), images, rejected, skipped, log, missing: missing.size, blanks};
+}
+
+// A missing day of a finished month whose three trusted table images have no values for it is
+// recorded as blank in the source, so later runs do not download the images again for it.
+// A drawn but still empty row is not enough: the last days of the previous month are published
+// late (13時締め about two days), so an image may have empty rows for days not filled in yet.
+// Only a day with values on a later day's row in every image counts as blank (a gap, not "not yet").
+export function blankDays({missing, tables, images, results, today}) {
   const trusted = new Set(images.filter(i => i.trusted).map(i => i.key)), blanks = [];
   for (const k of missing) {
     const [date, close] = k.split('|');
     if (date.slice(0, 7) >= today.slice(0, 7)) continue;
     const own = tables.filter(t => t.month === date.slice(0, 7) && t.close === close);
     const lastRow = (Number(date.slice(8)) - 1) * 3 + 2; // the day's "+2" row must exist in every image
-    if (own.length === 3 && own.every(t => trusted.has(t.key) && t.parsed.slots > lastRow) && !results.some(r => r.date === date && r.close === close)) blanks.push({date, close});
+    const laterInk = t => [...t.parsed.cells.keys()].some(index => index > lastRow);
+    if (own.length === 3 && own.every(t => trusted.has(t.key) && t.parsed.slots > lastRow && laterInk(t)) && !results.some(r => r.date === date && r.close === close)) blanks.push({date, close});
   }
-  return {status: 'checked', rows: rows.map(r => ({...r, images: r.images.map(u => ({url: u, sha256: shaFor.get(u)}))})), images, rejected, skipped, log, missing: missing.size, blanks};
+  return blanks;
 }
 
 // Adds table rows only for days that are still absent; never replaces a saved day.
