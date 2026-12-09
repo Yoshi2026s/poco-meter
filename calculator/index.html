@@ -3848,10 +3848,14 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   }
   (function(){var n=new Date(Date.now()+9*3600e3-864e5);$('logDate').value=n.toISOString().slice(0,10);})();
   function splitByDate(text,defDate){
-    var n=jstNow(),base=validDate(defDate)?defDate.split('-').map(Number):[n.y,n.m,n.d],re=/(?:(\d{4})\s*[\/年\-]\s*)?(\d{1,2})\s*[\/月\-]\s*(\d{1,2})\s*日?/g,marks=[],m;
-    while((m=re.exec(text))){if(/[\d]/.test(text.charAt(m.index-1))||/[\d]/.test(text.charAt(m.index+m[0].length)))continue;
-      var y=m[1]?+m[1]:base[0],mo=+m[2],da=+m[3];if(!m[1]&&mo>base[1])y--;
-      var d=y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');if(!validDate(d))throw new Error('日付が正しくありません：'+m[0].trim());marks.push({i:m.index,d:d});}
+    var n=jstNow(),pad=function(v){return String(v).padStart(2,'0');},today=n.y+'-'+pad(n.m)+'-'+pad(n.d),anchor=validDate(defDate)?defDate:today,latest=anchor>today?anchor:today,baseY=+anchor.slice(0,4),re=/(?:(\d{4})\s*[\/年\-]\s*)?(\d{1,2})\s*[\/月\-]\s*(\d{1,2})\s*日?/g,marks=[],m;
+    while((m=re.exec(text))){var after=text.slice(m.index+m[0].length);if(/[\d]/.test(text.charAt(m.index-1)))continue;
+      // "12/1 22時締め" names that cutoff's day; other trailing numbers ("12/9 05:00") stay unmarked as before.
+      if(/^\d/.test(after)&&!(/[\s日]$/.test(m[0])&&/^\d{1,2}(?:\s*:\s*00)?\s*時?\s*締/.test(after)))continue;
+      var mo=+m[2],da=+m[3],d=m[1]?m[1]+'-'+pad(mo)+'-'+pad(da):'';
+      // Without a year, use the date nearest the selected day that is not after today (or the selected day).
+      if(!m[1]){var gap=Infinity;[baseY-1,baseY,baseY+1].forEach(function(y){var c=y+'-'+pad(mo)+'-'+pad(da),g;if(!validDate(c)||c>latest)return;g=Math.abs(Date.parse(c)-Date.parse(anchor));if(g<gap){gap=g;d=c;}});if(!d)d=baseY+'-'+pad(mo)+'-'+pad(da);}
+      if(!validDate(d))throw new Error('日付が正しくありません：'+m[0].trim());marks.push({i:m.index,d:d});}
     var parts=[];
     if(!marks.length){if(!validDate(defDate))throw new Error('対象日を選んでください');parts.push({d:defDate,t:text});return parts;}
     if(marks[0].i>0)parts.push({d:defDate,t:text.slice(0,marks[0].i)});
@@ -3871,7 +3875,10 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     if(csv){var rows=parseCSV(raw,first.indexOf('\t')>=0?'\t':','),header=rows[0].some(isDateHeader),indices=[0,1,2,3,4,5];
       if(header){var aliases=[['date','日付','記録日'],['rank','ランク'],['zero','±0','+0','0'],['plus1','+1'],['plus2','+2'],['close','締め時間','締め']];var h=rows.shift().map(function(x){return x.toLowerCase().replace(/\s+/g,'').replace(/[(\[](?:pt|ポイント)[)\]]$/,'');});indices=aliases.map(function(a){return h.findIndex(function(x){return a.indexOf(x)>=0;});});if(indices.slice(0,5).some(function(x){return x<0;}))throw new Error('CSVの見出しは日付・ランク・±0・+1・+2が必要です');}
       rows.forEach(function(row,i){var d=normalizeCSVDate(row[indices[0]]),r=row[indices[1]]&&row[indices[1]].replace(/\s+/g,'').toUpperCase(),v=[2,3,4].map(function(j){var cell=row[indices[j]];return readNumber(typeof cell==='string'?cell.replace(/\s*pt$/i,''):cell);}),c=indices[5]>=0?(row[indices[5]]||''):'';c=c.trim().replace(/\s*締め?$/,'').replace(/\s*時$/,'');var ch=c.match(/^(\d{1,2})(?::00)?$/);c=ch?String(+ch[1]===0?24:+ch[1]):c||closeKey();var badCols=[];if(!validDate(d))badCols.push('日付');if(RANKS.indexOf(r)<0)badCols.push('ランク');if(!validTriple(v))badCols.push('数値（±0・+1・+2は1以上で小さい順）');if(['13','22','24'].indexOf(c)<0)badCols.push('締め時間（13・22・24）');if(badCols.length)throw new Error('CSV '+(row.line+leadLines)+'行目の'+badCols.join('・')+'を確認してください');out.push({date:d,rank:r,vals:v,close:c});});
-    }else{splitByDate(raw,defDate).forEach(function(part){var got=parseBorders(part.t),expected=[],m,re=/([SABCDsabcd])\s*([1-6])/g;while((m=re.exec(part.t))){var r=m[1].toUpperCase()+m[2];if(RANKS.indexOf(r)>=0&&expected.indexOf(r)<0)expected.push(r);}if(expected.some(function(r){return !got[r];}))throw new Error('±0・+1・+2をそろえ、1以上かつ小さい順で入力してください');Object.keys(got).forEach(function(r){if(!validDate(part.d))throw new Error('対象日を選んでください');out.push({date:part.d,rank:r,vals:got[r],close:closeKey()});});});}
+    }else{
+      // Pasted text has no close column: refuse text naming another cutoff instead of saving it under the current one.
+      var cm,cr=/(\d{1,2})\s*(?::\s*00\s*)?時?\s*締/g;while((cm=cr.exec(raw))){if(/[A-Za-z\d]/.test(raw.charAt(cm.index-1)))continue;var named=+cm[1]===0?'24':String(+cm[1]);if(named!==closeKey())throw new Error('貼り付けに'+named+'時締めとありますが、今の締め時間は'+closeKey()+'時です。締め時間を合わせるか、締め時間の列があるCSVで取り込んでください。');}
+      splitByDate(raw,defDate).forEach(function(part){var got=parseBorders(part.t),expected=[],m,re=/([SABCDsabcd])\s*([1-6])/g;while((m=re.exec(part.t))){var r=m[1].toUpperCase()+m[2];if(RANKS.indexOf(r)>=0&&expected.indexOf(r)<0)expected.push(r);}if(expected.some(function(r){return !got[r];}))throw new Error('±0・+1・+2をそろえ、1以上かつ小さい順で入力してください');Object.keys(got).forEach(function(r){if(!validDate(part.d))throw new Error('対象日を選んでください');out.push({date:part.d,rank:r,vals:got[r],close:closeKey()});});});}
     if(!out.length)throw new Error('日付・ランクと3つのボーダー値が見つかりません');
     var seen=Object.create(null),unique=[];out.forEach(function(x){var key=x.close+'|'+x.date+'|'+x.rank,values=JSON.stringify(x.vals);if(seen[key]!==undefined){if(seen[key]!==values)throw new Error(x.date+' '+x.rank+' '+x.close+'時締めに異なる値が重複しています。同じ日の記録を1行にしてください。');return;}seen[key]=values;unique.push(x);});if(unique.length>90000)throw new Error('一度の取込は90000件までです');return unique;
   }
