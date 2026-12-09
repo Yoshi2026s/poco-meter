@@ -70,7 +70,8 @@ export function eParseOCR(header,rankText,borderText){
  if(marked.length>1||ended.length>1||marked.length===1&&ended.length===1&&marked[0]!==ended[0])issues.push('締め表示と期間終了時刻が矛盾しています');
  if(!date)issues.push('対象日を画像で確認してください');if(!close)issues.push('締め時間を画像で確認してください');
  const rank=eOCRRank(rankText),basis=close?(marked.length?'締め表示':'期間終了時刻'):'';
- const labels=[/(?:±\s*0|\+\s*0)\s*([\d,]+(?:\.\d+)?\s*[KM]?)/i,/\+\s*1\s*([\d,]+(?:\.\d+)?\s*[KM]?)/i,/\+\s*2\s*([\d,]+(?:\.\d+)?\s*[KM]?)/i];
+ // 単位K/Mは数値と同じ行で、英字が続かないときだけ読む（次の行や「more」のmを単位にして480→480Mと読まない）。
+ const labels=[/(?:±\s*0|\+\s*0)\s*([\d,]+(?:\.\d+)?(?:[ \t]*[KM](?![A-Z]))?)/i,/\+\s*1\s*([\d,]+(?:\.\d+)?(?:[ \t]*[KM](?![A-Z]))?)/i,/\+\s*2\s*([\d,]+(?:\.\d+)?(?:[ \t]*[KM](?![A-Z]))?)/i];
  return {date:eDate(date)?date:'',rank,close,ocr:{basis,issues,period:period.map(t=>[t[1],t[2].padStart(2,'0'),t[3].padStart(2,'0')].join('/')+' '+t[4].padStart(2,'0')+':'+t[5]+':'+(t[6]||'00'))},values:labels.map(re=>bt.match(re)?.[1]?.replace(/\s/g,'')||''),source:'端末で確認した画面表示値',precision:'display',...(/集計中/.test(h+rankText+bt)?{pending:true}:{})};
 }
 export function eCombineOCR(first,next){
@@ -105,7 +106,8 @@ export function eReadCSV(text){
  // 表計算ソフトで開いて保存し直したCSV（日付が2026/9/4、値が"1,234"のように引用符付き）も同じ行として読む。
  const cells=line=>{const a=[];let rest=line;for(;;){const m=rest.match(/^\s*"((?:[^"]|"")*)"\s*(?:,|$)|^([^,"]*)(?:,|$)/);if(!m)return null;a.push((m[1]!==undefined?m[1].replace(/""/g,'"'):m[2]).trim());rest=rest.slice(m[0].length);if(!m[0].endsWith(','))return rest.trim()?null:a;}};
  const isoDate=d=>{const m=d.match(/^(20\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})$/);return m?[m[1],m[2].padStart(2,'0'),m[3].padStart(2,'0')].join('-'):d;};
- const rows=lines.map((line,i)=>[line,i+2]).filter(([s])=>s.trim()).map(([line,no])=>{const a=cells(line);if(!a)throw Error('CSV '+no+'行目の列・精度を確認してください。');a[0]=isoDate(a[0]);if(a.length!==7||a[6]!=='display')throw Error('CSV '+no+'行目の列・精度を確認してください。');try{return eRow({date:a[0],rank:a[1],close:a[2],values:a.slice(3,6),precision:a[6],source:'CSV取込（未再照合）'});}catch(e){throw Error('CSV '+no+'行目：'+e.message);}});return eMerge([],rows).rows;
+ // 表計算ソフトが空行を「,,,,,,」として書き出しても空行として飛ばす。ランクは e1・Ｅ のような表記揺れを E1・E にそろえる。
+ const rows=lines.map((line,i)=>[line,i+2]).filter(([s])=>/[^,\s"]/.test(s)).map(([line,no])=>{const a=cells(line);if(!a)throw Error('CSV '+no+'行目の列・精度を確認してください。');a[0]=isoDate(a[0]);if(a[1]!==undefined)a[1]=a[1].normalize('NFKC').replace(/\s/g,'').toUpperCase();if(a.length!==7||a[6]!=='display')throw Error('CSV '+no+'行目の列・精度を確認してください。');try{return eRow({date:a[0],rank:a[1],close:a[2],values:a.slice(3,6),precision:a[6],source:'CSV取込（未再照合）'});}catch(e){throw Error('CSV '+no+'行目：'+e.message);}});return eMerge([],rows).rows;
 }
 
 // Compare valid numeric reads; a disagreement must be reviewed, not guessed.
