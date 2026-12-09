@@ -3160,7 +3160,9 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
 
   // Official website HTTP time, with an in-page monotonic clock between samples.
   function clockMonotonic(){try{var n=typeof performance!=='undefined'&&typeof performance.now==='function'?performance.now():null;return Number.isFinite(n)&&n>=0?n:null;}catch(e){return null;}}
-  function clockElapsed(){var n=clockMonotonic();return clockSample&&n!==null?n-clockSample.monoMs:null;}
+  function clockElapsed(){var n=clockMonotonic();return clockSample&&!clockSample.suspended&&n!==null?n-clockSample.monoMs:null;}
+  // 端末のスリープ中は performance.now() が進まない端末がある。復帰時に端末時計の経過が単調時計より2秒以上多ければ、その標本は使わず再同期を待つ。
+  function dropSuspendedClockSample(){var elapsed=clockElapsed();if(elapsed===null||!Number.isFinite(clockSample.wallMs))return false;if(Date.now()-clockSample.wallMs-elapsed<=2000)return false;clockSample.suspended=true;clockAttemptMono=null;return true;}
   function currentTimeMs(){var elapsed=clockElapsed();return elapsed!==null&&elapsed>=0&&elapsed<=300000?clockSample.timeMs+elapsed:Date.now();}
   function clockBasis(){
     var elapsed=clockElapsed(),valid=elapsed!==null&&elapsed>=0&&elapsed<=300000;
@@ -3211,7 +3213,7 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
       var received=clockMonotonic(),rtt=received===null?NaN:received-started;
       if(!isRecord(data)||data.schema!=='pococha-site-time-v1'||data.source!=='pococha-official-website-http-date'||data.sourceURL!=='https://www.pococha.com/'||!Number.isFinite(data.serverTimeMs)||data.serverTimeMs<Date.UTC(2000,0,1)||data.serverTimeMs>=Date.UTC(2100,0,1)||!Number.isFinite(data.sampleAgeMs)||data.sampleAgeMs<0||data.sampleAgeMs>60000||!Number.isFinite(data.uncertaintyMs)||data.uncertaintyMs<500||data.uncertaintyMs>3500||!Number.isFinite(data.upstreamRoundTripMs)||data.upstreamRoundTripMs<0||data.upstreamRoundTripMs>5000||!Number.isFinite(data.processingMs)||data.processingMs<0||data.processingMs>6000||!Number.isFinite(rtt)||rtt<0||rtt>10000||data.processingMs>rtt+100)throw new Error('unverified clock sample');
       var networkRTT=Math.max(0,rtt-data.processingMs);if(data.uncertaintyMs+networkRTT/2>5500)throw new Error('clock uncertainty');
-      clockSample={timeMs:data.serverTimeMs+networkRTT/2,monoMs:received,uncertaintyMs:data.uncertaintyMs+networkRTT/2};clockState='synced';return true;
+      clockSample={timeMs:data.serverTimeMs+networkRTT/2,monoMs:received,wallMs:Date.now(),uncertaintyMs:data.uncertaintyMs+networkRTT/2};clockState='synced';return true;
     }).catch(function(){clockState='failed';return false;}).finally(function(){clearTimeout(timer);clockBusy=false;update(true);});
   }
   // JST helpers
@@ -4652,9 +4654,9 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if(loadWarning&&!storageFailed){$('storageStatus').hidden=false;$('storageStatus').textContent=LOAD_WARNING_TEXT;}
   setInterval(function(){if(!document.hidden)update(true);},1000);
   setInterval(function(){if(!document.hidden)renderDeadlineCountdown();},100);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden){update(true);syncLiveBorders();}});
-  window.addEventListener('pageshow',function(){update(true);syncLiveBorders();});
-  window.addEventListener('focus',function(){update(true);syncLiveBorders();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){dropSuspendedClockSample();update(true);syncLiveBorders();}});
+  window.addEventListener('pageshow',function(){dropSuspendedClockSample();update(true);syncLiveBorders();});
+  window.addEventListener('focus',function(){dropSuspendedClockSample();update(true);syncLiveBorders();});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)syncPocochaClock(true);});
   window.addEventListener('pageshow',function(){syncPocochaClock(true);});
   window.addEventListener('focus',function(){syncPocochaClock(true);});
