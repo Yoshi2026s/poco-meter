@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdtemp, rm} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {tmpdir, homedir} from 'node:os';
+import {join, dirname, parse, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {SOURCE_INDEX} from '../lib/border-source.mjs';
 import {scriptSources} from '../lib/browser-security.mjs';
 import {collectFromSource, mergeBorders, validateData, updateBordersFile, MESSAGES, detectSuddenChanges} from '../automation/update-borders-json.mjs';
-import {buildPages, notFoundPage, PAGES_VERSION, PUBLIC_URL} from '../scripts/build-pages.mjs';
+import {buildPages, notFoundPage, PAGES_VERSION, PUBLIC_URL, safeOutputDir} from '../scripts/build-pages.mjs';
 
 const fixture = Object.fromEntries(await Promise.all(['13', '22', '24', 'category'].map(async n => [n, await readFile(new URL('./fixtures/' + n + '.html', import.meta.url), 'utf8')])));
 const ARTICLES = {
@@ -226,4 +227,23 @@ test('sudden changes against the recent median are reported, not blocked', () =>
   assert.equal(merged.data.records.length, 12);
   // 再確認で同じ値なら touched に入らない
   assert.deepEqual(mergeBorders(merged.data, {rows, partial: false}, LATER).touched, []);
+});
+
+test('the Pages build refuses an output directory it would wrongly delete (empty --out=, repository, parents, home, source folders)', async () => {
+  const repo = fileURLToPath(new URL('../', import.meta.url));
+  for (const out of ['', '   ', '.', '..', repo, dirname(repo.replace(/[\/]$/, '')), homedir(), parse(repo).root, join(repo, 'calculator'), join(repo, 'data'), join(repo, '_site', '..')]) {
+    await assert.rejects(safeOutputDir(out), /Pages build:/, JSON.stringify(out));
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'pages-out-'));
+  try {
+    // 空・存在しない・前回の公開物（.nojekyll あり）は使える。関係ないファイルがある場所は消さない。
+    assert.equal(await safeOutputDir(dir), resolve(dir));
+    assert.equal(await safeOutputDir(join(dir, 'new')), resolve(dir, 'new'));
+    assert.equal(await safeOutputDir(join(repo, '_site')), resolve(repo, '_site'));
+    await writeFile(join(dir, 'notes.txt'), 'keep');
+    await assert.rejects(buildPages({out: dir}), /not a previous Pages build/);
+    assert.equal(await readFile(join(dir, 'notes.txt'), 'utf8'), 'keep');
+    await writeFile(join(dir, '.nojekyll'), '');
+    assert.equal(await safeOutputDir(dir), resolve(dir));
+  } finally { await rm(dir, {recursive: true, force: true}); }
 });

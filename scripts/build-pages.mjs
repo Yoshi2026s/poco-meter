@@ -2,8 +2,9 @@
 // Usage: node scripts/build-pages.mjs [--out=_site]
 // Sources are the committed pages in calculator/. Border data is data/borders.json,
 // updated by .github/workflows/border-update.yml. No server API is used.
-import {readFile, writeFile, mkdir, rm} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {readFile, writeFile, mkdir, rm, readdir} from 'node:fs/promises';
+import {resolve, relative, isAbsolute, parse} from 'node:path';
+import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {manifest, iconData} from '../calculator/offline-assets.mjs';
@@ -233,8 +234,25 @@ export function exportMethods(source, {goatcounter = GOATCOUNTER_CODE} = {}) {
   return assertClean(withVisitorStats(withPageHead(source.replaceAll('href="/"', 'href="./"'), 'calculation-methods.html'), 'calculation-methods.html', goatcounter), 'calculation-methods.html');
 }
 
+// 出力先は作り直すため丸ごと削除する。空指定（作業ディレクトリ）・リポジトリ直下やその親・ホーム・作業ディレクトリ・
+// ドライブ直下・リポジトリ内の _site 以外（ソースの削除）を拒み、既に中身があるなら前回の公開物（.nojekyll あり）だけを消す。
+const within = (parent, child) => { const rel = relative(parent, child); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
+export async function safeOutputDir(out, root = ROOT) {
+  if (typeof out !== 'string' || !out.trim()) throw new Error('Pages build: output directory is empty');
+  const dir = resolve(out);
+  const guarded = [root, ROOT, homedir(), process.cwd()].map(p => resolve(p));
+  if (dir === parse(dir).root || guarded.some(p => within(dir, p))) throw new Error('Pages build: refusing to replace ' + dir);
+  for (const base of new Set([resolve(root), resolve(ROOT)])) {
+    if (within(base, dir) && !within(resolve(base, '_site'), dir)) throw new Error('Pages build: output inside the repository must be under _site: ' + dir);
+  }
+  const entries = await readdir(dir).catch(error => { if (error.code === 'ENOENT') return []; throw error; });
+  if (entries.length && !entries.includes('.nojekyll')) throw new Error('Pages build: output directory is not a previous Pages build: ' + dir);
+  return dir;
+}
+
 export async function buildPages({root = ROOT, out = resolve(ROOT, '_site'), goatcounter = GOATCOUNTER_CODE} = {}) {
   validateGoatcounter(goatcounter);
+  out = await safeOutputDir(out, root);
   const read = path => readFile(resolve(root, path), 'utf8');
   const [calculator, methods, worker, history, eBorder, borders] = await Promise.all([
     read('calculator/index.html'), read('calculator/calculation-methods.html'), read('calculator/sw.js'),
@@ -292,5 +310,6 @@ export async function buildPages({root = ROOT, out = resolve(ROOT, '_site'), goa
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = process.argv.slice(2).find(a => a.startsWith('--out='));
-  console.log(JSON.stringify(await buildPages(arg ? {out: resolve(arg.slice(6))} : {}), null, 2));
+  // --out= の空指定は resolve('') で作業ディレクトリになるため、解決前の文字列のまま渡して止める。
+  console.log(JSON.stringify(await buildPages(arg ? {out: arg.slice(6)} : {}), null, 2));
 }
