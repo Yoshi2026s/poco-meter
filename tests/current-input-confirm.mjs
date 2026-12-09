@@ -91,3 +91,25 @@ test('C11 単位付き・「1万2000」・長音記号のマイナスは理由�
   assert.match(target.validationMessage, /「12500」「12\.5K」「1\.2万」の形式/);
   assert.equal(saved(p).target, '5000000'); assert.equal(saved(p).current, '1000');
 });
+test('C12 メイン画面の＋ボタン・クリア・戻すの結果は入力欄の下に出し、下の欄には残さない', () => {
+  const p = page({ current: '100000' });
+  p.element('miniAdd10k').click();
+  assert.match(p.element('miniActionMsg').textContent, /^＋10,000 ptを反映しました。/); assert.equal(p.element('currentActionMsg').textContent, '');
+  p.element('resetCurrentMini').click();
+  const msg = p.element('miniActionMsg');
+  assert.equal(saved(p).current, '0'); assert.match(msg.textContent, /^現在値を0にリセットしました。/); assert.equal(p.element('currentActionMsg').textContent, '');
+  undoButton(msg).onclick(); assert.equal(saved(p).current, '110000'); assert.match(msg.textContent, /直前の値に戻しました/); assert.equal(p.element('currentActionMsg').textContent, '');
+  p.element('resetCurrentMini').click(); p.element('miniUndoCurrent').onclick();
+  assert.equal(saved(p).current, '110000'); assert.equal(p.element('currentActionMsg').textContent, '');
+  // DOMの代用品は textContent の代入で子要素を消さないため、0からのクリアは新しい画面で確かめる。
+  const zero = page({ current: '0' }); zero.element('resetCurrentMini').click();
+  assert.match(zero.element('miniActionMsg').textContent, /^現在値はすでに0です。/); assert.equal(undoButton(zero.element('miniActionMsg')) === undefined, true); assert.equal(zero.element('currentActionMsg').textContent, '');
+});
+test('C13 メイン画面の操作で保存に失敗したら入力欄の下に警告として出す', () => {
+  const m = new Map([[key, JSON.stringify({ ...plain(engine().state), seedVer: 3, seedVer13: 1, snapshotVersion: '2026-10-02-v3', goalDefaultsVersion: 1, target: '5000000', current: '1000', coreCount: '40' })]]);
+  let fail = false;
+  const p = pageEngine(undefined, { localStorage: { getItem: k => m.get(k) ?? null, setItem: (k, v) => { if (fail && k === key) throw new Error('quota'); m.set(k, v); } } });
+  fail = true; p.element('miniAdd1k').click();
+  const msg = p.element('miniActionMsg');
+  assert.match(msg.textContent, /端末へ保存できていません/); assert.match(msg.className, /warn/); assert.equal(p.element('currentActionMsg').textContent, '');
+});

@@ -4207,7 +4207,8 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
     b.onclick=function(){var k=b.dataset.reset;delete numericComposing[k];if(k==='current'){resetCurrentValue();return;}if(state.target!==''){targetResetUndo={value:state.target,pick:state.pick,origin:state.targetOrigin?JSON.parse(JSON.stringify(state.targetOrigin)):null,analysisBorder:state.analysisBorder,note:$('pickNote').textContent};}renderTargetUndo();state.target='';syncTargetInputs(true);clearPick();$('manualTargetMsg').dataset.target='';$('pickNote').textContent='手入力、または集計した候補から目標を設定してください。';var persisted=save();update();numericActionMessage('manualTargetMsg','目標値をリセットしました。',persisted);};
   });
   $('restoreTargetMini').onclick=function(){$('restoreGoalDefaults').click();};
-  $('resetCurrentMini').onclick=resetCurrentValue;
+  // メイン画面の「クリア」は結果を入力欄のすぐ下（miniActionMsg）に出し、下の欄（currentActionMsg）には残さない。
+  $('resetCurrentMini').onclick=function(){var before=parseNum(state.current);resetCurrentValue();var m=takeCurrentActionMsg();showMiniAction(m.text,{undo:before>0&&!!currentUndo,warn:m.failed});};
   document.querySelectorAll('[data-add]').forEach(function(b){
     b.onclick=function(){adjustCurrentBy(+b.dataset.add);};
   });
@@ -4445,19 +4446,22 @@ html.always-on-mode body #eventCalendarPanel{display:none!important}
   if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){miniOutsideView=!e.isIntersecting&&e.boundingClientRect.top<0;});syncMiniVisibility();}).observe($('remain'));}
   window.addEventListener('resize',syncMiniVisibility);
   if('ResizeObserver' in window)new ResizeObserver(syncMiniVisibility).observe($('mini'));
-  [['miniSub1k',-1000],['miniAdd1k',1000],['miniAdd10k',10000],['miniAdd100k',100000]].forEach(function(pair){$(pair[0]).onclick=function(){var actual=adjustCurrentBy(pair[1]);showMiniAction($('currentActionMsg').textContent,{undo:!!actual});};});
-  $('miniUndoCurrent').onclick=function(){var undone=undoCurrent();showMiniAction(undone===false?'戻す操作はありません。':'現在値を直前の値に戻しました。');};
+  [['miniSub1k',-1000],['miniAdd1k',1000],['miniAdd10k',10000],['miniAdd100k',100000]].forEach(function(pair){$(pair[0]).onclick=function(){var actual=adjustCurrentBy(pair[1]),m=takeCurrentActionMsg();showMiniAction(m.text,{undo:!!actual,warn:m.failed});};});
+  $('miniUndoCurrent').onclick=function(){undoCurrentFromMini('現在値を直前の値に戻しました。');};
   // Tapping a main-screen number selects it, so a new value replaces the old one without deleting digits by hand.
   ['targetMini','currentMini','coreCountItems'].forEach(function(id){$(id).addEventListener('focus',function(){var el=this;setTimeout(function(){if(document.activeElement===el&&el.value&&typeof el.select==='function')el.select();},0);});});
   $('resetTargetMini').onclick=function(){if(typeof window.confirm==='function'&&!window.confirm('目標値をリセットしますか？'))return;var reset=document.querySelector('[data-reset="target"]');if(reset)reset.click();showMiniAction($('manualTargetMsg').textContent||'目標値をリセットしました。');};
-  var miniActionTimer=0;function showMiniAction(text,options){options=options||{};var msg=$('miniActionMsg');msg.className='mini-action-msg'+(options.warn&&text?' warn':'');msg.textContent=text||'';clearTimeout(miniActionTimer);if(text&&options.undo)appendCurrentUndoButton(msg,function(){var undone=undoCurrent();showMiniAction(undone===false?'戻す操作はありません。':'現在値を直前の値に戻しました。');});if(text)miniActionTimer=setTimeout(function(){msg.textContent='';msg.className='mini-action-msg';},options.undo?10000:5000);}
+  // メイン画面の操作で currentActionMsg に書かれた結果を取り出して消す（保存失敗は warn で入力欄の下に出す）。
+  function takeCurrentActionMsg(){var cm=$('currentActionMsg'),r={text:cm.textContent||'',failed:String(cm.className||'').split(' ').indexOf('err')>=0};cm.className='toast';cm.textContent='';return r;}
+  function undoCurrentFromMini(okText){var undone=undoCurrent();if(undone===false){showMiniAction('戻す操作はありません。');return false;}var m=takeCurrentActionMsg();showMiniAction(m.failed?m.text:okText,{warn:m.failed});return true;}
+  var miniActionTimer=0;function showMiniAction(text,options){options=options||{};var msg=$('miniActionMsg');msg.className='mini-action-msg'+(options.warn&&text?' warn':'');msg.textContent=text||'';clearTimeout(miniActionTimer);if(text&&options.undo)appendCurrentUndoButton(msg,function(){undoCurrentFromMini('現在値を直前の値に戻しました。');});if(text)miniActionTimer=setTimeout(function(){msg.textContent='';msg.className='mini-action-msg';},options.undo?10000:5000);}
   // スマホで0から始めたとき、同じ締めまでの前回入力があれば「戻す」で戻せるようにし、10秒だけ案内する（最初の画面を押し下げ続けないため）。
   if(openCurrentRestore&&parseNum(state.current)===0){
     currentUndo={value:openCurrentRestore.value,savedAt:openCurrentRestore.savedAt};renderCurrentUndo();
     (function(){var msg=$('miniActionMsg'),t=jstNow(openCurrentRestore.savedAt),mins=Math.floor(t.mins),pad=function(n){return String(n).padStart(2,'0');},value=fmt(parseNum(openCurrentRestore.value));
       msg.className='mini-action-msg';var today=jstNow(),day=t.y!==today.y||t.m!==today.m||t.d!==today.d?t.m+'/'+t.d+' ':'';msg.textContent='前回 '+value+' pt（'+day+pad(Math.floor(mins/60))+':'+pad(mins%60)+'入力）';
       if(typeof document.createElement==='function'){var b=document.createElement('button');b.type='button';b.className='msg-undo';b.id='restoreLastCurrent';b.textContent='前回値に戻す';b.setAttribute('aria-label','現在値を前回の入力 '+value+' ptに戻す');
-        b.onclick=function(){var undone=undoCurrent();showMiniAction(undone===false?'戻す操作はありません。':'前回の入力に戻しました。');};msg.appendChild(b);}
+        b.onclick=function(){undoCurrentFromMini('前回の入力に戻しました。');};msg.appendChild(b);}
       clearTimeout(miniActionTimer);miniActionTimer=setTimeout(function(){msg.textContent='';msg.className='mini-action-msg';},10000);})();
   }
   syncMiniVisibility();
