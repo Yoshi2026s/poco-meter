@@ -168,7 +168,9 @@ export async function collect({file, since, backfill, delay, only = null, log = 
     }
     let list;
     let lastmod;
-    try { ({list, lastmod} = await listArticles(source, {since, backfill})); } catch (e) { if (e instanceof Blocked) { report.blocked = e.message; continue; } throw e; }
+    // 一覧（RSS・サイトマップ）を読めないとき（5xx・通信の失敗・壊れた gzip など）は、この情報源だけを飛ばして記録する。
+    // 例外で止めると、後に続く公式サイト・手動の行（公式X・イベントページ・定期タスク）の取り込みまで止まり、events.json も書かれないため。
+    try { ({list, lastmod} = await listArticles(source, {since, backfill})); } catch (e) { if (e instanceof Blocked) report.blocked = e.message; else { report.errors.push(`${source.id}: ${e.message}`); log(`飛ばす: ${source.id} ${e.message}`); } continue; }
     // 取得後に更新された記事（日程の変更など）は取り直す。公開から120日以内・1回20件まで。
     const recent = Date.now() - 120 * 864e5;
     const stale = [...byId.values()].filter(e => lastmod.get(e.url) && e.published && Date.parse(e.published) >= recent && (!e.fetchedAt || Date.parse(lastmod.get(e.url)) > Date.parse(e.fetchedAt)))
