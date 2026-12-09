@@ -80,3 +80,10 @@ assert.throws(()=>eState(JSON.stringify({schema:E_SCHEMA,records:[],trash:[{row,
  const h=eHarness();let resolve;
  try{await h.click('manual');h.get('restore').files=[{name:'slow.json',size:100,text:()=>new Promise(r=>resolve=r)}];const slow=h.get('restore').dispatch('change');h.eval('confirm=()=>false');await h.click('discard');resolve(eEncode(seed));await slow;assert.equal(h.eval('drafts.length'),2);}finally{h.close();}
 }
+{
+ // ごみ箱の復元：旧E1の同日・同値の記録があり取込が省略されたときは、ごみ箱から消さずに止める。
+ const {eRestoreTrash}=await import('../calculator/e-border-store.mjs');
+ const legacy={...row,rank:'E1'},trashed={...row,rank:'E'},s={records:[legacy],hiddenSeeds:[],trash:[{row:trashed,removedAt:'2026-12-01T00:00:00.000Z'}],lastChangedAt:''};
+ assert.throws(()=>eRestoreTrash(s,eKey(trashed)),/ごみ箱に残しました/);assert.equal(s.trash.length,1);
+ const ok=eRestoreTrash({...s,records:[]},eKey(trashed));assert.equal(ok.trash.length,0);assert.ok(ok.records.some(r=>eKey(r)===eKey(trashed)));
+}

@@ -48,7 +48,10 @@ export function eMergeState(state,incoming,replace=false){
 }
 export function eRestoreTrash(state,key,replace=false){
  const item=state.trash.find(t=>eKey(t.row)===key);if(!item)throw Error('復元する記録がありません。');
- return eMergeState({...state,trash:state.trash.filter(t=>eKey(t.row)!==key)},[item.row],replace).state;
+ const next=eMergeState({...state,trash:state.trash.filter(t=>eKey(t.row)!==key)},[item.row],replace).state,restored=next.records.find(r=>eKey(r)===key);
+ // 元の記録キーで戻ったことを確かめてからごみ箱から外す（旧E1〜E3の同日・同値の記録があると取込が省略されるため）。
+ if(!restored||JSON.stringify(restored.values)!==JSON.stringify(item.row.values))throw Error('同じ日・締め・値の記録が別のランク表記で保存済みのため、ごみ箱に残しました。');
+ return next;
 }
 export const E_FILTER_KEY=E_KEY+'-filters';
 export function eFilterPrefs(value){
@@ -98,6 +101,8 @@ export function eEraseAll(storage){
  if(before.get(key)!==null){const main=parse(before.get(key),'計算機');if(!main||typeof main!=='object'||Array.isArray(main))throw Error('計算機の保存内容を確認してください。');for(const log of ['log','log13','log24'])for(const day of Object.values(main[log]||{}))for(const rank of Object.keys(day||{}))if(/^E(?:[123])?$/.test(rank))delete day[rank];if(main.rank==='E'&&main.pick!==''){main.target='';main.targetOrigin=null;}after.set(key,JSON.stringify(main));}
  const draftKey=key+'-drafts';if(before.get(draftKey)!==null){const d=parse(before.get(draftKey),'計算機の下書き');for(const k of Object.keys(d?.drafts||{}))if(/^(13|22|24)\|E(?:[123])?\|/.test(k))delete d.drafts[k];if(/^(13|22|24)\|E(?:[123])?\|/.test(d?.lastKey||''))d.lastKey='';after.set(draftKey,JSON.stringify(d));}
  const put=(k,v)=>v===null?storage.removeItem(k):storage.setItem(k,v);
- try{for(const [k,v]of after){if(storage.getItem(k)!==before.get(k))throw Error('別の画面で変更されました。開き直してください。');put(k,v);if(storage.getItem(k)!==v)throw Error('削除後の保存確認に失敗しました。');}}catch(e){for(const [k,v]of before)try{put(k,v);}catch{}throw e;}
+ // 中断時は、この処理が書き込んだ値が今も残っているキーだけ戻す（未着手のキーや別の画面の保存を古い値で上書きしない）。
+ const written=new Map();
+ try{for(const [k,v]of after){if(storage.getItem(k)!==before.get(k))throw Error('別の画面で変更されました。開き直してください。');put(k,v);written.set(k,v);if(storage.getItem(k)!==v)throw Error('削除後の保存確認に失敗しました。');}}catch(e){for(const [k,v]of written)try{if(storage.getItem(k)===v)put(k,before.get(k));}catch{}throw e;}
  return eState(after.get(E_KEY));
 }
