@@ -233,3 +233,22 @@ test('table rows are not saved when their provenance cannot be recorded', async 
     await rm(dir, {recursive: true, force: true});
   }
 });
+
+test('trailing rows drawn but still empty are not recorded as blank in the source', async () => {
+  // Same tables with day 8 onwards erased: the rows exist (slots) but nothing after them is filled yet,
+  // as when the month's last 13時 values have not been published. They must be looked up again later.
+  const {deflateSync, crc32} = await import('node:zlib');
+  const chunk = (kind, data) => { const head = Buffer.alloc(8); head.writeUInt32BE(data.length, 0); head.write(kind, 4, 'ascii'); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([Buffer.from(kind, 'ascii'), data])) >>> 0); return Buffer.concat([head, data, crc]); };
+  const erased = g => {
+    const img = decodePNG(png[g]), cut = 26 + 27 * 21, raw = Buffer.alloc((img.width + 1) * img.height);
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) raw[y * (img.width + 1) + 1 + x] = y >= cut ? 255 : Math.round(img.px(x, y));
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(img.width, 0); ihdr.writeUInt32BE(img.height, 4); ihdr[8] = 8; ihdr[9] = 0;
+    return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  };
+  const overrides = Object.fromEntries(Object.keys(GROUPS).map(g => { const bytes = erased(g); return [IMG(g), () => new Response(bytes, {headers: {'Content-Type': 'image/png'}})]; }));
+  const t = await collectFromTables({fetch: site(overrides).fetch, now: NOW, data: baseData(), indexHTML, lookbackDays: 40});
+  assert.equal(t.status, 'checked');
+  assert.ok(t.images.every(i => i.trusted), JSON.stringify(t.images));
+  assert.deepEqual(t.rows, []);
+  assert.deepEqual(t.blanks, []);
+});

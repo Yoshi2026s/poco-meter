@@ -151,7 +151,10 @@ export async function collectFromTables({fetch, now = new Date(), data, indexHTM
     if (date.slice(0, 7) >= today.slice(0, 7)) continue;
     const own = tables.filter(t => t.month === date.slice(0, 7) && t.close === close);
     const lastRow = (Number(date.slice(8)) - 1) * 3 + 2; // the day's "+2" row must exist in every image
-    if (own.length === 3 && own.every(t => trusted.has(t.key) && t.parsed.slots > lastRow) && !results.some(r => r.date === date && r.close === close)) blanks.push({date, close});
+    // Every image must also show values in a later row. Trailing rows can be drawn but still empty
+    // (13時 data is published about two days late), and such a day must be looked up again later.
+    const filledLater = t => [...t.parsed.cells].some(([index, row]) => index > lastRow && row.some(g => g.length > 0));
+    if (own.length === 3 && own.every(t => trusted.has(t.key) && t.parsed.slots > lastRow && filledLater(t)) && !results.some(r => r.date === date && r.close === close)) blanks.push({date, close});
   }
   return {status: 'checked', rows: rows.map(r => ({...r, images: r.images.map(u => ({url: u, sha256: shaFor.get(u)}))})), images, rejected, skipped, log, missing: missing.size, blanks};
 }
