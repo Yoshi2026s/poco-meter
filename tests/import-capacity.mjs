@@ -179,3 +179,24 @@ test('CSV headers are honored in any column order, and backup errors keep their 
   e.element('importBtn').onclick();
   assert.equal(e.element('importMsg').textContent, 'バックアップの形式が正しくありません。変更は保存していません。');
 });
+
+test('r6-a05 pasted dates followed by a cutoff time keep their day, and yearless dates never land in the future', () => {
+  const e = engine(); permitRefresh(e);
+  e.currentTimeMs = () => Date.UTC(2026, 11, 9, 3); e.state.deadline = '22:00';
+  const dates = (text, day) => plain(e.parseImports(text, day)).map(x => x.date);
+  // Previously "12/1 22時締め" was skipped and the rows silently went to the selected day.
+  assert.deepEqual(dates('12/1 22時締め\nS4 100 200 300', '2026-12-08'), ['2026-12-01']);
+  assert.deepEqual(dates('2026-12-01 22:00締め\nS4 100 200 300', '2026-12-08'), ['2026-12-01']);
+  assert.deepEqual(dates('更新 12/9 05:00\nS4 100 200 300', '2026-12-08'), ['2026-12-08'], 'A timestamp is not a record day');
+  // Yearless dates: nearest to the selected day, never after today.
+  assert.deepEqual(dates('12/25\nS4 100 200 300', '2026-12-08'), ['2025-12-25']);
+  assert.deepEqual(dates('12/5\nS4 100 200 300', '2026-11-01'), ['2026-12-05'], 'An older selected day must not push this month back a year');
+  assert.deepEqual(dates('1/3\nS4 100 200 300', '2025-12-20'), ['2026-01-03']);
+  assert.deepEqual(dates('12/9\nS4 100 200 300', '2026-12-08'), ['2026-12-09']);
+  assert.throws(() => e.parseImports('2/29\nS4 100 200 300', '2026-12-08'), /日付が正しくありません/);
+  // Text naming another cutoff must not be stored under the current one.
+  assert.throws(() => e.parseImports('12/1 13時締め\nS4 100 200 300', '2026-12-08'), /13時締めとありますが、今の締め時間は22時/);
+  assert.throws(() => e.parseImports('12/1 0:00締め\nS4 100 200 300', '2026-12-08'), /24時締め/);
+  e.state.deadline = '13:00';
+  assert.deepEqual(plain(e.parseImports('12/1 13時締め\nS4 100 200 300', '2026-12-08')).map(x => x.date + '|' + x.close), ['2026-12-01|13']);
+});
