@@ -99,4 +99,28 @@ assert.equal(e.aoRecordText(null, '22', 'S2', 0, '2026-11-13'), '');
 // 予想データが36時間を超えて古いか
 assert.equal(e.forecastDataStale({generatedAt: '2026-11-11T00:00:00Z'}, Date.parse('2026-11-13T00:00:00Z')), true);
 assert.equal(e.forecastDataStale({generatedAt: '2026-11-12T12:00:00Z'}, Date.parse('2026-11-13T00:00:00Z')), false);
+// 実行（CLI）：答え合わせ（data/forecast-backtest.json）が壊れているときは補正なしの予想を書き換えない記録に残さず止める。無いときだけ補正なしで記録する。
+{
+  const {mkdtempSync, mkdirSync, writeFileSync, copyFileSync, existsSync, rmSync} = await import('node:fs');
+  const {spawnSync} = await import('node:child_process');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const {fileURLToPath} = await import('node:url');
+  const dir = mkdtempSync(join(tmpdir(), 'forecast-log-cli-'));
+  try {
+    mkdirSync(join(dir, 'data')); mkdirSync(join(dir, 'calculator'));
+    copyFileSync(fileURLToPath(new URL('../calculator/index.html', import.meta.url)), join(dir, 'calculator', 'index.html'));
+    writeFileSync(join(dir, 'data', 'borders.json'), JSON.stringify(borders));
+    writeFileSync(join(dir, 'data', 'meter-factors.json'), JSON.stringify(factors));
+    const run = () => spawnSync(process.execPath, [fileURLToPath(new URL('../automation/record-forecast.mjs', import.meta.url)), '--file=data/forecast-log.json', '--now=2026-11-12T05:00:00+09:00'], {cwd: dir, encoding: 'utf8'});
+    writeFileSync(join(dir, 'data', 'forecast-backtest.json'), '{"model":');
+    const broken = run();
+    assert.notEqual(broken.status, 0, '壊れた答え合わせでは止まる');
+    assert.equal(existsSync(join(dir, 'data', 'forecast-log.json')), false, '補正なしの予想を記録しない');
+    rmSync(join(dir, 'data', 'forecast-backtest.json'));
+    const ok = run();
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, 'data', 'forecast-log.json'), 'utf8')).entries), ['2026-11-12|22'], '無いときは補正なしで記録する');
+  } finally { rmSync(dir, {recursive: true, force: true}); }
+}
 console.log('forecast-log ok');

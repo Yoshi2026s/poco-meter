@@ -150,3 +150,16 @@ test('collect：RSS の公開日（pubDate）が読めない記事があって�
     assert.ok(m.calls.includes('https://report.pococha.com/n/ok'));
   } finally { m.restore(); await rm(dir, {recursive: true, force: true}); }
 });
+
+test('collect：公式note の一覧（RSS）が 5xx でも例外で止めず、後に続く手動の行を取り込んで書く', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'collect-rss500-'));
+  const m = mockFetch({'https://report.pococha.com/rss': () => new Response('error', {status: 503})});
+  try {
+    const file = join(dir, 'events.json');
+    const r = await collect({file, since: '2024-12-01', backfill: false, delay: 0, only: 'pococha-official-note,pococha-official-note-manual', log: () => {}});
+    assert.equal(r.blocked, null);
+    assert.ok(r.errors.some(e => /pococha-official-note: 503/.test(e)), r.errors.join('\n'));
+    const events = JSON.parse(await readFile(file, 'utf8')).events;
+    assert.ok(events.some(e => e.sourceId === 'pococha-official-note-manual'), '手動の行は取り込まれる');
+  } finally { m.restore(); await rm(dir, {recursive: true, force: true}); }
+});
