@@ -29,6 +29,15 @@
 
 - Rain Tree公式LP・321誕生日詳細は再取得不可。公式SNS・個人公開投稿を日付・出演者・別表記・プライズ名で横断検索したが、X/Instagramの直接本文・告知画像、YouTube説明欄・アプリ限定条件は追加確認に至らず。検索断片だけで確定せず、Kimono MUSEリンク・Rain Tree後半時刻・321締切の矛盾を繰越。告知消失から中止とは判断しない。HAISHIN LAB不使用。https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
 
+### 参考・昼の再照合
+
+- 12/10 12:04開始回。直近保存PR236・53bd5f3e2d1e69cd1f5d75890957ba109f56490b（12/10 00:07日本時間）の24時間前まで重ねて検索。既定ブランチ60a7f08e493a445d1b9ec9abf5b8ff4bb45ec220・AGENTS.md・既存入力・公開ビルド・関連PRを確認、未マージPR0件。今回新しい公式開催期間・変更・中止の確定0件、既存開催行の重複追記なし。
+- 20Stars C/D/VoiceC/Dの申込期限12/10 01:59:59は経過。明日12/11 01:59:59締切はA1〜A3・B1〜B3・VoiceB1〜S6で、開催12/12 12:00〜12/16 23:59:59。S1〜S3/S4〜S6締切12/12 01:59:59・開催12/13〜17も既存条件。明日12/11開始のC/D/VoiceC/D（12:00〜12/15 23:59:59）、Generations連動、リスナーミッション（12:00〜12/17 23:59、エントリー不要・別ライバー分合算不可・背景3段階・受取12/23 23:59）を本文再確認。https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n6bfccb14eefa
+- EMBERは12/9 08:58版127件のまま。今日開始My Feeling Profileとデビューぽこトレの2件、前回追加した明日開始アニバーサリープロフ（12/11 12:00〜12/15 23:59・D3〜S6）とオリジナル曲（12/11 12:00〜12/17 23:59・B1〜S6）は公開event-daysに各1件。今日終了Yamaha AG01（23:59）・MISS/MRS HIMEJI審査（21:59）も既存候補として照合。申込方法・締切・個別プライズの追加確定なし。127掲載行全部を公式確認済みとはしない。https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json
+- SKE48本日20:30の赤堀君江・太田彩夏・太田愛恵は既存日程、終了時刻保留・アーカイブなし。LIVESTAR抽選の現行23/77枠・合計100枠と景品代替テキスト、配信応援12/13〜22の条件も前回から変わらず。321一覧、DeNAのRain Tree12/4〜18リレー配信、個人note11/29更新も本文で照合。新しい開催行は登録しない。https://ske48.co.jp/news/detail/60709 ・ https://livestar-tokyo.co.jp/christmas-lottery-ticket-event-2026/ ・ https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/ ・ https://321.inc/event ・ https://dena.com/jp/news/5484/ ・ https://note.com/taiseisan/n/n09c74c37ca82
+- Kimono MUSEは公開note API本文の#3準決勝12/5〜11・決勝12/16〜20、リンク先HTMLの#2準決勝・festivalId1001227050という不整合が継続。別開催の条件を転用しない。Rain Tree公式LP・321誕生日詳細は再取得不可。X・Instagram・YouTube・個人公開投稿を日付・出演者・別表記・プライズで横断検索したが直接SNS本文／画像・動画説明欄・アプリ限定条件の追加取得なし。未取得範囲と既存矛盾を繰越、検索断片だけで確定しない。https://report.pococha.com/n/nf5f06dfb80cb ・ https://note.com/api/v3/notes/nf5f06dfb80cb ・ https://event.pococha.com/ja-jp/festivals/Kimono_MUSE_1_001_227050 ・ https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
+
+
 ## 2026-12-09（日本時間）
 
 ### 参考・昼の横断再照合

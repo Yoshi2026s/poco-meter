@@ -6,6 +6,11 @@
 - 前回自動保存待ちの集計対象日12/7・13時（91066）、12/8・22時（91064）、12/8・24時（91065）の計162値は正本保存済みで解消。今回も個別本文は同対象日を示し、D1〜S6×±0・+1・+2各54値・計162値すべて正本と一致、不一致0。締め日時は12/7 13:00・12/8 22:00・12/9 00:00日本時間。数値・画像は転載せず既存data/borders.json参照のみ。https://one-carat.com/campus/archives/91066 ・ https://one-carat.com/campus/archives/91064 ・ https://one-carat.com/campus/archives/91065
 - 集計対象日12/9・24時（締め日時12/10 00:00日本時間）は締め直後で対象本文へ至らず公開待ち、昼に再確認。12/9・13時／22時、12/8・13時、12/1・22時／24時は対象本文取得不可で保留、掲載なしとは断定しない。本日12/10各締めは締め前。11/27・13時S1±0訂正根拠なし。E帯・ボイス母数不明で取得率なし。数値手編集・0補完・手動再実行・ワークフロー変更なし。
 
+- 12/10昼追記（12:04開始回）。自然schedule48427570111は12/10 08:08:58日本時間開始・成功、Pages48427702444も成功。正本60a7f08e493a445d1b9ec9abf5b8ff4bb45ec220のsync.last_attempt=last_successは12/10 08:09:13.500日本時間・status=ok、全records・syncと公開JSONは一致。前回の更新待ちから新たな自然実行と保存を確認、05:00・17:00予定と実開始は区別。https://github.com/Yoshi2026s/poco-meter/actions/runs/48427570111 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/48427702444 ・ https://yoshi2026s.github.io/poco-meter/data/borders.json
+- 個別本文は集計対象日12/8・13時（91066）、12/9・22時（91064）、12/9・24時（91065）へ更新。D1〜S6×±0・+1・+2各54値・計162値を日付・締め・18ランクと照合し、正本・公開に対象行なしで自動保存待ち。締め日時は12/8 13:00、12/9 22:00、12/10 00:00日本時間。12/9・24時の公開待ちは解消し保存待ちへ、12/8・13時と12/9・22時も本文取得成功。数値・画像は転載せず出典URLと既存data/borders.jsonへの参照のみ。https://one-carat.com/campus/archives/91066 ・ https://one-carat.com/campus/archives/91064 ・ https://one-carat.com/campus/archives/91065
+- 前回の12/7・13時／12/8・22時・24時は保存維持。ただし今回本文が別日へ進んだため旧162値を再一致とは数えない。12/9・13時、12/1・22時／24時は対象本文取得不可で保留し、掲載なしとは断定しない。本日13時／22時／24時は確認時点で締め前、欠損数に含めない。11/27・13時S1±0訂正根拠なし、E帯・ボイス母数不明で取得率なし。0補完・数値手編集・手動再実行・設定変更なし。
+
+
 ## 2026-12-09（日本時間）
 
 - 12/9 12:03開始回。直近保存PR232（12/9 00:00日本時間）の24時間前まで重ねて再照合。自然schedule48149465320は12/9 05:04:18日本時間開始・成功、Pages48149661166も成功。正本b7aa498d9ef41b7d50477a8b755125bb21748518のsync.last_attempt=last_successは12/9 05:04:39.673日本時間・status=ok、全records・syncと公開JSONは一致。05:00・17:00設定は維持し、実開始と予定を区別。前回の15:39以後の更新未確認は今回の自然保存で解消。workflow_dispatch48105941263は既存実行として読み取りのみ確認し、今回手動実行は行わない。https://github.com/Yoshi2026s/poco-meter/actions/runs/48149465320 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/48149661166 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/48105941263 ・ https://yoshi2026s.github.io/poco-meter/data/borders.json
