@@ -1,5 +1,12 @@
 # Pocochaメーター出典・照合記録
 
+## 2026-12-13（日本時間）
+
+- 12/13 00:03開始回。直近調査保存は12/10昼PR237、12/11〜12の資料保存は確認に至らず別扱い。自然schedule48963064752は12/12 19:25:35日本時間開始・成功、Pages48963140490成功。直近の12/11・12朝夕の4自然実行はいずれも成功。正本ecf6fef561a8238b310ad5e1e476455cada828e3のsync.last_attempt=last_success=12/12 19:25:56.689日本時間・status=ok。全records・syncは公開JSONと一致。05:00・17:00予定と実開始を区別。 https://github.com/Yoshi2026s/poco-meter/actions/runs/48963064752 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/48963140490 ・ https://yoshi2026s.github.io/poco-meter/data/borders.json
+- ONE CARAT個別本文は集計対象日12/10・22時（91064）、12/10・24時（91065）、12/9・13時（91066）。締め日時は順に12/10 22:00、12/11 00:00、12/9 13:00日本時間。各D1〜S6の18ランク×±0/+1/+2=54項目、合計162項目を既存data/borders.jsonと全数照合し一致、不一致0。確認状態は確認済み。数値・画像は転載せず参照リンクと既存保存値への対応のみ記録。 https://one-carat.com/campus/archives/91064 ・ https://one-carat.com/campus/archives/91065 ・ https://one-carat.com/campus/archives/91066
+- 前回保存待ちの12/8・13時／12/9・22時・24時の162項目は自然保存済みで解消。今回は本文が先へ進んだため旧162項目の本文再一致とは数えない。
+- 集計対象日12/12・24時は締め日時12/13 00:00で直後につき公開待ち、昼回で再確認。12/10・13時、12/11・13/22/24時、12/12・13/22時は対象日本文取得不可、正本に対象行なし。掲載なしとは断定せず取得不可として繰越。12/1・22/24時と11/27・13時S1±0の訂正根拠も追加取得なし。本日12/13の13/22/24時は締め前で欠損数に含めない。E帯・ボイスの母数不明、取得率なし。0補完・数値手編集・手動再実行・ワークフロー変更なし。
+
 ## 2026-12-10（日本時間）
 
 - 12/10 00:04開始回。直近保存PR234（12/9 12:06日本時間）の24時間前まで重ねて照合。最後に確認できた自然schedule48229406724は12/9 13:33:44日本時間開始・成功、Pages48229492623も成功。正本ad0da61286ce44bc23abb40e727bb61bbbb53b0aのsync.last_attempt=last_success=12/9 13:33:56.861日本時間・status=ok、全records・syncと公開JSONは一致。05:00・17:00設定は維持し、予定と実開始を区別。最新20実行内で13:33以後の別scheduleは確認に至らず、17時予定分に対応する取得は更新待ち。pushの開発更新をボーダー取得成功とは混同しない。https://github.com/Yoshi2026s/poco-meter/actions/runs/48229406724 ・ https://github.com/Yoshi2026s/poco-meter/actions/runs/48229492623 ・ https://yoshi2026s.github.io/poco-meter/data/borders.json
