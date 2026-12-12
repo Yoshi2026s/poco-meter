@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-11T09:59:17.432Z",
+ "updatedAt": "2026-12-12T15:09:03.804Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -84,6 +84,267 @@
  ],
  "events": [
   {
+   "id": "n803868883e7d#task-da5c7214cd",
+   "title": "マンスリーエンタメ ヒーロー戦隊 ミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-da5c7214cd",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-02-17",
+   "end": "2027-02-21",
+   "periods": [
+    {
+     "start": "2027-02-17",
+     "end": "2027-02-21",
+     "startTime": null,
+     "endTime": null,
+     "label": "マンスリーエンタメ ヒーロー戦隊 ミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-bff2dcbd0f",
+   "title": "バレンタインミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-bff2dcbd0f",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-02-12",
+   "end": "2027-02-14",
+   "periods": [
+    {
+     "start": "2027-02-12",
+     "end": "2027-02-14",
+     "startTime": null,
+     "endTime": null,
+     "label": "バレンタインミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-de8b1ab69e",
+   "title": "バレンタイン ログインボーナス",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-de8b1ab69e",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2027-02-08",
+   "end": "2027-02-14",
+   "periods": [
+    {
+     "start": "2027-02-08",
+     "end": "2027-02-14",
+     "startTime": null,
+     "endTime": null,
+     "label": "バレンタイン ログインボーナス",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-312cddd255",
+   "title": "節分ミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-312cddd255",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-02-01",
+   "end": "2027-02-03",
+   "periods": [
+    {
+     "start": "2027-02-01",
+     "end": "2027-02-03",
+     "startTime": null,
+     "endTime": null,
+     "label": "節分ミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-51f7ee03b4",
+   "title": "ポコガチャ2周年ミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-51f7ee03b4",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-01-30",
+   "end": "2027-01-31",
+   "periods": [
+    {
+     "start": "2027-01-30",
+     "end": "2027-01-31",
+     "startTime": null,
+     "endTime": null,
+     "label": "ポコガチャ2周年ミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-ec0d884dd8",
+   "title": "アイドル祭",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-ec0d884dd8",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2027-01-19",
+   "end": "2027-01-23",
+   "periods": [
+    {
+     "start": "2027-01-19",
+     "end": "2027-01-23",
+     "startTime": null,
+     "endTime": null,
+     "label": "アイドル祭",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-428bffe1e2",
+   "title": "マンスリーエンタメ バブリー ミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-428bffe1e2",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-01-13",
+   "end": "2027-01-16",
+   "periods": [
+    {
+     "start": "2027-01-13",
+     "end": "2027-01-16",
+     "startTime": null,
+     "endTime": null,
+     "label": "マンスリーエンタメ バブリー ミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-fe3f29138e",
+   "title": "Pococha 10th Anniversary ミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-fe3f29138e",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-01-10",
+   "end": "2027-01-10",
+   "periods": [
+    {
+     "start": "2027-01-10",
+     "end": "2027-01-10",
+     "startTime": null,
+     "endTime": null,
+     "label": "Pococha 10th Anniversary ミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n803868883e7d#task-02c710f22e",
+   "title": "Pococha 10th Anniversary ログインボーナス",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-02c710f22e",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2027-01-10",
+   "end": "2027-01-10",
+   "periods": [
+    {
+     "start": "2027-01-10",
+     "end": "2027-01-10",
+     "startTime": null,
+     "endTime": null,
+     "label": "Pococha 10th Anniversary ログインボーナス",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
    "id": "nf19dd5141b7c",
    "title": "おやすみチケットPlus+機能のお知らせ関連",
    "url": "https://report.pococha.com/n/nf19dd5141b7c",
@@ -129,6 +390,35 @@
    "fetchedAt": "2026-11-12T08:15:28.115Z"
   },
   {
+   "id": "n803868883e7d#task-0f8c21592b",
+   "title": "お正月ミッション",
+   "url": "https://report.pococha.com/n/n803868883e7d#task-0f8c21592b",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2027-01-01",
+   "end": "2027-01-08",
+   "periods": [
+    {
+     "start": "2027-01-01",
+     "end": "2027-01-08",
+     "startTime": null,
+     "endTime": null,
+     "label": "お正月ミッション",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
    "id": "n803868883e7d#13",
    "title": "マンスリーエンタメミッション（ダービー）",
    "url": "https://report.pococha.com/n/n803868883e7d#13",
@@ -156,6 +446,64 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-11-14"
+  },
+  {
+   "id": "n2298c8b3c112#task-766512ac56",
+   "title": "Celebration Party リスナーミッション 夜",
+   "url": "https://report.pococha.com/n/n2298c8b3c112#task-766512ac56",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2026-12-25",
+   "end": "2026-12-25",
+   "periods": [
+    {
+     "start": "2026-12-25",
+     "end": "2026-12-25",
+     "startTime": "18:15",
+     "endTime": "19:30",
+     "label": "Celebration Party リスナーミッション 夜",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n2298c8b3c112#task-853061d072",
+   "title": "Celebration Party リスナーミッション 昼",
+   "url": "https://report.pococha.com/n/n2298c8b3c112#task-853061d072",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "mission",
+   "start": "2026-12-25",
+   "end": "2026-12-25",
+   "periods": [
+    {
+     "start": "2026-12-25",
+     "end": "2026-12-25",
+     "startTime": "12:30",
+     "endTime": "13:45",
+     "label": "Celebration Party リスナーミッション 昼",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
   },
   {
    "id": "n803868883e7d#12",
