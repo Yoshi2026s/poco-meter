@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-12T15:09:03.804Z",
+ "updatedAt": "2026-12-13T03:06:34.282Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -535,6 +535,64 @@
    "confirmedAt": "2026-11-14"
   },
   {
+   "id": "2026-winter-king-event#task-4c1fef0166",
+   "title": "あなたが〇〇王 2026年冬 カリスマ王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-4c1fef0166",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-21",
+   "end": "2026-12-21",
+   "periods": [
+    {
+     "start": "2026-12-21",
+     "end": "2026-12-21",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 カリスマ王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "2026-winter-king-event#task-4397fea348",
+   "title": "あなたが〇〇王 2026年冬 爆笑王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-4397fea348",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-20",
+   "end": "2026-12-20",
+   "periods": [
+    {
+     "start": "2026-12-20",
+     "end": "2026-12-20",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 爆笑王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
    "id": "n803868883e7d#11",
    "title": "クリスマス ログインボーナス",
    "url": "https://report.pococha.com/n/n803868883e7d#11",
@@ -591,6 +649,180 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-11-28"
+  },
+  {
+   "id": "2026-winter-king-event#task-779d0e8186",
+   "title": "あなたが〇〇王 2026年冬 おしゃべり王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-779d0e8186",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "periods": [
+    {
+     "start": "2026-12-19",
+     "end": "2026-12-19",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 おしゃべり王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "2026-winter-king-event#task-18e55a4975",
+   "title": "あなたが〇〇王 2026年冬 癒し王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-18e55a4975",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-18",
+   "end": "2026-12-18",
+   "periods": [
+    {
+     "start": "2026-12-18",
+     "end": "2026-12-18",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 癒し王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "2026-winter-king-event#task-b8b0d2b154",
+   "title": "あなたが〇〇王 2026年冬 演奏王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-b8b0d2b154",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-17",
+   "end": "2026-12-17",
+   "periods": [
+    {
+     "start": "2026-12-17",
+     "end": "2026-12-17",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 演奏王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "2026-winter-king-event#task-750dfd3543",
+   "title": "あなたが〇〇王 2026年冬 歌唱王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-750dfd3543",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-16",
+   "end": "2026-12-16",
+   "periods": [
+    {
+     "start": "2026-12-16",
+     "end": "2026-12-16",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 歌唱王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "2026-winter-king-event#task-b92fca56ea",
+   "title": "あなたが〇〇王 2026年冬 ギャル王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-b92fca56ea",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-15",
+   "end": "2026-12-15",
+   "periods": [
+    {
+     "start": "2026-12-15",
+     "end": "2026-12-15",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 ギャル王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "2026-winter-king-event#task-57154f886c",
+   "title": "あなたが〇〇王 2026年冬 リアクション王",
+   "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-57154f886c",
+   "sourceId": "pococha-official-task",
+   "sourceKind": "official",
+   "published": null,
+   "modified": null,
+   "type": "notice",
+   "start": "2026-12-14",
+   "end": "2026-12-14",
+   "periods": [
+    {
+     "start": "2026-12-14",
+     "end": "2026-12-14",
+     "startTime": "00:00",
+     "endTime": "23:59",
+     "label": "あなたが〇〇王 2026年冬 リアクション王",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": null,
+   "confirmedAt": "2026-12-13"
   },
   {
    "id": "nbf2c1188a729#task-e5d2ee5500",
