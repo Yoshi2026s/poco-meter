@@ -23,6 +23,15 @@
 - バレンタインミッション：2/12〜2/14。2027年の公式カレンダー画像で日付を確認。 https://report.pococha.com/n/n803868883e7d
 - マンスリーエンタメ ヒーロー戦隊 ミッション：2/17〜2/21。2027年の公式カレンダー画像で日付を確認。 https://report.pococha.com/n/n803868883e7d
 
+- あなたが〇〇王 2026年冬 リアクション王：12/14 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 ギャル王：12/15 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 歌唱王：12/16 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 演奏王：12/17 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 癒し王：12/18 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 おしゃべり王：12/19 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 爆笑王：12/20 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- あなたが〇〇王 2026年冬 カリスマ王：12/21 00:00〜23:59。エントリー不要、ランク別ランキング・対象王アイテムで集計。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+
 ### 参考・新着と横断照合
 
 - 12/13 00:03開始回。直近の正本保存は12/10昼PR237・4b1d33fdcb422dad85c1964ec0fe89eca1a17557。24時間重ね12/9昼以降を起点に、開催中・今後も再確認。12/11〜12の調査保存記録は正本で確認に至らず、未取得範囲を繰越。既定ブランチ(root) ecf6fef561a8238b310ad5e1e476455cada828e3・AGENTS.md・CODEMAP・HANDOVER・入力・公開ビルド・関連PR（未マージ0件）を確認。半日履歴と既存データを保全。
@@ -49,6 +58,20 @@
 ### 未確認・保留（参考・繰越）
 
 - Kimono MUSE #3の12/16〜20決勝とリンク先#2の対応矛盾、Rain Tree後半の個別時刻、321誕生日締切の本文内矛盾を繰越。今回それら個別詳細の再取得完了とは扱わない。X・Instagram直接本文／画像、YouTube説明欄、アプリ限定条件は取得範囲外。告知消失から中止とは判断しない。 https://report.pococha.com/n/nf5f06dfb80cb ・ https://event.pococha.com/ja-jp/festivals/Kimono_MUSE_1_001_227050 ・ https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321-event.vercel.app/e/birthday-event-2026-december
+
+### 参考・昼の横断再照合（12:00開始回）
+
+- 前回保存PR238・29eda24e2532fa4f3a6f3e7ac513cedd37a53b19（12/13 00:08日本時間）の24時間前まで重ね12/12 00:08以降を起点に検索し、既存開催・翌月予告も再確認。既定ブランチ(root) d7a4b8bf816c49364b5963efcc97268d69257d29、AGENTS.md・CODEMAP・HANDOVER・関連PR（開いているPR0件）・公開ビルドを確認。前回PR238と生成・Pages成功、両出典資料の日付12/13を再読込。既存の半日資料・入力・履歴を保全。
+- 公式〇〇王LPの公開HTML埋込データから告知画像を取得し全体を実視認、上記8日分を確認。全日終了秒は23:59:59。ランク判定は12/13 20:00、期間中配信者を自動対象とし通常イベントとの同時参加に制限なし。対象アイテム10/111/1080コインの利用コイン総数で日別集計。ライバーはS4〜S6・S1〜S3・A・B・C・D各上位20名に王称号、5千/2万/5万/10万ptで背景4段階。リスナー上位100名に王ナイト称号、500/3000/7000/10000利用コインで段階称号。累計称号条件も画像にあり。称号は終了後1週間以内目安で自動付与。タイムライン掲載は別の事前申込が必要、8日から1つ選択・掲載保証なし、申込期限は画像に明示なし。画像の転載なし。 https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+- 事務所公式本文で初確認：321ライバー限定 しゃべくりライバー決定戦-2027-、歌ライバー決定戦-2027-は各2027/1/13〜1/19（日付のみ）、申込期限1/11 14:59。321所属・顔出しで各雑談/歌を主とするライバー対象、V/Live2D対象外、2企画の併用エントリー不可。Pocochaイベントポイント等の合計ランキング、複数アプリ参加可。各1位AWARD表彰・リスナー3名招待・くじ3枚、2〜3位招待・くじ2枚、4〜10位くじ1枚。しゃべくり優勝は321CM出演、歌優勝はCMまたは東京ライバー祭りオープニングアクトを選択。LINE連携フォームから申込。ランク制限の記載なし。しゃべくり本文の優勝交通費説明のみAWARD2026表記が残り2027と不整合、当該年は保留。Pococha運営公式とは区別し公開用公式入力には混在させない。 https://321.inc/event ・ https://321-event.vercel.app/e/liver-talk2027-effs9v-9ed7m6-bbo92a-n6d18p-mnepaa ・ https://321-event.vercel.app/e/liver-sing2027-effs9v-9ed7m6-bbo92a-n6d18p
+- 公式noteトップの最新はCelebration Partyのまま。POCOLAND本文・FAQを再読。今日開始S部門は12/13 12:00〜12/17 23:59:59、申込期限経過。Celebration Partyの昼A/B/C・夜S1〜S6、会場不参加時の当該イベント強制リタイア（20Stars/Generations入賞は維持）、参加者1万ダイヤを2027年1月中配布というFAQも参照。リスナーミッションの昼夜2枠は前回行を維持、再登録なし。 https://report.pococha.com/ ・ https://report.pococha.com/n/nbf2c1188a729 ・ https://report.pococha.com/n/n1b6f3ddadd91 ・ https://report.pococha.com/n/n2298c8b3c112
+- LIVESTAR配信応援12/13〜22は本文条件継続。EMBERは12/11 19:33版131行のまま、前回候補6開催は公開event-daysに反映。今日POCOTOMO12/13〜17、明日デビューぽこトレ12/14半日・MISS/MRS HIMEJI12/14〜20は第三者候補を維持。新しい同開催行は重複登録しない。個人ももの12/4公開note本文は週間目標でありイベント告知ではない。 https://livestar-tokyo.co.jp/pococha-christmas-ubereats-event-2026/ ・ https://yotei.ember-w.com/events/2026-12/ ・ https://yoshi2026s.github.io/poco-meter/data/event-days.json ・ https://note.com/pococha00224850/n/n011ba32d3071
+
+### 未確認・保留（参考・昼の繰越）
+
+- X直接本文・Instagram画像・YouTube説明欄は追加取得なし。Sotweの公式アカウント転載表示は第三者資料としてのみ参照、公式X本文確認とは数えない。そこから公式LPをたどって〇〇王の画像を確認。Rain Tree転載表示を起点に公式LPの公開HTML埋込データから画像を取得し、全体を実視認できた。ウォッチパーティー（2027年2月上旬頃〜・全8回）は誰でも視聴OK、リレー（12/4〜18・全8回・各45分）も誰でも視聴OKと公式画像で確認。DeNA11/26本文のウォッチパーティーのファミリー限定表記とは異なり、現行LPの対象を採用し旧履歴を保持。12/19〜21の現地オフショット・現地配信のみファミリー限定、配信1〜2回予定・個別時刻は未指定。12/18 23:59時点5Kエール級到達者が申請可能、公式アカウントの韓国公演公式ファミリーから参加申請・メッセージ送信、12/19 12:00まで順次承認。視聴人数上限あり。申請送信期限自体は明記なし。プライズ記載なし。公式LP本文画像へのアクセス復旧を確認し、画像は転載しない。原投稿日時・変更適用日は推定しない。 https://www.sotwe.com/pococha_jp ・ https://dena.com/jp/news/5484/ ・ https://www.pococha.com/ja-jp/lp/raintree-seoul-202612
+- 聖恋の12/18 19時コラボ配信（伊藤雨音・八重樫美伊咲・柳堀花怜・吉本此那）は転載表示で発見。出演者公式ブログは検索結果のみ、直接本文取得不可につき終了時刻・対象・参加条件・プライズを確定せず保留。転載画像・本文は保存しない。 https://www.sotwe.com/pococha_jp ・ https://bokuao.com/blog/detail/21872
+- Kimono MUSE #3とリンク先#2の対応、321誕生日締切の矛盾、アプリ内限定条件は継続保留。HAISHIN LABの結果は使用せず、公式確認済み・事務所公式・第三者・検索のみを区別。
 
 ## 2026-12-10（日本時間）
 
