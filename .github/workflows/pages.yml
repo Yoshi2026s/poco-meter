@@ -37,6 +37,8 @@ jobs:
         run: node --test tests/pages-borders.mjs
       - name: 公開ファイルを作成
         run: node scripts/build-pages.mjs --out=_site
+      - name: 公開設定に従う起動ページを作成
+        run: node scripts/gate-pages.mjs
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       # actions/upload-pages-artifact と同じ処理（_site を tar にまとめ、github-pages という名前で上げる）を、
       # すべてのアクションを SHA 固定で書く。upload-pages-artifact は中で actions/upload-artifact をタグ指定で呼ぶため、
