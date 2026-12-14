@@ -2380,13 +2380,21 @@ html:root body #eventCalendar .evc-link{display:inline-flex;align-items:center;m
 html.always-on-mode body #eventCalendarPanel{display:none!important}
 </style>
 <style>.tools-home{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:48px;margin-left:auto;padding:0 max(10px,env(safe-area-inset-right));font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;color:#254f82;background:transparent;text-decoration:underline;text-underline-offset:3px;border-radius:10px;touch-action:manipulation}@media(max-height:640px){.tools-home{min-height:24px}}@media(min-width:550px) and (max-height:500px){.tools-home{float:right;height:42px;padding-inline:6px;font-size:11px}#titleTop{margin-right:96px!important;width:auto!important}}</style>
+<style>
+html:root body #titleTop > header.card > .header-main > h1 {display:block!important}
+#titleTop h1 .author-credit {display:block;font:600 11px/13px system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
+@media (max-height:640px) {
+  html:root body #titleTop {margin-top:2px!important}
+  html:root body #titleTop > header.card {padding-block:3px!important}
+}
+</style>
 </head>
 <body>
 <a class="tools-home" href="https://yoshi2026s.github.io/pococha-tools/" target="_blank" rel="noopener noreferrer">自作ツール置き場</a>
 <div class="title-top" id="titleTop">
   <header class="card">
     <div class="header-main">
-      <h1>ポコメーター番長</h1>
+      <h1>ポコメーター番長<span class="author-credit">By Yoshi1012</span></h1>
       <details class="tool-usage" id="toolUsage">
       <summary id="toolUsageSummary">使い方</summary><div class="header-help-panel">
       <div class="tool-usage-content" id="toolUsageText">
