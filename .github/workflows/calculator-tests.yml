@@ -59,3 +59,8 @@ jobs:
       - name: GitHub Pages版とボーダー更新（ネットワークなし）を検証
         if: always()
         run: node --test tests/pages-borders.mjs tests/table-channel.mjs tests/pages-visitor-stats.mjs
+      - name: 配信窓口と4画面の照合、オフライン処理の構文確認
+        run: |
+          node scripts/build-pages.mjs --out=_site
+          node scripts/gate-pages.mjs
+          node --check _site/meter-sw.js

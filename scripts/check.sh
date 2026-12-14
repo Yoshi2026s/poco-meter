@@ -34,6 +34,8 @@ if [[ -f $ci_yml ]]; then
   else echo "NG  ci-test-list（check.sh と $ci_yml の実行テストが不一致。< CIだけ / > check.shだけ）"; diff <(echo "$ci_list") <(echo "$local_list") | grep '^[<>]'; failed=1; fi
 else echo "NG  ci-test-list（$ci_yml がありません）"; failed=1; fi
 run pages-build node scripts/build-pages.mjs --out="$log/_site"
+run gate-pages node scripts/gate-pages.mjs "$log/_site"
+run gate-worker node --check "$log/_site/meter-sw.js"
 # 公開物は作れるかの確認だけに使う。一時フォルダーに毎回約40MB残さないよう消す（ログは残す）
 rm -rf "$log/_site"
 # 生成物（過去ボーダー・E帯・メーター画面に書き写したイベント読み取り部品）が元ファイルと一致するか。不一致なら元に戻して知らせる。
