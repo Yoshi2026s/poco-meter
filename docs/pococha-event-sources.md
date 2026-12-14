@@ -58,6 +58,10 @@
 - Rain Tree公式LPの公開画像URLは前回同一。前回実視認した現行LPのウォッチパーティー誰でも視聴OKと旧DeNA本文のファミリー限定の相違記録を維持、今回は新しい画像確認とは数えない。各回の個別時刻は引き続き保留。321誕生日締切・しゃべくりAWARD交通費年表記の不整合も繰越。 https://www.pococha.com/ja-jp/lp/raintree-seoul-202612 ・ https://321.inc/event
 - X・Instagram・YouTubeを日付・出演者・別表記等で横断検索。直接SNS本文/画像、動画説明欄、アプリ限定条件の追加取得なし。検索のみと本文確認を区別し、告知消失から中止とは判断しない。HAISHIN LAB不使用。
 
+### 参考・昼の再確認
+
+- 12/14 12:04開始回。前回PR240・480d0f50412678001a995f2b6f59edd50b4329a3保存の24時間前まで重ねて確認。既定ブランチ9a454216cda15b669befb87ce6904a213c6c0c64・AGENTS.md・既存資料・公開ビルド・関連PR（未マージ0件）を照合。公式noteトップ最新はCelebration Partyのまま。EMBERは12/11 19:33版131件で追加確定なし。前回28候補の保存・公開成功を維持し重複追記なし。今日リアクション王、デビューぽこトレ・MISS/MRS HIMEJI、明日ギャル王・ヌヌ・新人戦は既存開催を参照。今回検索で新しい公式開催・変更・中止の確定0件。SNS直接本文/画像・動画説明欄・アプリ限定条件は追加取得なし、既存の保留を繰越。 https://report.pococha.com/ ・ https://yotei.ember-w.com/events/2026-12/ ・ https://www.pococha.com/ja-jp/lp/2026-winter-king-event
+
 ## 2026-12-13（日本時間）
 
 ### 公式本文で確認
