@@ -1,5 +1,5 @@
 // メーター画面のイベントカード（aoEventItems）のリンク先検証。予想データ（meter-forecast.json とその端末保存の写し）の url を
-// そのまま href にせず、イベントカレンダーの eventCalendarURL と同じ条件（https・pococha.com／yotei.ember-w.com／このリポジトリ）を通す。
+// そのまま href にせず、イベントカレンダーの eventCalendarURL と同じ条件（https・pococha.com／yotei.ember-w.com）を通す。
 import assert from 'node:assert/strict';
 import {engine, pageEngine} from './calculator-harness.mjs';
 import {eventCalendarURL} from '../calculator/event-calendar.mjs';
@@ -33,7 +33,7 @@ assert.equal(e.aoEventURL({url: 'https://www.instagram.com/p/abc/'}), '', 'sns �
   const day = '2026-10-03';
   const ev = (title, url, extra = {}) => ({title, label: title, type: 'event', ranks: ['S2'], start: '2026-10-01', end: '2026-10-05', phase: 'middle', url, ...extra});
   const forecast = {schema: 'poco-meter-forecast-v1', generatedAt: '2026-10-03T11:00:00Z', model: {}, days: {[day]: {
-    events: [ev('公式イベント', 'https://www.pococha.com/ja/news/1'), ev('危ないイベント', 'javascript:alert(document.cookie)'), ev('許可外イベント', 'https://evil.example/phish'), ev('平文イベント', 'http://www.pococha.com/ja/news/2')],
+    events: [ev('公式イベント', 'https://www.pococha.com/ja/news/1'), ev('資料付きイベント','https://github.com/Yoshi2026s/poco-meter/blob/HEAD/docs/x.md'), ev('危ないイベント', 'javascript:alert(document.cookie)'), ev('許可外イベント', 'https://evil.example/phish'), ev('平文イベント', 'http://www.pococha.com/ja/news/2')],
     lasts: [ev('最終日イベント', 'data:text/html,<b>x</b>', {phase: 'last', end: day}), ev('最終日公式', 'https://yotei.ember-w.com/x', {phase: 'last', end: day})],
   }}};
   // 予想データは fetch（./data/meter-forecast.json）で渡す。取得後に端末保存の写しにも入る。
@@ -50,13 +50,13 @@ assert.equal(e.aoEventURL({url: 'https://www.instagram.com/p/abc/'}), '', 'sns �
   };
   const head = li => li.childNodes[0];
   const shown = items('aoEvents');
-  assert.deepEqual(shown.map(li => head(li).textContent), ['公式イベント', '危ないイベント', '許可外イベント', '平文イベント'], 'イベントは名前ごと表示される');
+  assert.deepEqual(shown.map(li => head(li).textContent), ['公式イベント', '資料付きイベント', '危ないイベント', '許可外イベント', '平文イベント'], 'イベントは名前ごと表示される');
   const byName = Object.fromEntries([...shown, ...items('aoLast')].map(li => [head(li).textContent, head(li)]));
   assert.equal(byName['公式イベント'].tagName, 'A');
   assert.equal(byName['公式イベント'].href, 'https://www.pococha.com/ja/news/1');
   assert.equal(byName['公式イベント'].target, '_blank');
   assert.equal(byName['公式イベント'].rel, 'noopener noreferrer');
-  for (const name of ['危ないイベント', '許可外イベント', '平文イベント', '最終日イベント']) {
+  for (const name of ['資料付きイベント', '危ないイベント', '許可外イベント', '平文イベント', '最終日イベント']) {
     assert.equal(byName[name].tagName, 'SPAN', name + ' はリンクにしない');
     assert.ok(!byName[name].href, name + ' に href を付けない');
   }
