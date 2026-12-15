@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { PAGES_VERSION } from './build-pages.mjs';
 import { join } from 'node:path';
 
 // Run only on a finished Pages build. Forecast, records, OCR and statistics
@@ -8,7 +9,7 @@ const out = process.argv[2] || '_site';
 const read = name => readFileSync(join(out, name), 'utf8');
 const write = (name, data) => writeFileSync(join(out, name), data);
 const pins = JSON.parse(readFileSync(new URL('./delivery-hashes.json', import.meta.url)));
-const source = 'https://yoshi1012-play.freefreelife2000.chatgpt.site/meter/';
+const source = 'https://yoshi1012-play.freefreelife2000.chatgpt.site/meter/' + PAGES_VERSION.version + '/';
 const cacheName = 'meter-approved-html-v1';
 const pages = ['index.html', 'calculation-methods.html', 'border-history.html', 'e-border.html'];
 const worker = read('meter-sw.js');

@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-FgQ5ioIYayO2TfyCjQ9+VK9L0rZByJAD26FFP0+nr08='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-a7CH5miBeMOnUwBsq0KwjCrhcy8wSv6DFmSrIY91+3M='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -5113,7 +5113,7 @@ function eventMonthCells(month) {
 const isOfficialURL = v => { try { const h = new URL(v).hostname; return h === 'pococha.com' || h.endsWith('.pococha.com'); } catch { return false; } };
 function eventCalendarURL(v) {
   if (typeof v !== 'string') return '';
-  try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password && !u.port && (isOfficialURL(v) || u.hostname === 'yotei.ember-w.com' || u.hostname === 'github.com' && u.pathname.startsWith('/Yoshi2026s/poco-meter/')) ? u.href : ''; } catch { return ''; }
+  try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password && !u.port && (isOfficialURL(v) || u.hostname === 'yotei.ember-w.com') ? u.href : ''; } catch { return ''; }
 }
 function eventCalendarName(x) {
   const clean = s => String(s || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[＼／]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -5308,14 +5308,14 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   function aoTimeSpan(e){if(!e||!e.start||(e.end&&e.end!==e.start)||!e.startTime||!e.endTime)return '';var m=function(t){var p=String(t).split(':');return +p[0]*60+ +p[1];},d=m(e.endTime)-m(e.startTime);return e.startTime+'〜'+e.endTime+(d>0&&d<=6*60?'（'+Math.floor(d/60)+'時間'+(d%60?d%60+'分':'')+'）':d>6*60&&d<=13*60?'（半日）':d>=23*60?'（1日）':'');}
   function aoMD(d){return d?Number(d.slice(5,7))+'/'+Number(d.slice(8,10)):'';}
   // イベントのリンク先：イベントカレンダー（calculator/event-calendar.mjs の eventCalendarURL）と同じ検証。
-  // https で、pococha.com（とそのサブドメイン）・yotei.ember-w.com・このリポジトリ（github.com/Yoshi2026s/poco-meter/）だけ。
+  // https で、pococha.com（とそのサブドメイン）・yotei.ember-w.comだけ。
   // 貼り付けた公式X・インスタの告知（sns）だけは https の x.com・twitter.com・instagram.com も通す。不合格なら ''（リンクにしない）。
   // PocoEventCalendar は生成ブロックで eventCalendarURL を公開していないため、ここに同じ条件を書く（tests/event-link-url.mjs で一致を確認）。
   function aoEventURL(e){
     var v=e&&e.url;if(typeof v!=='string')return '';
     try{
       var u=new URL(v),h=u.hostname;if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
-      if(h==='pococha.com'||h.slice(-12)==='.pococha.com'||h==='yotei.ember-w.com'||h==='github.com'&&u.pathname.indexOf('/Yoshi2026s/poco-meter/')===0)return u.href;
+      if(h==='pococha.com'||h.slice(-12)==='.pococha.com'||h==='yotei.ember-w.com')return u.href;
       return e.sns&&/^(?:(?:www\.|mobile\.)?(?:x|twitter)\.com|(?:www\.)?instagram\.com)$/.test(h)?u.href:'';
     }catch(err){return '';}
   }
