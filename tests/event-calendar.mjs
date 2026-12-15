@@ -113,7 +113,7 @@ test('第三者候補は正式イベントと同じに並べ（公式未確認�
   assert.equal(displayed.filter(x => x.candidate).length, 1);
   assert.equal(displayed.indexOf(item), 0, '候補を後ろに回さず、イベラスが近い順に並べる（23:59終了なので時刻なしの最終日より上）');
   assert.equal(eventCalendarURL(url), url);
-  assert.equal(eventCalendarURL('https://github.com/Yoshi2026s/poco-meter/blob/HEAD/docs/pococha-event-sources.md#task-1'), 'https://github.com/Yoshi2026s/poco-meter/blob/HEAD/docs/pococha-event-sources.md#task-1');
+  assert.equal(eventCalendarURL('https://github.com/Yoshi2026s/poco-meter/blob/HEAD/docs/pococha-event-sources.md#task-1'), '', 'GitHubの出典はリンクにしない');
   assert.equal(eventCalendarURL('https://example.com/x'), '');
   assert.equal(eventCalendarURL('https://yotei.ember-w.com.evil.example/'), '');
 });

@@ -627,5 +627,51 @@
    }
   ],
   "addedAt": "2026-12-14T08:54:21.541Z"
+ },
+ {
+  "date": "2026-12-12",
+  "close": "22",
+  "channel": "onecarat-table-image",
+  "status": "added",
+  "ranks": 18,
+  "sourceURL": "https://one-carat.com/campus/archives/91064",
+  "images": [
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/7856587a7aa05ebcc6c237449276365f-87.png",
+    "sha256": "06ed1a3fa0b8c8a87e3f23b1cd77fa22804ca1a589784e8c1427ddbf1443211f"
+   },
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/009ef3d5b350294276ee80769dd89f0d-87.png",
+    "sha256": "f214923a62d1997b94cbb5341a7ad2ff01b04d8823e3b36a77db7fe22989e253"
+   },
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/9e7d2c17e9252a43e5d1c449e4cc4506-86.png",
+    "sha256": "7421192df490a8dc0835e53dce88299bf65c976bb442be3cbd6f5763e36887e2"
+   }
+  ],
+  "addedAt": "2026-12-15T04:36:19.741Z"
+ },
+ {
+  "date": "2026-12-12",
+  "close": "24",
+  "channel": "onecarat-table-image",
+  "status": "added",
+  "ranks": 18,
+  "sourceURL": "https://one-carat.com/campus/archives/91065",
+  "images": [
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/ed9d93c0ca55dcf7558add28c04f595e-87.png",
+    "sha256": "441b2a4ccf477e5d294f04c20c5db939586e6aeccc691eac98a4fc920290c88d"
+   },
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/3450ebec7249e16b08849edc8efdbac6-87.png",
+    "sha256": "1e774c4d52648ff7ff25f500de0b4cb923baaf08ea2ffe721de165cd2a5deb19"
+   },
+   {
+    "url": "https://one-carat.com/campus/wp-content/uploads/874e415c5f361e5648e0b04d3294b120-86.png",
+    "sha256": "50de7631ce0c837b728f437cfb1d60e355a4666a320936573839e76a49c2f7cb"
+   }
+  ],
+  "addedAt": "2026-12-15T04:36:19.741Z"
  }
 ]
