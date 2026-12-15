@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-13T03:06:34.282Z",
+ "updatedAt": "2026-12-15T04:37:37.959Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -794,6 +794,24 @@
    "excluded": 0,
    "fetchedAt": null,
    "confirmedAt": "2026-12-13"
+  },
+  {
+   "id": "n3c9c4056a7d6",
+   "title": "【1分でわかる！】Voice-1グランプリ",
+   "url": "https://report.pococha.com/n/n3c9c4056a7d6",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-12-14T22:40:31.000+09:00",
+   "modified": "2026-12-14T22:40:31.000+09:00",
+   "type": "notice",
+   "start": null,
+   "end": null,
+   "periods": [],
+   "ranks": [],
+   "confidence": "none",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": "2026-12-15T04:37:34.268Z"
   },
   {
    "id": "2026-winter-king-event#task-57154f886c",
