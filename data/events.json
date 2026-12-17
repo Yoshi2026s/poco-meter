@@ -1,7 +1,7 @@
 {
  "schema": "poco-events-v1",
  "note": "イベント名・期間・対象ランク・対象（audience）・URLなどの事実だけを記録。本文は保存しない。confidence: high=「開催期間」等の見出し付きの期間を検出 / low=見出しなしの期間 / none=期間を検出できず。使用期限・配信時間・応募や選考などの期間は除外（excluded に件数）。",
- "updatedAt": "2026-12-15T14:55:23.418Z",
+ "updatedAt": "2026-12-17T14:55:06.926Z",
  "sources": [
   {
    "id": "pococha-official-note",
@@ -709,6 +709,70 @@
    "confirmedAt": "2026-12-13"
   },
   {
+   "id": "n7634d069478c",
+   "title": "【💠モデル系イベント】開催スケジュール",
+   "url": "https://report.pococha.com/n/n7634d069478c",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-12-17T19:41:08.000+09:00",
+   "modified": "2026-12-17T20:26:42.000+09:00",
+   "type": "collab",
+   "start": null,
+   "end": null,
+   "periods": [
+    {
+     "start": "2027-01-19",
+     "end": "2027-01-23",
+     "startTime": null,
+     "endTime": null,
+     "label": "『Kimono MUSE』創刊号 専属モデル出演権",
+     "labeled": true,
+     "ranks": []
+    },
+    {
+     "start": "2027-01-05",
+     "end": "2027-01-09",
+     "startTime": null,
+     "endTime": null,
+     "label": "【モデル系イベント】開催スケジュール",
+     "labeled": true,
+     "ranks": []
+    },
+    {
+     "start": "2027-01-12",
+     "end": "2027-01-16",
+     "startTime": null,
+     "endTime": null,
+     "label": "【モデル系イベント】開催スケジュール",
+     "labeled": true,
+     "ranks": []
+    }
+   ],
+   "ranks": [],
+   "confidence": "high",
+   "audience": [],
+   "excluded": 2,
+   "fetchedAt": "2026-12-17T14:54:59.334Z"
+  },
+  {
+   "id": "ymgkzxgv5p7",
+   "title": "「Pococha」が「ほくりくアイドル部NEXT松井祐香里オーディション」と連動！Pocochaでしか見られない限定配信を1年間お届け",
+   "url": "https://www.pococha.com/ja/news/ymgkzxgv5p7",
+   "sourceId": "pococha-official-site",
+   "sourceKind": "official",
+   "published": "2026-12-17T04:00:06.355Z",
+   "modified": "2026-12-17T04:00:06.355Z",
+   "type": "collab",
+   "start": null,
+   "end": null,
+   "periods": [],
+   "ranks": [],
+   "confidence": "none",
+   "audience": [],
+   "excluded": 1,
+   "fetchedAt": "2026-12-17T14:55:05.104Z"
+  },
+  {
    "id": "2026-winter-king-event#task-b8b0d2b154",
    "title": "あなたが〇〇王 2026年冬 演奏王",
    "url": "https://www.pococha.com/ja-jp/lp/2026-winter-king-event#task-b8b0d2b154",
@@ -812,6 +876,24 @@
    "audience": [],
    "excluded": 0,
    "fetchedAt": "2026-12-15T04:37:34.268Z"
+  },
+  {
+   "id": "nbc64e21250b3",
+   "title": "画像で確認！ポイントプライズ",
+   "url": "https://report.pococha.com/n/nbc64e21250b3",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-12-14T19:01:17.000+09:00",
+   "modified": "2026-12-14T19:08:57.000+09:00",
+   "type": "notice",
+   "start": null,
+   "end": null,
+   "periods": [],
+   "ranks": [],
+   "confidence": "none",
+   "audience": [],
+   "excluded": 0,
+   "fetchedAt": "2026-12-17T14:55:01.264Z"
   },
   {
    "id": "2026-winter-king-event#task-57154f886c",
@@ -1160,6 +1242,26 @@
    ],
    "excluded": 0,
    "fetchedAt": "2026-12-08T20:04:44.624Z"
+  },
+  {
+   "id": "n2298c8b3c112",
+   "title": "【12/25限定】Celebration Partyリスナーミッションでもらえるプロフ背景と達成条件まとめ",
+   "url": "https://report.pococha.com/n/n2298c8b3c112",
+   "sourceId": "pococha-official-note",
+   "sourceKind": "official",
+   "published": "2026-12-08T11:28:51.000+09:00",
+   "modified": "2026-12-10T19:47:38.000+09:00",
+   "type": "mission",
+   "start": null,
+   "end": null,
+   "periods": [],
+   "ranks": [],
+   "confidence": "none",
+   "audience": [
+    "リスナー"
+   ],
+   "excluded": 0,
+   "fetchedAt": "2026-12-17T14:55:03.199Z"
   },
   {
    "id": "nf5f06dfb80cb",
