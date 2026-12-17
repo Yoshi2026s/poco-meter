@@ -3,7 +3,7 @@
 <head>
 <!-- sites-host-context -->
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-a7CH5miBeMOnUwBsq0KwjCrhcy8wSv6DFmSrIY91+3M='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qKhDscg9AgudR1gCaqTooFMs7QdrOEauY1jAvcP0l6E=' 'sha256-5GJp4NhnKzWfWqWegVQQYXigtbD7oHVZByq2xge/7XY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="pococha-app" content="meter-offline-v1">
 <!-- offline-head:start -->
 <link rel="manifest" href="/meter.webmanifest">
@@ -2100,15 +2100,15 @@ html.always-on-mode body #mini.main-screen #miniNowTime{font-size:clamp(18px,5.5
 :root body #mini.main-screen .main-card .ao-sns{border-top-color:#b2d6e4}
 :root body #mini.main-screen .main-card .ao-sns-body{display:grid;gap:6px;padding-top:4px}
 :root body #mini.main-screen .main-card .ao-sns-label{display:block;margin:0;font-size:12px!important;font-weight:700;color:#2c4a6b!important}
-:root body #mini.main-screen .main-card .ao-sns textarea,:root body #mini.main-screen .main-card .ao-sns input{box-sizing:border-box;width:100%;min-width:0;min-height:40px;margin:0;padding:6px 8px!important;border-radius:8px;border:1px solid #7fa6d1!important;background:#fff!important;color:#17283a!important;font-size:16px!important;line-height:1.4;box-shadow:none!important}
+:root body #mini.main-screen .main-card .ao-sns textarea,:root body #mini.main-screen .main-card .ao-sns input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:6px 8px!important;border-radius:8px;border:1px solid #7fa6d1!important;background:#fff!important;color:#17283a!important;font-size:16px!important;line-height:1.4;box-shadow:none!important}
 :root body #mini.main-screen .main-card .ao-sns textarea{min-height:84px;resize:vertical}
 :root body #mini.main-screen .main-card .ao-sns-row{display:grid;gap:4px}
-:root body #mini.main-screen .main-card .ao-sns-btn{min-height:40px;padding:6px 12px!important;border-radius:8px;border:1px solid #0d3b66!important;background:#1763b5!important;color:#fff!important;font-size:14px!important;font-weight:800;box-shadow:none!important}
-:root body #mini.main-screen .main-card .ao-sns-result{margin:0;font-size:13px!important;font-weight:700;color:#17283a!important}
+:root body #mini.main-screen .main-card .ao-sns-btn{min-height:48px;padding:6px 12px!important;border-radius:8px;border:1px solid #0d3b66!important;background:#1763b5!important;color:#fff!important;font-size:14px!important;font-weight:800;box-shadow:none!important}
+:root body #mini.main-screen .main-card .ao-sns-result{margin:0;overflow-wrap:anywhere;font-size:13px!important;font-weight:700;color:#17283a!important}
 :root body #mini.main-screen .main-card .ao-sns-list{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 :root body #mini.main-screen .main-card .ao-sns-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:8px;background:#fff;font-size:13px!important;color:#17283a!important}
 :root body #mini.main-screen .main-card .ao-sns-list li span{min-width:0;overflow-wrap:anywhere}
-:root body #mini.main-screen .main-card .ao-sns-list button{flex:none;min-width:44px;min-height:32px;padding:0 8px!important;border-radius:8px;border:1px solid #b42318!important;background:#fff!important;color:#b42318!important;font-size:13px!important;font-weight:800;box-shadow:none!important}
+:root body #mini.main-screen .main-card .ao-sns-list button{flex:none;min-width:48px;min-height:48px;padding:0 8px!important;border-radius:8px;border:1px solid #b42318!important;background:#fff!important;color:#b42318!important;font-size:13px!important;font-weight:800;box-shadow:none!important}
 :root body #mini.main-screen .main-card .ao-cal-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0}
 :root body #mini.main-screen .main-card .ao-cal-pick label{display:grid;gap:2px;min-width:0;font-size:12px!important;font-weight:700;color:#17283a!important}
 :root body #mini.main-screen .main-card .ao-cal-pick select{width:100%;min-width:0;min-height:36px;padding:0 6px!important;border-radius:8px;font-size:14px!important;font-weight:800}
@@ -2941,7 +2941,10 @@ html:root body #titleTop > header.card > .header-main > h1 {display:block!import
   function markStorageConflict(cleared){storageConflict=true;storageFailed=true;var status=document.getElementById('storageStatus');if(status){status.hidden=false;status.textContent=cleared?'保存データが別の画面で削除されました。この画面からは戻しません。必要な内容をバックアップしてから再読み込みしてください。':'別の画面で保存データが変更されました。この画面からは上書きしません。ここでの変更をバックアップしてから再読み込みしてください。';}if(typeof offlineReady==='boolean')renderOfflineStatus();}
   function save(){if(storageConflict){storageFailed=true;return false;}try{
     var existing=localStorage.getItem(KEY);if(existing!==lastSavedRaw){markStorageConflict(existing===null);return false;}
-    var encoded=JSON.stringify(packStoredState(state));if(encoded!==lastSavedRaw){localStorage.setItem(KEY,encoded);lastSavedRaw=encoded;}
+    // 入力中の計算は即時更新するが、画面切替や別の設定の保存で打ちかけの値を確定しない。
+    var packed=packStoredState(state);
+    if(currentEdit&&currentEdit.pending){packed.current=currentEdit.value;packed.currentSavedAt=currentEdit.savedAt;}
+    var encoded=JSON.stringify(packed);if(encoded!==lastSavedRaw){localStorage.setItem(KEY,encoded);lastSavedRaw=encoded;}
     storageFailed=false;var status=document.getElementById('storageStatus');if(status){if(loadWarning){status.hidden=false;status.textContent=LOAD_WARNING_TEXT;}else status.hidden=true;}if(typeof offlineReady==='boolean')renderOfflineStatus();return true;
   }catch(e){storageFailed=true;var status=document.getElementById('storageStatus');if(status){status.hidden=false;status.textContent='自動保存できません。この画面を閉じる前にバックアップをコピーして控えてください。';}if(typeof offlineReady==='boolean')renderOfflineStatus();return false;}}
 
@@ -4166,7 +4169,7 @@ html:root body #titleTop > header.card > .header-main > h1 {display:block!import
   var numericComposing={};
   function isNumericComposing(el,e){return !!(numericComposing&&numericComposing[el.id])||!!(e&&(e.isComposing||e.keyCode===229));}
   function prepareNumericEdit(el){delete numericComposing[el.id];var text=el.value;if(readNumber(text)===null)return;var plain=text.replace(/[,，、､]/g,'');if(plain===text)return;var start=el.selectionStart,end=el.selectionEnd,direction=el.selectionDirection;el.value=plain;if(start!==null&&end!==null)el.setSelectionRange(text.slice(0,start).replace(/[,，、､]/g,'').length,text.slice(0,end).replace(/[,，、､]/g,'').length,direction||'none');}
-  function numericInput(el,key){var n=readNumber(el.value);if(key==='target'&&(n===null||n<=0||String(n)!==state.target))$('manualTargetMsg').textContent='';if(n===null){flagInput(el,pointInputError(el.value,key));if(key==='target')refreshManualGoal();return;}if(key==='target'&&(el.value.trim()===''||n<=0)){flagInput(el,'目標値は1以上の数値を入力してください。設定済みの目標は保持しています。消去する場合はリセットを押してください。');refreshManualGoal();return;}flagInput(el,'');if(key==='current'){commitCurrent(n,{editElement:el});return;}if(String(n)===state.target){syncTargetInputs(false);refreshManualGoal();return;}clearTargetResetUndo();state[key]=String(n);clearPick();save();update();}
+  function numericInput(el,key){var n=readNumber(el.value);if(key==='target'&&(n===null||n<=0||String(n)!==state.target))$('manualTargetMsg').textContent='';if(n===null){if(key==='current')cancelCurrentPreview(el);flagInput(el,pointInputError(el.value,key));if(key==='target')refreshManualGoal();return;}if(key==='target'&&(el.value.trim()===''||n<=0)){flagInput(el,'目標値は1以上の数値を入力してください。設定済みの目標は保持しています。消去する場合はリセットを押してください。');refreshManualGoal();return;}flagInput(el,'');if(key==='current'){commitCurrent(n,{editElement:el});return;}if(String(n)===state.target){syncTargetInputs(false);refreshManualGoal();return;}clearTargetResetUndo();state[key]=String(n);clearPick();save();update();}
   function refreshManualGoal(){var source=document.activeElement===$('targetMini')?$('targetMini'):$('target'),text=source.value.trim(),n=readNumber(text),msg=$('manualTargetMsg');$('applyManualTarget').disabled=!!(numericComposing.target||numericComposing.targetMini)||!text||n===null||n<=0;$('manualTargetMode').textContent=inputErrors&&(inputErrors.target||inputErrors.targetMini)?'入力を確認':state.target===''?(automaticDataMissing?'データ無し':'未設定'):state.targetOrigin&&state.targetOrigin.kind==='reference'?'表から設定':state.pick===''?'手入力':'集計から設定';if(msg.textContent&&(msg.dataset.target!==state.target||state.pick!==''))msg.textContent='';}
   function numericActionMessage(id,text,persisted){var el=$(id),failed=persisted===false||storageFailed;el.className=failed?'toast err':'toast';el.textContent=text+(failed?' この画面のみの反映です。端末へ保存できていません。':'');}
   function focusRestoredInput(id,shouldFocus){if(!shouldFocus)return;var el=$(id);el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'auto'});}
@@ -4186,19 +4189,26 @@ html:root body #titleTop > header.card > .header-main > h1 {display:block!import
     el.addEventListener('compositionstart',function(){numericComposing[id]=true;if(key==='current'&&document.activeElement===this){beginCurrentEdit(this);currentEdit.compositionPending=true;}if(key==='target')refreshManualGoal();});
     el.addEventListener('input',function(e){if(isNumericComposing(this,e))return;numericInput(this,key);});
     el.addEventListener('change',function(e){if(isNumericComposing(this,e))return;numericInput(this,key);});
-    el.addEventListener('compositionend',function(){delete numericComposing[id];if(key==='current'&&currentEdit&&currentEdit.id===id)currentEdit.compositionPending=false;numericInput(this,key);if(key==='current'&&document.activeElement!==this)finishCurrentEdit(this);});
+    el.addEventListener('compositionend',function(){delete numericComposing[id];if(key==='current'&&currentEdit&&currentEdit.id===id)currentEdit.compositionPending=false;numericInput(this,key);if(key==='current'&&document.activeElement!==this){confirmCurrent(this);finishCurrentEdit(this);}});
   });
     ['deadline'].forEach(function(id){
     $(id).addEventListener('input',function(){if(toMins(this.value)===null){flagInput(this,'締め時刻は00:00〜23:59の時刻を入力してください。');return;}flagInput(this,'');if(id==='deadline')prepareCutoffTarget(this.value);state[id]=this.value;save();update();});
   });
   ['currentTop','currentMini'].forEach(function(id){$(id).value=$('current').value;flagInput($(id),'');});
   var currentUndo=null,currentEdit=null;
-  function beginCurrentEdit(el,force){if(force||!currentEdit||currentEdit.id!==el.id)currentEdit={id:el.id,value:state.current,savedAt:state.currentSavedAt};}
+  function beginCurrentEdit(el,force){if(force||!currentEdit||currentEdit.id!==el.id)currentEdit={id:el.id,value:state.current,savedAt:state.currentSavedAt,undo:currentUndo};}
+  function cancelCurrentPreview(el){
+    if(!currentEdit||currentEdit.id!==el.id||!currentEdit.pending)return;
+    state.current=currentEdit.value;state.currentSavedAt=currentEdit.savedAt;currentUndo=currentEdit.undo;
+    currentEdit.pending=false;renderCurrentUndo();update();
+  }
   function finishCurrentEdit(el){if(!el||currentEdit&&currentEdit.id===el.id)currentEdit=null;}
   function renderCurrentUndo(){var miniUndo=$('miniUndoCurrent');if(miniUndo){miniUndo.disabled=!currentUndo;miniUndo.setAttribute('aria-label',currentUndo?'戻す：現在値を '+fmt(parseNum(currentUndo.value))+' ptに戻す':'戻す：直前の現在値はありません');}var button=$('undoCurrent');if(button){button.disabled=!currentUndo;button.setAttribute('aria-label',currentUndo?'現在値を '+fmt(parseNum(currentUndo.value))+' ptに戻す':'現在値を戻す操作はありません');}}
   function resetCurrentUndo(){currentUndo=null;currentEdit=null;numericComposing={};renderCurrentUndo();var msg=$('currentActionMsg');if(msg)msg.textContent='';}
-  function commitCurrent(v,options){options=options||{};var next=String(Math.min(MAX_VALUE,Math.max(0,v))),changed=next!==state.current,el=options.editElement;if(el&&document.activeElement===el)beginCurrentEdit(el);if(changed){var previous=el&&currentEdit&&currentEdit.id===el.id?currentEdit:{value:state.current,savedAt:state.currentSavedAt};currentUndo={value:previous.value,savedAt:previous.savedAt};var msg=$('currentActionMsg');if(msg){msg.className='toast';msg.textContent='';}}state.current=next;if(changed||options.refresh)state.currentSavedAt=Date.now();if(options.format){['current','currentTop','currentMini'].forEach(function(id){$(id).value=fmt(parseNum(state.current));flagInput($(id),'');});}renderCurrentUndo();var persisted=save();update();return !!persisted&&!storageFailed;}
-  function confirmCurrent(el,explicit){if(isNumericComposing(el))return false;var n=readNumber(el.value);if(n===null){flagInput(el,pointInputError(el.value,'current'));return false;}flagInput(el,'');var before=currentEdit&&currentEdit.id===el.id?parseNum(currentEdit.value):null,cleared=!normText(el.value).trim();el.value=fmt(n);commitCurrent(n,{editElement:el,refresh:!!explicit});var warning=cleared&&before>0?'空欄のため現在値を0 ptにしました（前回 '+fmt(before)+' pt）。':currentMagnitudeWarning(before,n);if(warning)setCurrentInputMsg(el,warning,true);else if(currentReadingShown[el.id])setCurrentInputMsg(el,'');currentReadingShown[el.id]=false;return true;}
+  function commitCurrent(v,options){options=options||{};var next=String(Math.min(MAX_VALUE,Math.max(0,v))),changed=next!==state.current,el=options.editElement;if(el&&document.activeElement===el)beginCurrentEdit(el);
+    if(el&&currentEdit&&currentEdit.id===el.id)currentEdit.pending=!options.confirm;
+    if(changed){var previous=el&&currentEdit&&currentEdit.id===el.id?currentEdit:{value:state.current,savedAt:state.currentSavedAt};currentUndo={value:previous.value,savedAt:previous.savedAt};var msg=$('currentActionMsg');if(msg){msg.className='toast';msg.textContent='';}}state.current=next;if(changed||options.refresh)state.currentSavedAt=Date.now();if(options.format){['current','currentTop','currentMini'].forEach(function(id){$(id).value=fmt(parseNum(state.current));flagInput($(id),'');});}renderCurrentUndo();if(currentEdit&&currentEdit.pending){update();return false;}var persisted=save();update();return !!persisted&&!storageFailed;}
+  function confirmCurrent(el,explicit){if(isNumericComposing(el))return false;var n=readNumber(el.value);if(n===null){cancelCurrentPreview(el);flagInput(el,pointInputError(el.value,'current'));return false;}flagInput(el,'');var before=currentEdit&&currentEdit.id===el.id?parseNum(currentEdit.value):null,cleared=!normText(el.value).trim();el.value=fmt(n);commitCurrent(n,{editElement:el,confirm:true,refresh:!!explicit});var warning=cleared&&before>0?'空欄のため現在値を0 ptにしました（前回 '+fmt(before)+' pt）。':currentMagnitudeWarning(before,n);if(warning)setCurrentInputMsg(el,warning,true);else if(currentReadingShown[el.id])setCurrentInputMsg(el,'');currentReadingShown[el.id]=false;return true;}
   // 入力中は読み取った値を見せ、確定時に前回の10倍以上・前回より少ない値なら確認を出す（値は書き換えない）。空欄で確定して0になったときも取り消し付きで知らせる。
   var currentReadingShown={};
   function currentManText(n){var man=Math.round(n/1000)/10;return man>=1?'（約'+man.toLocaleString('ja-JP')+'万）':'';}
@@ -4660,6 +4670,7 @@ html:root body #titleTop > header.card > .header-main > h1 {display:block!import
     if(event.storageArea&&event.storageArea!==localStorage)return;
     if(event.key==='pococha-e-display-v1'){statsCache={};update();return;}
     if(event.key==='pococha-meter-hud-v1'||event.key==='pococha-meter-items-window-v1')return;
+    if(event.key===SNS_KEY||event.key===null)snsAfterChange();
     if(event.key===null){draftConflict=true;markStorageConflict(true);return;}
     if(event.key===KEY){if(event.newValue!==lastSavedRaw)markStorageConflict(event.newValue===null);return;}
     if(event.key===DRAFT_KEY&&event.newValue!==lastDraftRaw){draftConflict=true;setEditorMessage('別の画面で下書きが変更されました。この入力をバックアップしてから再読み込みしてください。','error');return;}
@@ -5291,9 +5302,21 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   // 公式X・インスタの告知（貼り付け）。X・インスタは規約で自動収集が禁止のため、利用者が貼った投稿文をこの端末で読み取り、
   // 事実だけの「共有用の1行」（投稿日｜名前｜開催期間：…｜対象：…｜URL）を端末に保存する（本文は保存しない）。
   var SNS_KEY='pococha-meter-sns-events-v1',SNS_SCHEMA='poco-sns-events-v1',snsCache={raw:null,events:[]},snsVersion=0;
-  function snsSaved(){try{var d=JSON.parse(localStorage.getItem(SNS_KEY)||'null');return d&&d.schema===SNS_SCHEMA&&Array.isArray(d.lines)?d.lines.filter(function(x){return typeof x==='string'&&x;}):[];}catch(e){return [];}}
-  function snsStore(lines){try{localStorage.setItem(SNS_KEY,JSON.stringify({schema:SNS_SCHEMA,lines:lines}));}catch(e){}snsVersion++;snsCache.raw=null;}
-  function snsEvents(){var lines=snsSaved(),raw=lines.join(String.fromCharCode(10));if(snsCache.raw!==raw){snsCache={raw:raw,events:lines.map(function(l){try{return PocoEventParse.snsLineEvent(l);}catch(e){return null;}}).filter(Boolean)};}return snsCache.events;}
+  // 未登録は空配列。読み取れない記録は空扱いで上書きしない。
+  function snsSaved(){
+    try{
+      var raw=localStorage.getItem(SNS_KEY);
+      if(raw===null)return [];
+      var d=JSON.parse(raw);
+      if(d&&d.schema===SNS_SCHEMA&&Array.isArray(d.lines)&&d.lines.every(function(x){return typeof x==='string'&&x.trim();}))return d.lines;
+    }catch(e){}
+    return null;
+  }
+  function snsStore(lines){
+    try{localStorage.setItem(SNS_KEY,JSON.stringify({schema:SNS_SCHEMA,lines:lines}));return true;}
+    catch(e){aoSet('aoSnsResult','告知の変更を保存できませんでした。端末の空き容量やブラウザーの保存設定を確認してください。');return false;}
+  }
+  function snsEvents(){var lines=snsSaved()||[],raw=lines.join(String.fromCharCode(10));if(snsCache.raw!==raw){snsCache={raw:raw,events:lines.map(function(l){try{return PocoEventParse.snsLineEvent(l);}catch(e){return null;}}).filter(Boolean)};}return snsCache.events;}
   // その日の貼り付けイベント（予想データの days[日].events と同じ形）
   function snsDay(date){var out=[];snsEvents().forEach(function(ev){out=out.concat(PocoEventParse.snsDayItems(ev,date));});return out;}
   // 予想データのイベントに貼り付けのものを足す（同じ名前・同じ開始日は足さない）
@@ -5613,20 +5636,47 @@ return {createEventCalendar:createEventCalendar,eventCalendarMonth:eventCalendar
   // 公式X・インスタの告知の貼り付け：読み取り → 端末に保存 → 一覧・カレンダーへ。保存済みの一覧（削除ボタンつき）と共有用の行のコピー。
   function snsTodayISO(){var n=jstNow();return n.y+'-'+String(n.m).padStart(2,'0')+'-'+String(n.d).padStart(2,'0');}
   function snsLineText(l){var ev=null;try{ev=PocoEventParse.snsLineEvent(l);}catch(e){}var p=ev&&ev.periods[0];if(!p)return l;return aoEventName({title:ev.title,label:p.label})+' '+aoMD(p.start)+(aoTimeSpan(p)?' '+aoTimeSpan(p):(p.end&&p.end!==p.start?'〜'+aoMD(p.end):'')+(p.endTime?' '+p.endTime+'まで':''))+(p.ranks&&p.ranks.length||ev.ranks.length?'（'+PocoEventParse.rankText(p.ranks&&p.ranks.length?p.ranks:ev.ranks)+'）':'');}
-  function snsRenderList(){
-    var ul=$('aoSnsList');if(!ul)return;ul.textContent='';var lines=snsSaved();
-    lines.forEach(function(l,i){var li=document.createElement('li'),t=document.createElement('span'),b=document.createElement('button');t.textContent=snsLineText(l);b.type='button';b.textContent='削除';b.setAttribute('aria-label',t.textContent+' を削除');
-      b.addEventListener('click',function(){var cur=snsSaved(),k=cur.indexOf(l);if(k>=0)cur.splice(k,1);snsStore(cur);snsAfterChange('削除しました。');});li.appendChild(t);li.appendChild(b);ul.appendChild(li);});
+  function snsLoadForEdit(){
+    var lines=snsSaved();
+    if(!lines)aoSet('aoSnsResult','保存済みの告知を読み込めません。記録を保護するため変更を中止しました。');
+    return lines;
   }
-  function snsAfterChange(msg){aoSet('aoSnsResult',msg);alwaysOnEventsKey='';hitCalKey='';snsRenderList();renderAlwaysOn();renderHitCalendar();}
+  function snsRenderList(){
+    var ul=$('aoSnsList');if(!ul)return;
+    var lines=snsLoadForEdit();if(!lines)return;
+    ul.textContent='';
+    lines.forEach(function(l){
+      var li=document.createElement('li'),t=document.createElement('span'),b=document.createElement('button');
+      t.textContent=snsLineText(l);b.type='button';b.textContent='削除';b.setAttribute('aria-label',t.textContent+' を削除');
+      b.addEventListener('click',function(){
+        var cur=snsLoadForEdit();if(!cur)return;
+        var k=cur.indexOf(l);
+        if(k<0){snsAfterChange('この告知はすでに削除されています。');return;}
+        cur.splice(k,1);
+        if(snsStore(cur))snsAfterChange('削除しました。');
+      });
+      li.appendChild(t);li.appendChild(b);ul.appendChild(li);
+    });
+  }
+  function snsAfterChange(msg){
+    if(msg)aoSet('aoSnsResult',msg);
+    snsVersion++;snsCache.raw=null;alwaysOnEventsKey='';hitCalKey='';
+    snsRenderList();renderAlwaysOn();renderHitCalendar();
+  }
   function snsRead(){
     var text=$('aoSnsText').value||'',posted=$('aoSnsDate').value||snsTodayISO(),url=String($('aoSnsUrl').value||'').trim();
     if(!text.trim()){aoSet('aoSnsResult','投稿文を貼り付けてください。');return [];}
     if(url&&!/^https:\/\/(?:(?:www\.|mobile\.)?(?:x|twitter)\.com|(?:www\.)?instagram\.com)\/\S+$/.test(url)){aoSet('aoSnsResult','URLは公式X（x.com）か公式インスタ（instagram.com）の投稿のものを入れてください（空欄でも追加できます）。');return [];}
     var lines=[];try{lines=PocoEventParse.snsLines(PocoEventParse.snsEvent(text,{posted:posted,url:url}),{posted:posted,url:url});}catch(e){lines=[];}
     if(!lines.length){aoSet('aoSnsResult','期間を読み取れませんでした。「11/15 12:00〜23:59」「本日21時〜24時」のように日付と時間の範囲が入っているか確認してください。');return [];}
-    var cur=snsSaved();lines.forEach(function(l){if(cur.indexOf(l)<0)cur.push(l);});snsStore(cur.slice(-200));$('aoSnsText').value='';
-    snsAfterChange(lines.length+'件を追加しました（この端末だけ）：'+lines.map(snsLineText).join('、'));return lines;
+    var cur=snsLoadForEdit();if(!cur)return [];
+    var added=[];
+    lines.forEach(function(l){if(cur.indexOf(l)<0){cur.push(l);added.push(l);}});
+    if(!added.length){snsAfterChange('この告知はすでに登録されています。');return [];}
+    if(cur.length>200){aoSet('aoSnsResult','保存できる告知は200件までです。不要な告知を削除してから、もう一度追加してください。');return [];}
+    if(!snsStore(cur))return [];
+    $('aoSnsText').value='';
+    snsAfterChange(added.length+'件を追加しました（この端末だけ）：'+added.map(snsLineText).join('、'));return added;
   }
   if($('aoSns')){
     $('aoSns').addEventListener('toggle',function(){if(this.open){if(!$('aoSnsDate').value)$('aoSnsDate').value=snsTodayISO();snsRenderList();}});
