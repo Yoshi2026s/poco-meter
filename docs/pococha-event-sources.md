@@ -20,6 +20,17 @@
 
 - クリスマス スキンケアプレゼントイベント（LIVESTAR）：12/21 00:00〜12/27 23:59。12/14付主催記事本文を確認。PocochaはLIVESTAR所属で12/17時点の配信開始済み〜D2が対象、フォーム申込も12/27 23:59締切。Pococha側は期間内2万pt以上の達成者を順位付けし、1〜2位は3点、3位は2点、4〜6位は1点の韓国ボディーケア用品。商品はランダム、連絡発送は1/4以降。TikTokとは別順位、達成者全員への配布ではない。Pococha運営公式確認やランク一般開放と混同しない。 https://livestar-tokyo.co.jp/christmas-skincare-present-event-2026/
 
+### 参考・昼の再確認
+
+- 12/17 11:59開始回。既定ブランチf819b0b493d05eef03217eb6d3de8b4c5bbd2646、AGENTS・CODEMAP/HANDOVER・既存入力/生成経路を再確認。PR244は先頭16cb402d9bd8b206624954bf2fa901aada8f46e2・未マージ・レビュー0件。直近の既定ブランチ資料保存成功PR241（12/14 12:07日本時間）の24時間前まで重ね、PR内の前回記録も参照して重複を避ける。公式note先頭、EMBER12/15 19:39版131件、321一覧に新開催日程の確定追加なし。 https://report.pococha.com/ ・ https://yotei.ember-w.com/events/2026-12/ ・ https://321.inc/event
+- 今日終了の20Stars S帯とリスナーミッション、楽器演奏王、今日12:00開始のデビューぽこトレ/ピンキ候補は前回記録維持。明日Voice-1・癒し王・聖恋LIVE19時、12/19〜21 Rain Tree現地企画を再照合。DeNA記事本文でファミリー申請条件の12/18 23:59時点5Kを再確認。翌年ウォッチパーティーの対象については既存の現行LPと旧記事の矛盾記録を維持し、古い条件を上書き採用しない。 https://report.pococha.com/n/n6bfccb14eefa ・ https://dena.com/jp/news/5484/ ・ https://www.pococha.com/ja-jp/lp/raintree-seoul-202612
+- LIVESTARスキンケア企画の期間・D2までの対象・2万pt・プライズを主催本文再確認、同じ開催として既存記録へ集約。個人note/Instagram/YouTube関連、日付・出演者・プライズ別表記の横断検索も実施。X直接本文・アプリ内通知・新規動画説明欄は追加確認に至らず。SNS転載は発見経路としてのみ扱い、独立した公式裏付けには数えない。 https://livestar-tokyo.co.jp/christmas-skincare-present-event-2026/
+
+### 未確認・保留（昼の新規確認）
+
+- NEXT 松井祐香里オーディション 特別企画：SNS転載本文から公式LPへ追跡し、公開HTML埋込画像f2d5540a-b43e-4586-ac08-2821aca0c3fe.png全体を実視認。特別ライブ・メンバーリレー等のPococha配信を案内、配信アカウントはNEXT松井祐香里オーディション。画像の第1次募集12/16〜1/20は出演者募集の期間で、Pococha配信企画の開始終了とは区別。応募資格は2027/4/1時点12〜30歳・北陸在住または居住可能な方、応募はリンク先主催サイト。主催応募ページは取得エラー、個別配信日時・参加方法詳細・視聴プライズは記載を確認できず、カレンダーの確定開催行には追加しない。 https://www.pococha.com/ja-jp/lp/mro-hokuriku-idol-202612 ・ https://hkrk.jp/next-audition/ ・ https://www.pococha.com/ja-jp/app/users/057e535c-aa36-4025-bc06-5e9b8bd571f4
+- 誕生日アイテムランキング12月編の2026年12月終了案内は、公開SNS転載の検索断片で発見。公式X原文と直接LP本文での終了確認には至らず、運営公式確定や321等の事務所誕生日イベント終了と混同しない。やぎ座アイテム復刻12/22〜1/19・新ポコガチャも転載本文にあるが、アプリ内企画の正式期間は直接資料で継続照合。 https://www.teapawt.net/pococha_jp ・ https://www.sotwe.com/pococha_jp
+
 ## 2026-12-16（日本時間）
 
 ### 参考・横断再照合
