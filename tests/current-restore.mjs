@@ -11,6 +11,41 @@ const saved = (savedAt, current = '160000') => ({ target: '500000', current, cur
 const restoreButton = p => p.element('miniActionMsg').childNodes.find(node => node.id === 'restoreLastCurrent');
 const memory = (entries) => { const m = new Map(entries); return { m, localStorage: { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } }; };
 
+test('入力途中の画面切替で、前回確定した現在値と時刻を失わない', () => {
+  for (const text of ['6', '', '6x']) {
+    const store = memory([[KEY, JSON.stringify(saved(at - 60000, '500000'))]]);
+    const p = pageEngine(undefined, store), el = p.element('currentMini');
+    el.focus();
+    for (const value of ['6', text]) {
+      el.value = value;
+      el.dispatchEvent(new Event('input'));
+    }
+    p.document.hidden = true;
+    p.dispatchDocument('visibilitychange');
+    p.dispatchWindow('pagehide');
+    const original = JSON.parse(store.m.get(KEY));
+    assert.equal(original.current, '500000');
+    assert.equal(original.currentSavedAt, at - 60000);
+    const reopened = pageEngine(undefined, {...store, ...phone});
+    restoreButton(reopened).onclick();
+    assert.equal(reopened.element('currentMini').value, '500,000');
+  }
+});
+
+test('計算は即時更新し、入力欄から離れると保存。誤入力の途中の桁は残さない', () => {
+  const p = pageEngine(saved(at - 60000, '500000')), el = p.element('currentMini');
+  const type = value => { el.value = value; el.dispatchEvent(new Event('input')); };
+  el.focus(); type('6');
+  assert.equal(p.element('currentTop').value, '6');
+  assert.equal(JSON.parse(p.stored.get(KEY)).current, '500000');
+  type('60K'); el.blur();
+  assert.equal(JSON.parse(p.stored.get(KEY)).current, '60000');
+  el.focus(); type('9'); type('9x'); el.blur(); p.dispatchWindow('pagehide');
+  assert.equal(el.value, '9x');
+  assert.equal(p.element('currentTop').value, '60,000');
+  assert.equal(JSON.parse(p.stored.get(KEY)).current, '60000');
+});
+
 test('R01 スマホ起動は0から始め、同じ締めまでの前回入力を戻せる', () => {
   const p = pageEngine(saved(at - 30 * 60e3 + 30e3), phone);
   assert.equal(p.element('currentMini').value, '0');
