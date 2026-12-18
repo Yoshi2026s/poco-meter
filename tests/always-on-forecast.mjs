@@ -221,6 +221,62 @@ assert.equal(e.aoTimeSpan({start: '2026-11-14', end: '2026-11-14', startTime: '2
 // 画面：貼り付け欄（X・インスタは自動収集しない旨の説明・投稿日・URL・読み取り・共有用の行のコピー）
 for (const id of ['aoSns', 'aoSnsText', 'aoSnsDate', 'aoSnsUrl', 'aoSnsRead', 'aoSnsResult', 'aoSnsList']) assert.ok(html.includes('id="' + id + '"'), id);
 assert.ok(html.includes('規約で自動収集が禁止のため自動では取りに行きません'));
+// 告知の追加・削除で端末保存に失敗しても入力や記録を失わない。
+{
+  const key = 'pococha-meter-sns-events-v1', post = '夜の部ランキング 本日21時〜24時';
+  const data = new Map();
+  let fail = true, writes = 0;
+  const localStorage = {
+    getItem: k => data.get(k) ?? null,
+    setItem(k, v) {
+      if (k === key) {
+        writes++;
+        if (fail) throw Error('quota');
+      }
+      data.set(k, v);
+    }
+  };
+  const p = pageEngine(undefined, {localStorage}), el = p.element;
+  const input = el('aoSnsText'), result = el('aoSnsResult'), list = el('aoSnsList');
+  // DOMの代用品でも textContent = '' で一覧の子要素を空にする。
+  Object.defineProperty(list, 'textContent', {set(value) { assert.equal(value, ''); this.innerHTML = ''; }});
+  const add = () => el('aoSnsRead').dispatchEvent(new Event('click'));
+  el('aoSnsDate').value = '2026-01-06';
+  input.value = post; add();
+  assert.match(result.textContent, /保存できません/);
+  assert.equal(input.value, post);
+  assert.equal(data.has(key), false);
+  fail = false; add();
+  assert.equal(input.value, '');
+  assert.match(result.textContent, /^1件を追加/);
+  const raw = data.get(key), line = JSON.parse(raw).lines[0];
+  input.value = post; add();
+  assert.match(result.textContent, /すでに登録/);
+  assert.equal(writes, 2);
+  const remove = () => list.childNodes[0].childNodes[1].dispatchEvent(new Event('click'));
+  fail = true; remove();
+  assert.match(result.textContent, /保存できません/);
+  assert.equal(data.get(key), raw);
+  assert.equal(list.childNodes.length, 1);
+  fail = false;
+  for (const bad of ['{', JSON.stringify({schema: 'poco-sns-events-v1', lines: [line, null]})]) {
+    data.set(key, bad); add(); remove();
+    assert.match(result.textContent, /読み込めません/);
+    assert.equal(data.get(key), bad);
+  }
+  const full = JSON.stringify({schema: 'poco-sns-events-v1', lines: Array.from({length: 200}, (_, i) => line + i)});
+  data.set(key, full); add();
+  assert.match(result.textContent, /200件/);
+  assert.equal(data.get(key), full);
+  assert.equal(input.value, post);
+  data.set(key, raw);
+  p.dispatchWindow('storage', {key});
+  assert.equal(input.value, post);
+  assert.equal(list.childNodes.length, 1);
+  remove();
+  assert.deepEqual(JSON.parse(data.get(key)).lines, []);
+  assert.equal(list.childNodes.length, 0);
+}
 // 的中率の期間：年をまたぐときは年も出す
 assert.equal(e.aoSpan('2025-01-06', '2026-11-11'), '2025/1/6〜2026/11/11');
 assert.equal(e.aoSpan('2026-01-01', '2026-11-11'), '1/1〜11/11');

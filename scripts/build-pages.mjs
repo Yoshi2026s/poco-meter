@@ -17,7 +17,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EVENT_DAYS_AHEAD = 60; // イベントカレンダーで先の予定として載せる日数
 // Tool version shown on the page. Change only when the tool itself changes
 // (data updates do not change it).
-export const PAGES_VERSION = {version: 'v2026.12.15.1', updatedAt: '2026-12-15T12:52:00+09:00', label: '2026/12/15 12:52:00'};
+export const PAGES_VERSION = {version: 'v2026.12.18.1', updatedAt: '2026-12-18T04:38:00+09:00', label: '2026/12/18 04:38:00'};
 // GoatCounter のサイトコード。空なら計測タグを入れない。
 export const GOATCOUNTER_CODE = 'poco-meter';
 // Official stable script and SRI: https://www.goatcounter.com/help/countjs-versions
